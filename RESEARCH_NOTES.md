@@ -1,0 +1,997 @@
+# CircuLoop — Research Notes (running log)
+
+Purpose: a factual record of everything done, so the IEEE paper's methodology, results and limitations can be written later. Claude Code updates this after every meaningful step. Do not rewrite history; append.
+
+> Reformat note (2026-12-08 21:21): this file was first written at 21:18 in a provisional layout, because `CLAUDE.md` and `RESEARCH_NOTES_TEMPLATE.md` were not yet in the repo. On the user's instruction it was reformatted once to follow `RESEARCH_NOTES_TEMPLATE.md`. No finding, number or command was changed. Entries from here on are appended only.
+
+## How to write an entry
+Copy the template at the bottom. Be specific: exact numbers, file names, commands, versions. Mark anything unchecked as **UNVERIFIED**.
+
+---
+
+## 0. Project facts (fixed)
+- Team: Monirupa D Purkayastha, Adarsh Rao, Brajesh Pai, Mallikarjun (RVCE CS, AY 2026/27)
+- Repo: https://github.com/Monirupa/circuloop.git
+- Advisory only; no closed-loop control.
+
+## 1. Datasets
+| Dataset | Source / URL | Licence | Retrieved on | Rows / years | Verified properties |
+|---|---|---|---|---|---|
+| UCI Steel Industry Energy Consumption | `data/raw/Steel_industry_data.csv`. Plant: DAEWOO Steel Co. Ltd, Gwangyang, South Korea (VERIFIED on the UCI page 2026-12-08). URL: https://archive.ics.uci.edu/dataset/851/steel+industry+energy+consumption ; DOI 10.24432/C52G8C | CC BY 4.0 (VERIFIED on the UCI page 2026-12-08) | UNVERIFIED (not recorded; local file timestamp not checked) | 35,040 rows, 11 columns; one year (2018) | Checked 2026-12-08 from the CSV: range, interval, missing values and duplicates are listed below. The meaning of the `00:00` rows is **UNVERIFIED**. |
+| Tata Steel Form V, Main Works Jamshedpur, statements FY2023-24, FY2024-25, FY2025-26 (covering FY2022-23 to FY2025-26) | `data/sources/form_v/` (URLs and SHA-256 in Phase 1 log); https://www.tatasteel.com/corporate/our-organisation/environment/environment-compliance-reports/ | public filing | 2026-12-08 | 4 FYs, 48 slag values (`data/form_v_slag_extracted.csv`) | page numbers recorded for every value; human check against the rendered PDF pending |
+| Tata Steel Form V, Main Works Jamshedpur, statements FY2020-21, FY2021-22, FY2022-23 (annexures in EC compliance reports; covering FY2019-20 to FY2022-23) | `data/sources/form_v/` (URLs, SHA-256 and pages in Phase 1 log) | public filing | 2026-12-08 | 48 more slag values (CSV now 96 rows) | FY2021-22 app values VERIFIED against source text (PDF pp. 103–104); human check pending |
+| Tata Steel Form V (FY 2021-22), Tata Steel Jamshedpur (as originally entered in the app) | Only as values typed into `app/kg_build.py`. PDF not in the repo; URL UNVERIFIED | public filing | UNVERIFIED | one year (FY2021-22), 6 slag tonnages | page numbers: **none recorded** (all 6 facts have `page=None`). Values **UNVERIFIED** against the PDF. |
+
+These are different plants: slag = Tata Steel Jamshedpur (India), energy = UCI dataset (DAEWOO Steel, Korea, per CLAUDE.md). They must never be presented as one plant.
+
+### 1.1 UCI CSV, properties checked (2026-12-08)
+Script: `check.py` in the session scratchpad (not in the repo), run with `venv\Scripts\python.exe`. It reads the CSV with pandas and parses `date` with `dayfirst=True`.
+- Rows: **35,040**. Columns (11): `date`, `Usage_kWh`, `Lagging_Current_Reactive.Power_kVarh`, `Leading_Current_Reactive_Power_kVarh`, `CO2(tCO2)`, `Lagging_Current_Power_Factor`, `Leading_Current_Power_Factor`, `NSM`, `WeekStatus`, `Day_of_week`, `Load_Type`.
+- Date format in the file: `DD/MM/YYYY HH:MM`. All rows parse with `dayfirst=True` (0 NaT).
+- First and last row in file order: `01/01/2018 00:15` and `31/12/2018 00:00`.
+- Range after parsing with `dayfirst=True`: **2018-01-01 00:00 → 2018-12-31 23:45**.
+- Interval after sorting: every pair of consecutive rows is 15 min apart (35,039 intervals). 0 missing slots in the 15-minute grid between min and max.
+- Missing values: **0** in every column.
+- Duplicate timestamps: **0**. Duplicate full rows: 0.
+- **File order is not chronological** after parsing. Each date's `00:00` row (`NSM = 0`) is the 96th row of that date's block, after `23:45` (365 such breaks). Its `Day_of_week` matches the date written on it (e.g. `01/01/2018 00:00` is Monday).
+  - One reading: `00:00` marks the end of that day's last interval, i.e. it is really the next day's midnight. Then the true range would be 2018-01-01 00:15 → 2019-01-01 00:00.
+  - `app/prep.py` instead sorts these rows to the start of the same date, which may move 365 readings by about 24 h.
+  - **UNVERIFIED**: check against the UCI dataset documentation or the original dataset paper.
+
+### 1.2 Tata Steel Form V FY2021-22 values as entered in `app/kg_build.py`
+BF slag: generated 4,351,309 t; recycled 14,018 t; sold 4,305,189 t.
+LD slag: generated 1,614,344 t; recycled 339,308 t; sold 1,533,948 t.
+All six values are **UNVERIFIED** against the PDF, and no page numbers are recorded.
+
+## 2. Methods log (by phase)
+
+### Phase 0 — Baseline audit (Step 1, before Phase 1)
+
+#### [2026-12-08 21:18] Phase 0 — Code inventory, re-run, dataset/KG/record checks, git state
+- **Goal:** Before any changes, record what exists, re-measure the forecast MAE, check the UCI CSV, list KG facts with `page=None`, re-run the record-consistency check, and check the git state. Read-only.
+- **What was done:**
+  - Read all project code except `venv/`.
+  - Ran `train.py` with the existing venv.
+  - Started the app with uvicorn and queried its API.
+  - Checked the CSV and `data/kg.json` with a scratch script.
+  - Ran `git status`, `git log`, `git remote -v`, `git ls-remote`, `git check-ignore` and `git ls-files`.
+  - `CLAUDE.md` / the template were not in the repo at that time, so the provisional log layout was used.
+- **Code inventory** (project root `circuloop_v3/circuloop/`; the outer `circuloop_v3/` contains only this folder):
+
+  | Item | What it is |
+  |---|---|
+  | `app/prep.py` | Loads `data/raw/Steel_industry_data.csv` and parses `date` with `dayfirst=True`.<br>**Sorts by date.**<br>Builds 7 features: `hour` (fractional), `dow`, `weekend`, `lag1` (15 min), `lag4` (1 h), `lag96` (24 h), `roll4` (mean of previous 4 readings).<br>Target `Usage_kWh`. CO2, Load_Type, reactive power and power factor are not used as features.<br>Drops NaN rows (the first 96). |
+  | `train.py` | Time-ordered split: first 80 % of rows train, last 20 % test. No shuffling, no validation set, a single split.<br>Reports MAE and RMSE for persistence (`lag1`), linear regression, and `HistGradientBoostingRegressor(max_iter=300, learning_rate=0.05, random_state=42)`.<br>Saves the gradient-boosting model to `models/energy_model.joblib`. |
+  | `app/kg_build.py` | Builds a networkx `MultiDiGraph` (7 nodes, 8 edges: 2 `HAS_UNIT`, 2 `PRODUCES`, 4 `ROUTED_TO`) from the Tata Steel Jamshedpur Form V FY2021-22 slag figures.<br>Writes `data/kg.json`.<br>Every quantity fact is entered by hand with `page=None`. |
+  | `app/main.py` | FastAPI backend. At startup it rebuilds the same 80/20 split, loads the model and computes the test MAE.<br>Sets up a SHAP explainer: `shap.Explainer(model.predict, 30-row background, random_state=0)`.<br>Loads `kg.json`.<br>Record check (`stream_stats`): two gap readings per slag stream (A: recycled separate from sold; B: recycled inside sold). The stream is flagged REVIEW if either \|gap\| > `TOLERANCE_PCT` = 2.0 % ("assumed" in the code).<br>Energy readings are flagged when \|actual − forecast\| > 2 × MAE.<br>Also serves the scenario (what-if), flow map, hourly profile and chat endpoints. |
+  | `app/narrate.py` | Turns SHAP contributions into a sentence (top-2 drivers). |
+  | `app/chat.py` | Rule/TF-IDF intent matcher (scikit-learn cosine similarity). Fills answers from live values. No generative model. |
+  | `app/content.py` | All UI wording, step-by-step guidance, flow map nodes and edges. |
+  | `app/static/` | Dashboard (HTML/CSS/JS, ~790 lines). |
+  | `run.ps1` | Creates the venv if missing and runs `pip install -r requirements.txt`.<br>Trains only if the model file is missing.<br>**Always re-runs `kg_build.py`.**<br>Starts uvicorn on port 8000 (or `-Port`). |
+  | `requirements.txt` | 8 packages, **no versions pinned**. |
+  | `render.yaml` | Optional Render deploy: installs requirements, runs `kg_build.py`, starts uvicorn on `$PORT`. |
+  | `.vscode/launch.json` | Debug config running uvicorn on port 8000. |
+
+  How it runs: `run.ps1` (or the same steps by hand) → `train.py` → `app/kg_build.py` → `uvicorn main:app --app-dir app`. The app reads data with relative paths after `os.chdir` to the project root.
+
+  Environment (VERIFIED, from `venv`): Python 3.12.10; fastapi 0.162.5, uvicorn 0.54.0, pandas 3.1.1, numpy 2.5.4, scikit-learn 1.9.1, networkx 3.7, shap 0.54.1, joblib 1.6.0. Windows 11.
+- **Files changed:**
+  - `RESEARCH_NOTES.md` was created.
+  - `models/energy_model.joblib` was rewritten by `train.py`; the result is byte-identical (SHA-256 `cf45e8d1…e6ac67` before and after).
+  - No code changed. `data/kg.json` is unchanged (SHA-256 `dbbb2201…ae641`).
+- **Commands run / output:**
+  - Training (PowerShell, from `circuloop_v3\circuloop`):
+    ```
+    .\venv\Scripts\python.exe train.py
+    ```
+    ```
+    Persistence (lag1)           MAE= 5.482  RMSE=12.357
+    Linear regression            MAE= 6.679  RMSE=11.755
+    Gradient boosting            MAE= 4.184  RMSE= 8.655
+    saved models/energy_model.joblib
+    ```
+  - App:
+    ```
+    .\venv\Scripts\python.exe -m uvicorn main:app --app-dir app --port 8000
+    ```
+    It started without errors. `GET /`, `/api/health`, `/api/overview`, `/api/graph`, `/api/view/energy` and `/api/explain/1000` all returned 200. `run.ps1` was deliberately not used because it rewrites `data/kg.json`. The server was stopped after the checks.
+  - Git: `git status`, `git log --oneline -5`, `git remote -v`, `git ls-remote origin`, `git check-ignore -v …`, `git ls-files` (results under Numbers).
+- **Numbers (and how produced):**
+  - **Forecast split:** `prep.load()` gives 34,944 rows (35,040 raw minus the 96 rows with no `lag96`).
+    - Train: the first 27,955 rows (80 %), 2018-01-02 00:00 → 2018-10-20 04:30 (timestamps as parsed).
+    - Test: the last 6,989 rows, 2018-10-20 04:45 → 2018-12-31 23:45.
+    - The split keeps time order and is not shuffled.
+  - **Gradient-boosting test MAE = 4.184 kWh, RMSE 8.655 (VERIFIED, from `train.py` above).** This matches "about 4.18 kWh" in CLAUDE.md. MAE is 1 − 4.184/5.482 ≈ 23.7 % lower than persistence (DERIVED). R² was not measured.
+    - Retraining gave a byte-identical model, so the run reproduces with `random_state=42` in this environment.
+    - The running app also reports `model_mae = 4.18` and 6,989 held-out readings (`/api/overview`, `/api/health`).
+  - **Record-consistency check**: see Phase 3 below.
+  - **KG facts with page=None**: see Phase 2 below.
+  - **Git:**
+    - Before this file was created: branch `main`, working tree clean.
+    - `git log --oneline -5`: one commit, `e9077a4 CircuLoop: dashboard, forecast model, knowledge graph, chat assistant`.
+    - Remote `origin` = `https://github.com/Monirupa/circuloop.git` (fetch and push). `git ls-remote origin` shows remote `main` = `e9077a4`, the same as local HEAD. Nothing was pushed.
+    - `.gitignore` covers `venv/`, `__pycache__/`, `*.pyc`, `.vscode/settings.json`, `data/raw/*.csv`, `models/*.joblib` and `data/kg.json`. `git check-ignore` confirms venv, the CSV, the model and kg.json are ignored, and `git ls-files` lists none of them.
+- **Problems / decisions:**
+  - CLAUDE.md and the notes template were missing at the time. A provisional layout was used, and claims attributed to CLAUDE.md could not be checked then.
+  - Ran uvicorn directly instead of `run.ps1`, so `data/kg.json` would not be rewritten.
+  - Backed up `models/energy_model.joblib` and `data/kg.json` to the scratchpad before running anything.
+  - Observations (not fixed; logged in §8):
+    1. **Provenance string lost in `kg.json`.** `kg_build.py` stores the document name in an edge attribute called `source`. networkx node-link JSON also uses `source` for the edge's start node, so the start node overwrites it. In `data/kg.json` and `/api/graph`, every fact has `source = None` (VERIFIED by calling `/api/graph`). The README says every fact carries its source; that is not true of the running app.
+    2. **Raw-material intensities without a source.** `/api/flow` in `main.py` hard-codes iron ore 1,644, coking coal 621, limestone 319 and dolomite 130 kg per tonne of steel, labelled `OBSERVED`. They are not in the knowledge graph and have no source or page. **UNVERIFIED.**
+    3. **Midnight timestamp convention** (see §1.1). **UNVERIFIED** interpretation; not changed.
+    4. `train.py` overwrites `models/energy_model.joblib` every time it runs. `run.ps1` overwrites `data/kg.json` every time it runs.
+    5. The MAE comes from one split with no repeats and no confidence interval. CLAUDE.md Phase 4 asks for walk-forward validation.
+- **UNVERIFIED items:**
+  - The 6 Form V tonnages (no PDF, no pages).
+  - The `/api/flow` raw-material figures.
+  - What the `00:00` timestamp means.
+  - UCI licence, URL and retrieval date.
+  - The "Form V results in CLAUDE.md": CLAUDE.md, as supplied, contains no BF/LD slag figures, so there is nothing to compare against.
+- **Next step:** Waiting for the user's approval before Phase 1.
+
+### Phase 1 — Data
+
+#### [2026-12-08 21:40] Phase 1 — Source discovery (Form V documents, UCI documentation)
+- **Goal:** Find official sources for multi-year Tata Steel Jamshedpur Form V statements and check what the UCI page says about the CSV's date range, interval and midnight convention. No downloads were made in this step.
+- **What was done:**
+  - Searched local Downloads, Documents and Desktop for Form V PDFs: none found.
+  - Web search, then read the Tata Steel environment compliance page and the UCI dataset page.
+  - Checked file sizes of the candidate Main Works PDFs with HTTP HEAD requests only, without downloading them.
+- **Files changed:** `RESEARCH_NOTES.md` only.
+- **Commands run / output:**
+  - `curl -sIL <url>` (HEAD only) on 5 candidate PDFs. All returned `HTTP 200`, `application/pdf`. Sizes are in the table below.
+- **Numbers (and how produced):**
+  - **UCI page** (https://archive.ics.uci.edu/dataset/851/steel+industry+energy+consumption, read 2026-12-08):
+    - The page **does not state** the date range, the sampling interval, or how `00:00` is labelled. This confirms the CLAUDE.md remark.
+    - Source plant: DAEWOO Steel Co. Ltd, Gwangyang, South Korea (now VERIFIED from the UCI page).
+    - Licence: CC BY 4.0 (now VERIFIED from the UCI page).
+    - Dataset DOI: 10.24432/C52G8C. Donated 2023-08-13.
+    - Instances: 35,040. "Has Missing Values? No".
+    - `NSM` = "Number of Seconds from midnight". The variables table types it as Integer, while another section of the page calls it Continuous.
+    - Introductory paper listed: Sathishkumar V E, Shin C., Cho Y. (2021), "Efficient energy consumption prediction model for a data analytic-enabled industry building in a smart city", *Building Research & Information* 49(1), 127–143. The paper's DOI is not on the page: **UNVERIFIED**.
+    - The `00:00` convention is still **UNVERIFIED**. The next place to check is the 2021 paper's data description.
+  - **Tata Steel compliance page** (https://www.tatasteel.com/corporate/our-organisation/environment/environment-compliance-reports/):
+    - Only part of the page text was read, so the list below may be incomplete.
+
+    | FY | Main Works Form V link (as listed) | Size (HEAD) | Last-Modified |
+    |---|---|---|---|
+    | 2019-20 (?) | https://www.tatasteel.com/media/12682/endef5-1.pdf, titled "Environmental Statement 2019-20" in search results. **That it is the Jamshedpur Main Works statement is UNVERIFIED.** | 1,016,757 B | 2024-12-26 |
+    | 2023-24 | https://www.tatasteel.com/media/22123/1-20240927_main-works-tsj_es_fy24.pdf | 517,765 B | 2024-12-26 |
+    | 2024-25 | https://www.tatasteel.com/media/24837/es_fy25_tsj-main-works_s.pdf (dated 2025-09-26) | 527,191 B | 2025-10-10 |
+    | 2024-25 | https://www.tatasteel.com/media/25389/es-fy25-tsj-main-works-s.pdf (dated 2026-02-04). The size is identical to the file above; whether it is the same content is **UNVERIFIED**. | 527,191 B | 2026-02-04 |
+    | 2025-26 | https://www.tatasteel.com/media/26454/es_fy26_tsj-main-works_s.pdf | 490,140 B | 2026-10-08 |
+
+    - **Not found yet:** FY2020-21, **FY2021-22 (the year the app uses)** and FY2022-23. A search snippet suggests an FY2020-21 statement exists, but no URL was recorded for it.
+    - Each Form V reports a previous-year and a current-year column, so FY2022-23 figures may appear in the FY2023-24 statement. FY2021-22 figures may appear in an FY2022-23 statement, which has not been found. **UNVERIFIED** until the PDFs are read.
+- **Problems / decisions:**
+  - Downloading needs the user's approval (CLAUDE.md, session rules), so no PDF was downloaded yet.
+  - Search-snippet figures (e.g. BF slag 41,55,373 t) were **not recorded as data**: they come from a snippet, not from the document.
+- **UNVERIFIED items:**
+  - Which statement contains FY2021-22.
+  - That the FY2019-20 file covers Main Works.
+  - Whether the two FY25 files are duplicates.
+  - The `00:00` convention.
+  - The DOI of the 2021 paper.
+- **Next step:** Ask the user to approve downloading the 5 PDFs above into a new, git-ignored folder (`data/sources/form_v/`), then look for FY2020-21 to FY2022-23.
+
+#### [2026-12-08 22:00] Phase 1 — Form V download and slag extraction (FY2022-23 to FY2025-26)
+- **Goal:** Get multi-year Main Works slag figures (generated, recycled in plant, sold) with page numbers from official Form V PDFs.
+- **What was done:**
+  - The user approved downloading all 5 PDFs. They were saved to `data/sources/form_v/`.
+  - Extracted text with xpdf `pdftotext` 4.06 in `-raw` mode, one page at a time. A script parsed the PART-E (Solid Wastes) slag rows.
+  - Cross-checked every value by eye against `-table` mode output. All 48 values agree.
+  - No page images could be rendered (no `pdftoppm`), so the values have **not been checked by a human against the rendered PDF**.
+- **Files changed (all new, untracked; nothing committed):**
+  - `data/sources/form_v/*.pdf` (5 files).
+  - `scripts/extract_form_v.py` (extraction script).
+  - `data/form_v_slag_extracted.csv` (48 rows, SHA-256 `96c27b9d…1b1f`). Columns: `fy, item, measure, quantity_t, raw_text, column, statement_fy, source_file, source_url, sha256, pdf_page, printed_page, section, basis, extraction, human_checked`.
+  - No app code changed. `.gitignore` not changed.
+- **Commands run / output:**
+  ```
+  .\venv\Scripts\python.exe -I scripts\extract_form_v.py data\sources\form_v data\form_v_slag_extracted.csv
+  ```
+  Output: `48 rows`. A re-run gave a byte-identical CSV.
+- **Downloaded files (SHA-256):**
+
+  | File | What it is (from the PDF itself) | SHA-256 |
+  |---|---|---|
+  | `1-20240927_main-works-tsj_es_fy24.pdf` | Form V, Tata Steel Ltd, Main Steel Works, Jamshedpur, FY2023-24 (cover letter dated 2024-09-27 to JSPCB) | `9274a172…c566` |
+  | `es_fy25_tsj-main-works_s.pdf` | Form V, Main Works, FY2024-25 | `c8cb73d8…000a` |
+  | `es-fy25-tsj-main-works-s.pdf` | **Byte-identical** to the file above (same SHA-256). Duplicate posting; not used | `c8cb73d8…000a` |
+  | `es_fy26_tsj-main-works_s.pdf` | Form V, Main Works, FY2025-26 | `476d085d…e8e` |
+  | `endef5-1.pdf` | **Not Main Works.** Form V FY2019-20 for the **Galudih LD slag storage and processing site** (East Singhbhum). PART-E is on PDF p6 / printed "Page 4 of 6". Not used for Main Works figures | `194af19c…35c9` |
+
+- **Numbers (and how produced):** values are OBSERVED, as printed in PART-E "Solid Wastes", in tonnes.
+
+  Page = PDF page / printed page label. All values: **human check against the rendered PDF pending.**
+
+  FY2023-24 statement: BF and LD are single rows, not split by type.
+
+  | FY | Measure | BF slag | LD slag | Page |
+  |---|---|---|---|---|
+  | 2022-23 (prev. col.) | generated | 43,68,945 | 16,40,534 | 5 / 4 |
+  | 2022-23 | recycled in plant | 10,106 | 1,90,117 | 5 / 4 |
+  | 2022-23 | sold | 44,23,258 | 16,31,726 | 6 / 5 |
+  | 2023-24 (curr. col.) | generated | 40,00,570 | 16,85,849 | 5 / 4 |
+  | 2023-24 | recycled in plant | 8,036 | 1,52,592 | 5 / 4 |
+  | 2023-24 | sold | 44,27,276 | 18,73,208 | 6 / 5 |
+
+  FY2024-25 and FY2025-26 statements: BF is split into Granulated (GBF) and Air-cooled (ACBF). All on PDF p5 / printed "Page 4".
+
+  | FY (statement) | Measure | GBF slag | ACBF slag | BOF LD slag |
+  |---|---|---|---|---|
+  | 2023-24 (FY25 stmt, prev.) | generated | 41,61,472 | 2,15,500 | 20,05,309 |
+  | 2023-24 (FY25 stmt, prev.) | recycled in plant | not listed | 24,000 | 1,53,466 |
+  | 2023-24 (FY25 stmt, prev.) | sold | 41,44,572 | 1,92,000 | 18,80,147 |
+  | 2024-25 (FY25 stmt, curr.) | generated | 40,46,649 | 2,70,519 | 19,51,246 |
+  | 2024-25 (FY25 stmt, curr.) | recycled in plant | not listed | "-" | 1,62,805 |
+  | 2024-25 (FY25 stmt, curr.) | sold | 40,45,446 | 2,71,019 | 17,44,303 |
+  | 2024-25 (FY26 stmt, prev.) | all three measures | identical to the FY25 statement | | |
+  | 2025-26 (FY26 stmt, curr.) | generated | 37,74,273 | 2,54,239 | 16,51,417 |
+  | 2025-26 (FY26 stmt, curr.) | recycled in plant | not listed | "-" | 1,36,770 |
+  | 2025-26 (FY26 stmt, curr.) | sold | 3708322.24 | 242995.81 | 1544652.44 |
+
+- **Problems / decisions:**
+  1. **FY2021-22 was not found.** The values in `app/kg_build.py` (BF 4,351,309 / 14,018 / 4,305,189; LD 1,614,344 / 339,308 / 1,533,948) **remain UNVERIFIED with no page numbers**.
+     - FY2021-22 would appear as the previous-year column of an FY2022-23 statement, which has not been located.
+     - None of the downloaded statements contains FY2021-22 slag figures. The only exception is the FY24 "Disposed" sub-table header, which is labelled (2021-22)/(2022-23) while every other sub-table says (2022-23)/(2023-24). This looks like a header error in the filing (all values are 0); recorded as printed.
+  2. **FY2023-24 figures were restated.** The FY24 statement's current-year column and the FY25 statement's previous-year column disagree. BF totals below are DERIVED (GBF + ACBF summed):
+     - BF generated 40,00,570 vs 43,76,972.
+     - LD generated 16,85,849 vs 20,05,309.
+     - BF sold 44,27,276 vs 43,36,572.
+     - LD sold 18,73,208 vs 18,80,147.
+     - BF recycled 8,036 vs 24,000 (ACBF only).
+     - LD recycled 1,52,592 vs 1,53,466.
+
+     FY2024-25 is identical in the FY25 and FY26 statements. **Decision pending (user):** which version of FY2023-24 to use, or to keep both with their sources. The reason for the restatement is not stated in the PDFs read: **UNVERIFIED**.
+  3. Item names change between years. The FY24 statement has "BF Slag" and "LD Slag". FY25 and FY26 have "Granulated BF Slag", "Air Cooled BF Slag" and "BOF LD Slag". Matching these across years is a Phase 2 task (entity matching); totals summed here are DERIVED.
+  4. "-" in the FY25/FY26 statements is kept as blank. Whether it means zero or not reported is **UNVERIFIED**.
+  5. FY2025-26 sold values are printed with decimals. They are recorded as printed.
+  6. Indian digit grouping (e.g. 43,68,945 = 4,368,945) is converted by removing commas. The `raw_text` column keeps the printed string.
+- **UNVERIFIED items:**
+  - All 48 values until a human checks them against the rendered PDFs.
+  - FY2021-22, FY2020-21 and older Main Works statements (not found).
+  - The reason for the FY2023-24 restatement.
+  - The meaning of "-".
+  - Whether the Galudih site figures should be combined with Main Works.
+- **Next step (proposed):** The user checks the 48 values against the PDFs (pages listed) and decides how to handle the FY2023-24 restatement. Then search for the FY2022-23 statement, which would give FY2021-22.
+
+#### [2026-12-08 22:10] Phase 1 — FY2023-24 decision; search for the FY2022-23 and FY2021-22 statements
+- **Goal:** Record the user's decision on the FY2023-24 restatement. Find the Main Works Form V that contains FY2021-22.
+- **What was done:**
+  - User decided to keep both FY2023-24 versions, each with its source (§4). No data change was needed: the CSV already holds both versions.
+  - Web search found no standalone Main Works Form V for FY2022-23. Search snippets say the half-yearly EC compliance reports **attach the Form V as an annexure**. None of this is checked yet, so every point below is **UNVERIFIED**:
+    - The Apr–Sep 2023 report says the FY'23 statement was submitted on 28.09.2023 as Annexure-V.
+    - The Oct 2022–Mar 2023 report says the FY'22 statement was submitted on 22.09.2022 and is attached.
+  - Checked sizes with HEAD requests only (no download).
+- **Files changed:** `RESEARCH_NOTES.md` only.
+- **Candidates** (none downloaded yet):
+
+  | Report | URL | Size (HEAD) | Might contain |
+  |---|---|---|---|
+  | EC compliance, Main Works, Apr–Sep 2023 | https://www.tatasteel.com/media/19658/1-20231128_eccr_tsj-works_fy24h1.pdf | 5,918,020 B | FY2022-23 Form V (prev. col. = FY2021-22) |
+  | EC compliance, Main Works, Oct 2022–Mar 2023 | https://www.tatasteel.com/media/18383/1-20230531_eccr_fy23h2_tsj-works.pdf | 10,328,115 B | FY2021-22 Form V (prev. col. = FY2020-21) |
+  | EC compliance, Main Works, Apr–Sep 2022 | https://www.tatasteel.com/media/16975/1-ec-compliance-main-works-tata-steel-jamshedpur-half-yearly-apr-2022-to-sep-2022_r1.pdf | 9,244,594 B | possibly FY2021-22 Form V |
+  | EC compliance, Main Works, Apr–Sep 2021 | https://www.tatasteel.com/media/14761/ec-compliance-main-works-tata-steel-jamshedpur-half-yearly-april-2021-to-september-2021.pdf | 2,941,560 B | possibly FY2020-21 Form V |
+
+- **UNVERIFIED items:** whether any of these actually contains a Form V annexure, and for which years.
+- **Next step:** Ask the user to approve downloading the 4 compliance reports (about 28.4 MB in total).
+
+#### [2026-12-08 22:45] Phase 1 — Form V annexures FY2020-21 to FY2022-23; FY2021-22 app values verified against source
+- **Goal:** Find the Form V for FY2021-22 (the year the app uses) and the years around it, and check the app's six slag values against it.
+- **What was done:**
+  - The user approved downloading the 4 compliance reports. They were saved to `data/sources/form_v/`.
+  - Located the Form V annexures by scanning pages with `pdftotext -raw`.
+  - Extended `scripts/extract_form_v.py` with the three annexures:
+    - added a `located` column;
+    - added section keys `Recycled/` and `(c)(2)` for the older layout.
+  - Re-ran it and compared every value with `-table` mode output.
+- **Files changed (all new or untracked; nothing committed):**
+  - 4 PDFs in `data/sources/form_v/`.
+  - `scripts/extract_form_v.py` (3 sources added, `located` column).
+  - `data/form_v_slag_extracted.csv`, now 96 rows, SHA-256 `0a69f951…e2e1`. The earlier 48 rows were checked to be unchanged (script comparison: `True`).
+  - No app code changed.
+- **Downloaded files:**
+
+  | File | Contains | SHA-256 |
+  |---|---|---|
+  | `ec-compliance-…-april-2021-to-september-2021.pdf` (EC compliance Apr–Sep 2021) | Form V FY2020-21, Main Steel Works. PART-E on PDF pp. 90–91, printed "Page 6–7" | `18fa027a…0f81` |
+  | `1-ec-compliance-…-apr-2022-to-sep-2022_r1.pdf` (EC compliance Apr–Sep 2022) | Form V FY2021-22. PART-E on PDF pp. 90–91. Its PART-E text is **identical** to the copy below (checked with `diff`), so it is not added to the CSV | `5b51a98a…8c8e` |
+  | `1-20230531_eccr_fy23h2_tsj-works.pdf` (EC compliance Oct 2022–Mar 2023) | Form V FY2021-22, Main Steel Works. PART-E on PDF pp. 103–104, printed "Page 5–6" | `b7d88f39…0f66` |
+  | `1-20231128_eccr_tsj-works_fy24h1.pdf` (EC compliance Apr–Sep 2023) | Form V FY2022-23, Main Steel Works. PART-E on PDF pp. 109–110, printed "Page 4–5" | `e0a0087a…b2be` |
+
+- **Commands run / output:**
+  ```
+  .\venv\Scripts\python.exe -I scripts\extract_form_v.py data\sources\form_v data\form_v_slag_extracted.csv
+  ```
+  Output: `96 rows`.
+- **Numbers (and how produced):**
+  - OBSERVED, from PART-E, in tonnes. Page = PDF page / printed page.
+  - Human check against the rendered PDF is still pending.
+
+  | FY | Measure | BF slag | LD slag | Source (statement, page) |
+  |---|---|---|---|---|
+  | 2019-20 | generated | 41,55,373 | 17,04,502 | FY21 stmt prev. col., p90/6 |
+  | 2019-20 | recycled in plant | 8,019 | 7,56,932 | FY21 stmt, p91/7 |
+  | 2019-20 | sold | 40,16,057 | 11,64,258 | FY21 stmt, p91/7 |
+  | 2019-20 | disposed | 96,800 | 93,687 | FY21 stmt, p91/7 |
+  | 2020-21 | generated | 38,93,580 | 15,04,717 | FY21 stmt p90/6; same in FY22 stmt p103/5 |
+  | 2020-21 | recycled in plant | 288 | 5,64,728 | FY21 stmt p91/7; same in FY22 stmt p104/6 |
+  | 2020-21 | sold | 40,56,484 | 10,42,293 | FY21 stmt p91/7; same in FY22 stmt p104/6 |
+  | **2021-22** | generated | **43,51,309** | **16,14,344** | FY22 stmt p103/5; same in FY23 stmt p109/4 |
+  | **2021-22** | recycled in plant | **14,018** | **3,39,308** | FY22 stmt p104/6; same in FY23 stmt p109/4 |
+  | **2021-22** | sold | **43,05,189** | **15,33,948** | FY22 stmt p104/6; same in FY23 stmt p110/5 |
+  | 2022-23 | generated / recycled / sold | 43,68,945 / 10,106 / 44,23,258 | 16,40,534 / 1,90,117 / 16,31,726 | FY23 stmt p109/4, p110/5. Identical to the FY24 statement's previous-year column (earlier entry) |
+
+  - **All six FY2021-22 values in `app/kg_build.py` match the Form V exactly** (script comparison, 12/12 MATCH across the FY22 and FY23 statements). They are now VERIFIED against the source text.
+  - Page references for the six KG facts:
+
+    | KG fact | Primary source (FY2021-22 Form V, annexed to the Oct 2022–Mar 2023 report) | Also in FY2022-23 Form V (previous-year column) |
+    |---|---|---|
+    | PRODUCES (BF and LD) | PDF p103 / printed "Page 5" | p109 / "Page 4" |
+    | ROUTED_TO Recycled (BF and LD) | PDF p104 / printed "Page 6" | p109 / "Page 4" |
+    | ROUTED_TO Sold (BF and LD) | PDF p104 / printed "Page 6" | p110 / "Page 5" |
+
+    These are **not yet written into the KG**: that is Phase 2.
+  - Across statements, every year reported twice is identical except FY2023-24 (restated; see the earlier entry).
+    - FY2020-21, FY2021-22 and FY2022-23 are unchanged between consecutive statements.
+    - FY2024-25 is unchanged between the FY25 and FY26 statements.
+    - The script flagged FY2024-25 ACBF "recycled" as RESTATED. That is a comparison artefact: both statements print "-", and NaN ≠ NaN. It is not a restatement.
+- **Problems / decisions:**
+  1. Printed column-header errors, recorded as printed:
+     - FY2021-22 statement: the "Disposed" sub-table labels both columns "(2020-21)".
+     - FY2023-24 statement: the "Disposed" sub-table is labelled (2021-22)/(2022-23).
+
+     In the CSV these rows carry the printed years. All such values are 0.
+  2. FY2019-20 had slag **disposed** (BF 96,800 t, LD 93,687 t). In every later year disposed is 0.
+  3. In FY2020-21, LD slag recycled + sold (16,07,021 t, DERIVED) exceeds LD generated (15,04,717 t). This is the same over-100 % pattern as FY2021-22. It is not analysed here; that is Phase 3.
+  4. The FY2019-20 and earlier Main Works statements were not searched for. FY2019-20 values are available only as the previous-year column of the FY21 statement.
+  5. A loop scanning the PDFs for pages hit the 10-minute timeout, because `pdftotext` exits 0 past the last page. It was stopped and replaced by a bounded scan. No data effect.
+- **UNVERIFIED items:**
+  - All 96 values until a human checks them against the rendered PDFs. Two independent text-extraction modes agree.
+  - The reason for the FY2023-24 restatement.
+  - The meaning of "-".
+- **Next step (proposed):** The user checks the six FY2021-22 values on PDF pp. 103–104 of `1-20230531_eccr_fy23h2_tsj-works.pdf` (they back the app and the paper). Then Phase 1 is complete and Phase 2 (KG with page provenance) can start on approval.
+
+#### [2026-12-08 23:05] Phase 1 — Visual check of the six FY2021-22 values recorded; FY2020-21 values from the same pages
+- **Goal:** Record the visual check of the six FY2021-22 slag values that back the app, and record the FY2020-21 values printed on the same pages.
+- **What was done:**
+  - **Who checked, and how:** the user reported in chat that PDF pp. 103 and 104 of `1-20230531_eccr_fy23h2_tsj-works.pdf` were rendered and all six FY2021-22 values checked against the printed tables. All six match. Header and footer also match: "Environmental Statement 2021-22", "Main Steel Works, Jamshedpur".
+  - **Attribution, as given by the user:** "Verified by Claude (visual check, 8 Dec 2026), to be confirmed by the team".
+  - **Note for accuracy:** the Claude Code session that keeps this log could not render PDF pages (no `pdftoppm`). The visual check was therefore done outside this session and is recorded as reported. **Team confirmation is pending.**
+  - The checks are stored in a new file, `data/form_v_visual_checks.csv`. `scripts/extract_form_v.py` takes it as an optional 3rd argument.
+    - A check is applied only if the printed text seen equals the extracted text. Otherwise the script stops, so a mismatch cannot be hidden.
+    - Keeping checks in a separate file means re-running the extraction does not erase them.
+- **Files changed:**
+  - `data/form_v_visual_checks.csv` (new, 6 rows).
+  - `scripts/extract_form_v.py` (check merge; new columns `check_by`, `check_on`, `check_note`).
+  - `data/form_v_slag_extracted.csv` (regenerated, SHA-256 `33635a20…6373`).
+  - No app code changed. Nothing committed.
+- **Commands run / output:**
+  ```
+  .\venv\Scripts\python.exe -I scripts\extract_form_v.py data\sources\form_v data\form_v_slag_extracted.csv data\form_v_visual_checks.csv
+  ```
+  Output: `6 visual checks applied`, `96 rows`.
+  - A script comparison with the previous CSV showed all values, pages and provenance identical. Only `human_checked` changed (6 rows: `NO` → `VISUAL_MATCH`), plus the three new check columns. 90 rows remain `NO`.
+- **Numbers (and how produced):**
+
+  Visually checked (PDF page / printed page). Values are as printed; tonnes in brackets.
+
+  | FY2021-22 | BF slag | LD slag | Page |
+  |---|---|---|---|
+  | generated | 43,51,309 (4,351,309 t) | 16,14,344 (1,614,344 t) | 103 / 5 |
+  | recycled in plant | 14,018 (14,018 t) | 3,39,308 (339,308 t) | 104 / 6 |
+  | sold | 43,05,189 (4,305,189 t) | 15,33,948 (1,533,948 t) | 104 / 6 |
+
+  FY2020-21 values on the same pages ("During the previous Financial Year (2020-21)" column), **as printed**. Visual check **pending** for these, so `human_checked = NO`.
+
+  | FY2020-21 | BF slag | LD slag | Page |
+  |---|---|---|---|
+  | generated | 38,93,580 | 15,04,717 | 103 / 5 |
+  | recycled in plant | 288 | 5,64,728 | 104 / 6 |
+  | sold | 40,56,484 | 10,42,293 | 104 / 6 |
+  | disposed | 0 | 0 | 104 / 6 |
+
+  These FY2020-21 values are identical to the current-year column of the FY2020-21 statement (Apr–Sep 2021 report, PDF pp. 90–91; earlier entry).
+
+  - **BF slag FY2020-21: sold (40,56,484 t) exceeds generated (38,93,580 t)** by 1,62,904 t, which is 4.18 % of generated (DERIVED: 4,056,484 − 3,893,580). Sold + recycled = 40,56,772 t (DERIVED).
+  - So in FY2020-21 both BF and LD dispositions exceed generation:
+    - LD recycled + sold = 16,07,021 t vs generated 15,04,717 t (earlier entry).
+    - Possible explanations include sales from opening stock (stock drawdown) and counting recycled tonnes inside sold, as listed in CLAUDE.md Phase 3. The cause is **UNVERIFIED**; analysis belongs to Phase 3.
+- **Problems / decisions:**
+  - The check is attributed exactly as the user gave it, with a note that this session did not perform the rendering. The team needs to confirm before the paper treats these values as human-verified.
+- **UNVERIFIED items:**
+  - Team confirmation of the six checks.
+  - Visual checks of the other 90 rows, including the FY2020-21 values above.
+  - The cause of the over-100 % dispositions in FY2020-21 and FY2021-22.
+- **Next step:** Waiting for the user's approval before Phase 2. Visual checks of the other rows continue in parallel when the user has time.
+
+### Phase 2 — Knowledge graph
+(extraction method, schema, nodes/edges count, provenance fields, validators, competency questions and answers)
+
+#### [2026-12-08 23:30] Phase 2, step 2a.1 — Fix the KG `source` attribute clash
+- **Goal:** Make the document source of each KG fact survive the round trip through `data/kg.json` (pending fix 1 in §8).
+- **What was done:**
+  - Checked first: the fix was **not** present and not committed (`git status`: only untracked notes and data files; `kg_build.py` still used `source=SRC`).
+  - Created local branch `phase2-kg-provenance` from `main` (`e9077a4`), so commits stay off `main`.
+  - Saved a baseline of 7 API responses before the change, with a scratch script that starts the app on port 8001, saves the JSON and stops it.
+  - Renamed the edge attribute `source` → `source_doc` in `app/kg_build.py` (`fact()`).
+  - `/api/graph` in `app/main.py` now reads `e.get("source_doc")`. The API field is still called `source`, so the dashboard code needed no change.
+  - Rebuilt `kg.json` and compared the API with the baseline.
+- **Files changed:** `app/kg_build.py`, `app/main.py`. `data/kg.json` is regenerated (git-ignored).
+- **Commands run / output:**
+  - `.\venv\Scripts\python.exe app\kg_build.py` → `knowledge graph saved to data/kg.json: 7 nodes, 8 edges`.
+    - `kg.json` SHA-256 changed from `dbbb2201…ae641` to `235825f3…028b`.
+    - 6 edges now carry `source_doc`.
+  - API comparison, before vs after:
+    - `/api/overview`, `/api/view/bf`, `/api/view/bof`, `/api/view/energy`, `/api/flow` and `/api/scenario/bf?gen_change=10&buyer_loss=5&extra_recovery=3` are **identical**.
+    - `/api/graph`: nodes are identical. The only change is `source`, from `None` to `"Tata Steel Jamshedpur Form V FY2021-22"` on the 6 quantity facts. The 2 `HAS_UNIT` facts are unchanged (still no source).
+- **Numbers (and how produced):**
+  - Record check after the fix (from `/api/overview`): BF 0.74 % / 1.06 % (OK), LD −16.04 % / +4.98 % (REVIEW). Unchanged.
+  - App MAE 4.18 (unchanged). The model file was not touched.
+- **Problems / decisions:**
+  - Renamed the attribute rather than passing `source=`/`target=` keyword names to networkx's `node_link_data`. This keeps the default node-link format, so other tools can still read `kg.json`.
+  - The 2 `HAS_UNIT` edges still have no provenance. They were not in scope.
+- **UNVERIFIED items:** none new.
+- **Next step:** Commit this fix locally, then step 2a.2 (page provenance).
+- **Commit:** `81e03e5` "Fix KG source attribute lost in kg.json" on branch `phase2-kg-provenance` (local only, not pushed).
+
+#### [2026-12-08 23:45] Phase 2, step 2a.2 — Page provenance for the six FY2021-22 facts
+- **Goal:** Replace `page=None` on the six slag facts with full provenance from `data/form_v_slag_extracted.csv`. Keep `basis=OBSERVED` and change no value.
+- **What was done:**
+  - `app/kg_build.py` now reads `data/form_v_slag_extracted.csv` at build time. Each `fact()` names its Form V row (item and measure).
+    - The row is selected by FY 2021-22, statement FY 2021-22, column "current".
+    - Its provenance is copied onto the edge.
+  - The quantity is still entered in `kg_build.py`. The build **stops** if the CSV row is missing, ambiguous, or has a different value. Tested by changing BF generated to 4,351,310: the build exits with `value 4351310 differs from Form V 4351309.0 (1-20230531_eccr_fy23h2_tsj-works.pdf p103)` and `kg.json` is left untouched.
+  - `os.chdir` moved to the top of the file, so the CSV path resolves from the project root.
+- **New edge attributes:** `fy`, `source_file`, `source_url`, `source_sha256`, `source_located`, `page` (PDF page), `printed_page`, `printed_text`, `visual_check`, `visual_check_by`, `visual_check_on`. Existing attributes are kept: `quantity_t`, `source_doc`, `basis`.
+- **Files changed:** `app/kg_build.py`. `data/kg.json` regenerated (git-ignored), SHA-256 `235825f3…028b` → `0ba7c23e…1236`.
+- **Commands run / output:** `.\venv\Scripts\python.exe app\kg_build.py` → `7 nodes, 8 edges`. A script comparison of `kg.json` before and after showed:
+  - nodes identical;
+  - the 2 `HAS_UNIT` edges identical;
+  - `quantity_t` and `basis` unchanged on all 6 facts.
+- **Before / after:**
+  - All six facts come from `1-20230531_eccr_fy23h2_tsj-works.pdf`, SHA-256 `b7d88f39…0f66`. It is the FY2021-22 Form V, annexed to the EC compliance report Oct 2022–Mar 2023.
+  - `visual_check` is `VISUAL_MATCH` for all six (2026-12-08, "Claude (visual check), as reported by the user in chat; team confirmation pending").
+  - Basis is `OBSERVED` before and after.
+
+  | Fact | Tonnes (unchanged) | Before | After: PDF page / printed page / printed text |
+  |---|---|---|---|
+  | Unit:BF PRODUCES Stream:BF_slag | 4,351,309 | page=None | 103 / 5 / 43,51,309 |
+  | Unit:BOF PRODUCES Stream:LD_slag | 1,614,344 | page=None | 103 / 5 / 16,14,344 |
+  | Stream:BF_slag ROUTED_TO Use:Recycled | 14,018 | page=None | 104 / 6 / 14,018 |
+  | Stream:BF_slag ROUTED_TO Use:Sold | 4,305,189 | page=None | 104 / 6 / 43,05,189 |
+  | Stream:LD_slag ROUTED_TO Use:Recycled | 339,308 | page=None | 104 / 6 / 3,39,308 |
+  | Stream:LD_slag ROUTED_TO Use:Sold | 1,533,948 | page=None | 104 / 6 / 15,33,948 |
+
+- **Problems / decisions:**
+  - `page` holds the **PDF page** of the compliance-report file, because the printed page number restarts inside the annexure. The printed page is kept separately in `printed_page`.
+  - The build now depends on `data/form_v_slag_extracted.csv`, so that CSV (and the checks file and extraction script) must be committed. The source PDFs (about 31 MB) are not committed: their URLs and SHA-256 are recorded instead.
+  - The same values also appear in the FY2022-23 statement's previous-year column (PDF pp. 109–110 of `1-20231128_eccr_tsj-works_fy24h1.pdf`). That second source is not attached to the KG facts yet.
+  - FY2020-21 and other years were **not** added, as instructed.
+  - The `HAS_UNIT` edges still have no provenance.
+- **UNVERIFIED items:** team confirmation of the six visual checks.
+- **Next step:** Step 2a.3, showing the new fields in `/api/graph` and on the Records page.
+- **Commit:** `21d3c25` "Give the six FY2021-22 slag facts page-level provenance". It includes `app/kg_build.py`, `data/form_v_slag_extracted.csv`, `data/form_v_visual_checks.csv` and `scripts/extract_form_v.py`. Local only.
+
+#### [2026-12-08 23:59] Phase 2, step 2a.3 — Show provenance in `/api/graph` and on the Records page
+- **Goal:** Make the new provenance fields visible to API users and dashboard users.
+- **What was done:**
+  - `/api/graph` (`app/main.py`) now also returns, per fact: `fy`, `printed_page`, `printed_text`, `source_file`, `source_url`, `source_sha256`, `source_located`, `visual_check`, `visual_check_by`, `visual_check_on`. These are `None` for the 2 `HAS_UNIT` facts.
+  - Records page facts table (`app/static/app.js`):
+    - The Source column now shows "PDF p.N (printed p.M)", the source file (linked to its URL), where the Form V sits in the file, the printed text and a shortened SHA-256 (full value on hover).
+    - New "Checked" column shows a VISUAL_MATCH tag with date and checker, or "Not yet checked against the page".
+    - Added a short note explaining PDF page vs printed page and VISUAL_MATCH.
+  - `app/static/style.css`: one new rule, `.tag.VISUAL_MATCH`.
+- **Files changed:** `app/main.py`, `app/static/app.js`, `app/static/style.css`.
+- **Commands run / output:**
+  - Started uvicorn on port 8001; `GET /api/graph` returned the new fields for all 6 facts.
+  - Opened the Records page in the in-app browser: the table renders with the new fields and there are no console errors. Screenshot checked at desktop width only; **phone width not checked**.
+- **Problems / decisions:**
+  - My first edit dropped a space in the existing `.tag.low` rule. It was restored and the unpushed commit amended, so the commit only adds the new rule.
+- **Commit:** `7db3a67` "Show Form V provenance in /api/graph and on the Records page". Local only.
+
+#### [2026-12-09 00:05] Phase 2, step 2a.4 — Regression check: record-check results and MAE
+- **Goal:** Confirm the three commits did not change the record-check output or the forecast.
+- **Commands run / output:**
+  - A scratch snapshot script started the app on port 8001 and saved 7 API responses; these were compared with the snapshot taken before step 2a.1.
+    - `/api/overview`, `/api/view/bf`, `/api/view/bof`, `/api/view/energy`, `/api/flow` and `/api/scenario/bf?gen_change=10&buyer_loss=5&extra_recovery=3` are **identical** to the pre-change baseline.
+  - `.\venv\Scripts\python.exe train.py`:
+    ```
+    Persistence (lag1)           MAE= 5.482  RMSE=12.357
+    Linear regression            MAE= 6.679  RMSE=11.755
+    Gradient boosting            MAE= 4.184  RMSE= 8.655
+    saved models/energy_model.joblib
+    ```
+    Model file SHA-256 `cf45e8d1…e6ac67`, unchanged from Phase 0 (byte-identical).
+- **Numbers (and how produced):**
+
+  | Stream | Reading A (recycled separate) | Reading B (recycled inside sold) | Status |
+  |---|---|---|---|
+  | BF slag | 32,102 t, 0.74 %, OK | 46,120 t, 1.06 %, OK | OK |
+  | LD slag | −258,912 t, −16.04 %, REVIEW | 80,396 t, 4.98 %, REVIEW | REVIEW |
+
+  Gradient-boosting MAE 4.184 kWh (app shows 4.18). All unchanged.
+- **UNVERIFIED items:** team confirmation of the six visual checks.
+- **Next step:** Wait for the user's approval of the next sub-step.
+
+#### [2026-12-09 00:30] Phase 2, step 2b — Provenance for the two HAS_UNIT facts
+- **Goal:** Leave no fact in the graph without a source. Give `Plant:JSR HAS_UNIT Unit:BF` and `Plant:JSR HAS_UNIT Unit:BOF` a document source and page.
+- **What was done:**
+  - Searched the FY2021-22 Form V (PDF pp. 96–110 of `1-20230531_eccr_fy23h2_tsj-works.pdf`) for unit names.
+    - PART-A item (iii) "Production Capacity", on PDF p99 (printed "Page 1"), reads: "(Major units are: RMM, Blast Furnaces, Coke ovens, Sinter Plants, Pellet Plant, LD Shops, HSM, CRM, WRM, MM, NBM, CAPL*, Captive Power Plants, JAMIPOL** and Utilities)".
+    - Confirmed by machine: the phrase "Major units are: RMM, Blast Furnaces, Coke ovens, Sinter Plants, Pellet Plant, LD Shops" occurs in `pdftotext -raw` output of p99 after whitespace normalisation.
+  - `app/kg_build.py` now adds these attributes to both `HAS_UNIT` edges: `source_doc`, `basis=OBSERVED`, `fy`, `page=99`, `printed_page="1"`, `printed_text`, `match_note`, `visual_check="NO"`.
+    - The page is entered in `kg_build.py`, because PART-A is not part of the slag extraction.
+    - File name, URL, SHA-256 and location are taken from the extracted CSV rows of the same file. The build stops if those rows disagree.
+  - `/api/graph` returns the new `match_note` field. The Records page shows it after the printed text.
+- **Files changed:** `app/kg_build.py`, `app/main.py`, `app/static/app.js`. `data/kg.json` regenerated (git-ignored), SHA-256 `0ba7c23e…1236` → `5b5e83c1…d03c`.
+- **Before / after** (script comparison of `kg.json`: nodes identical, edge count 8 → 8, the 6 slag facts unchanged):
+
+  | Fact | Before | After |
+  |---|---|---|
+  | Plant:JSR HAS_UNIT Unit:BF | basis None, source None, page None | OBSERVED; PDF p99 / printed p1; printed text "Blast Furnaces"; visual check NO |
+  | Plant:JSR HAS_UNIT Unit:BOF | basis None, source None, page None | OBSERVED; PDF p99 / printed p1; printed text "LD Shops"; visual check NO |
+
+- **Commands run / output:**
+  - `.\venv\Scripts\python.exe app\kg_build.py` → `7 nodes, 8 edges`.
+  - `/api/graph`: 8 of 8 facts have a basis; 0 facts have `page=None`; 0 have `source=None`.
+  - `/api/overview`, `/api/view/bf`, `/api/view/bof`, `/api/view/energy`, `/api/flow` and `/api/scenario/bf?…` are identical to the pre-2a baseline. Record check: BF 0.74 % / 1.06 %, LD −16.04 % / +4.98 %. App MAE 4.18.
+  - `train.py` was not re-run: this step touches only the KG and display, and the model file was not touched.
+  - Records page: after a reload, the facts table shows 8 facts including both `HAS_UNIT` rows with the new fields. Checked at desktop width.
+- **Problems / decisions:**
+  1. **Mapping is an interpretation.** The Form V says "LD Shops". The KG node is "LD converter (BOF)". Treating an LD shop as the basic oxygen (LD/BOF) steelmaking unit is domain knowledge, not something the page states, so it is recorded in `match_note`. Likewise "Blast Furnaces" (plural) maps to a single "Blast furnace" node that aggregates all of them.
+  2. These two facts are **not visually checked** (`visual_check=NO`). The wording was confirmed only from extracted text.
+  3. The Records page keeps the graph it first loaded until the page is reloaded (existing behaviour, not changed).
+- **UNVERIFIED items:**
+  - Visual check of PDF p99.
+  - Team agreement with the "LD Shops" → "LD converter (BOF)" mapping.
+  - Team confirmation of the six FY2021-22 slag checks.
+- **Next step:** Commit locally. Wait for the user's approval of the next step.
+- **Commit:** `e058788` "Source the two HAS_UNIT facts from Form V PART-A" on `phase2-kg-provenance`. Local only, not pushed.
+
+#### [2026-12-09 01:00] Phase 2, step 2c — Competency questions and baseline evaluation
+- **Goal:** Define the 5–10 competency questions (CQs) the graph must answer, as CLAUDE.md asks for the Phase 2 evaluation. Record which ones the current graph can answer.
+- **What was done:**
+  - Wrote 10 CQs and a read-only check script, `scripts/kg_competency_questions.py`.
+    - It loads `data/kg.json`, runs one query per CQ and prints the answer.
+    - It assigns a status: ANSWERED, PARTIAL, NOT_ANSWERABLE or DEFERRED. The script states the criterion for each and what is missing.
+  - "ANSWERED" means the graph holds the information. Correctness rests on the provenance checks, not on this script.
+  - The script does not modify `kg.json` (SHA-256 `5b5e83c1…d03c` before and after).
+  - No app code changed.
+  - The CQ10 note cites the FY2021-22 Form V PART-F, after checking its wording in the PDF text:
+    - BF slag: "Sold to cement plant", "Used in construction" (PDF p104 / printed 6).
+    - LD slag: "Used in construction", "Used in Sinter Plant" (PDF p105 / printed 7).
+- **Files changed:** `scripts/kg_competency_questions.py` (new).
+- **Commands run / output:**
+  ```
+  .\venv\Scripts\python.exe -I scripts\kg_competency_questions.py
+  ```
+  Output: `summary: ANSWERED 5, DEFERRED 1, NOT_ANSWERABLE 3, PARTIAL 1 (of 10)`, exit 0.
+  - The first run crashed in CQ8 (wrong unpacking of multigraph edge data). Fixed the query and re-ran.
+- **Numbers (and how produced):** baseline CQ evaluation on the graph as of commit `e058788`:
+
+  | CQ | Question | Status | Answer / what is missing |
+  |---|---|---|---|
+  | CQ1 | Which process units does the plant have, and which document and page state it? | ANSWERED | Blast furnace ("Blast Furnaces"), LD converter (BOF) ("LD Shops"); PDF p99 / printed p1 |
+  | CQ2 | How many tonnes of each slag stream were generated in a given FY? | ANSWERED | FY2021-22: BF 4,351,309 t, LD 1,614,344 t (p103) |
+  | CQ3 | Where did each slag stream go that year, and how many tonnes each way? | ANSWERED | Recycled and sold for BF and LD (p104). Only these two routes exist in the graph |
+  | CQ4 | For any fact: document, file SHA-256, PDF page, printed page, printed text, basis? | ANSWERED | 8 of 8 facts carry all 7 provenance fields |
+  | CQ5 | Which facts are not yet checked against the rendered page? | ANSWERED | The 2 `HAS_UNIT` facts (p99) |
+  | CQ6 | Which source facts and pages does a derived indicator (e.g. LD diversion 116.04 %) depend on? | PARTIAL | Input facts and pages can be listed. The graph has no indicator node or DERIVED_FROM edges, so the lineage is not stored |
+  | CQ7 | How did slag generation change across FYs? | NOT_ANSWERABLE | Only FY2021-22 is in the graph. Other years are in the CSV but not added (as instructed) |
+  | CQ8 | Was a figure restated, and which version does each fact use? | NOT_ANSWERABLE | One source file only. Needs versions from more than one statement |
+  | CQ9 | Which streams record more recycled + sold than generated, and which facts cause it? | DEFERRED | This is the mass-balance check, not yet approved |
+  | CQ10 | What end uses (beyond "sold") does each stream go to, per which document? | NOT_ANSWERABLE | End uses are only in PART-F text (pages above), with no tonnes per use. Not in the graph |
+
+- **Problems / decisions:**
+  1. CQ6 is PARTIAL by design of the current app: indicators are computed in `app/main.py` at request time, not stored as graph nodes. PROV-style lineage (CLAUDE.md Phase 2) would need indicator nodes with DERIVED_FROM edges.
+  2. The CQs were written by Claude from CLAUDE.md's Phase 2–3 goals. **The team has not yet reviewed them**, so they may need changing before they are used as the paper's evaluation.
+- **UNVERIFIED items:** team review of the CQ list.
+- **Next step:** Commit locally. Wait for the user's approval of the next step.
+- **Commit:** `c9a2e49` "Add knowledge-graph competency questions and a check script" on `phase2-kg-provenance`. Local only, not pushed.
+
+#### [2026-12-09 02:00] Phase 2, step 2d — Add FY2019-20 to FY2025-26 to the graph; cross-year entity matching
+- **Goal:** Put the extracted Form V figures for all years into the knowledge graph, each with its provenance.
+  - Keep both FY2023-24 versions (decision in §4).
+  - Match the item names that change between statements.
+  - Keep the dashboard's FY2021-22 results unchanged.
+- **What was done:**
+  1. **Builder (`app/kg_build.py`).** It now adds one edge per Form V row in `data/form_v_slag_extracted.csv`, beyond the six typed FY2021-22 facts.
+     - Each edge carries `quantity_t`, `basis=OBSERVED`, `source_doc` (the statement's FY), `fy`, `statement_fy`, `column` (current or previous), source file, URL, SHA-256, PDF page, printed page, printed text, visual-check fields and a `match_note`.
+     - The six typed facts gained `statement_fy` and `column`; nothing else on them changed.
+  2. **Entity matching across years** (written on each fact as `match_note`):
+     - "BF Slag" → BF slag.
+     - "LD Slag" and "BOF LD Slag" → LD slag.
+     - "Granulated BF Slag" and "Air Cooled BF Slag" → two **new** stream nodes, "Granulated BF slag" and "Air-cooled BF slag".
+     - Each new node is linked `SUBTYPE_OF` BF slag, with basis **DERIVED** from the printed item name. The source is the first statement that prints the split names (FY2024-25, PDF p5 / printed p4).
+  3. **Not added:**
+     - 16 "disposed" rows: there is no "disposed" use node yet, and two "Disposed" sub-tables carry printed header-year errors (Phase 1 log). This includes FY2019-20 disposed BF 96,800 t and LD 93,687 t, which are therefore not in the graph.
+     - 3 rows printed as "-": their meaning (zero or not reported) is UNVERIFIED.
+  4. **Dashboard pinned to one year (`app/main.py`).** `_qty()` now counts only edges with `fy = statement_fy = "2021-22"` and `column = "current"` (new constant `APP_FY`). Without this, the record check would have added up every year.
+     - `/api/graph` also returns `statement_fy`, `column` and `used_by_dashboard`.
+  5. **Records page (`app/static/app.js`):**
+     - The facts table has a new FY column showing the statement each fact comes from, whether it is the previous-year column, and "used by dashboard". The dashboard's six facts are listed first, then other years newest first.
+     - The graph drawing shows one line per link instead of one per fact; the hover lists how many facts and which years the line stands for. SUBTYPE_OF links are listed in the table but not drawn.
+     - The data-source text now says the graph holds FY2019-20 to FY2025-26 while the dashboard uses FY2021-22.
+  6. **Competency script (`scripts/kg_competency_questions.py`):**
+     - CQ2, CQ3 and CQ6 now ask about one year (FY2021-22, from its own statement).
+     - CQ5 prints counts instead of a full list.
+     - CQ7 and CQ8 now answer from the multi-year graph.
+- **Files changed:** `app/kg_build.py`, `app/main.py`, `app/static/app.js`, `scripts/kg_competency_questions.py`. `data/kg.json` regenerated (git-ignored), SHA-256 `5b5e83c1…d03c` → `d2312d76…d476`.
+- **Commands run / output:**
+  - `.\venv\Scripts\python.exe app\kg_build.py` → `Form V rows not added: {'disposed': 16, 'blank': 3}`, `9 nodes, 81 edges`.
+  - Graph comparison, matched by content (my first comparison matched edges by position, which is wrong because networkx writes edges grouped by node; it was redone):
+    - all 8 old edges are found unchanged except for the 2 new fields on the 6 slag facts;
+    - 73 edges were added: 71 Form V figures (96 rows − 6 typed − 16 disposed − 3 blank) plus 2 SUBTYPE_OF;
+    - **none of the added edges** has `fy = statement_fy = 2021-22, column = current`.
+  - API comparison with the pre-2a baseline: `/api/overview`, `/api/view/bf`, `/api/view/bof`, `/api/view/energy`, `/api/flow` and `/api/scenario/bf?…` are **identical**.
+  - `/api/graph`: 81 facts, 6 with `used_by_dashboard`, 0 with `page=None`, 0 with `source=None`.
+  - `.\venv\Scripts\python.exe train.py` → GBR MAE 4.184, RMSE 8.655. Model SHA-256 `cf45e8d1…e6ac67`, unchanged.
+  - `.\venv\Scripts\python.exe -I scripts\kg_competency_questions.py` → `ANSWERED 7, DEFERRED 1, NOT_ANSWERABLE 1, PARTIAL 1 (of 10)`, exit 0.
+  - Records page in the in-app browser:
+    - heading "Facts (81; 6 used by the dashboard)"; the first 6 rows are the dashboard facts;
+    - the graph shows 9 nodes and 13 lines;
+    - no new console errors (the only errors were from an earlier page load while the server was stopped);
+    - desktop width only.
+    - A sort-order slip (the SUBTYPE_OF rows were listed first) was found in the browser and fixed before commit.
+- **Numbers (and how produced):**
+  - Record check unchanged: BF 0.74 % / 1.06 % (OK); LD −16.04 % / +4.98 % (REVIEW). App MAE 4.18.
+  - Competency questions, after 2d compared with after 2c:
+
+    | CQ | After 2c | After 2d | Answer now |
+    |---|---|---|---|
+    | CQ7 | NOT_ANSWERABLE | **ANSWERED** | Generation per stream per FY (each year from its own statement; FY2019-20 only from the FY2020-21 statement's previous-year column):<br>LD slag 17,04,502* → 15,04,717 → 16,14,344 → 16,40,534 → 16,85,849 → 19,51,246 → 16,51,417.<br>BF slag (single row) 41,55,373* → 38,93,580 → 43,51,309 → 43,68,945 → 40,00,570; then split: granulated 40,46,649 → 37,74,273, air-cooled 2,70,519 → 2,54,239 (FY2024-25 → FY2025-26). |
+    | CQ8 | NOT_ANSWERABLE | **ANSWERED** | 28 figures appear in two statements; 3 differ, all LD slag FY2023-24:<br>generated 16,85,849 vs 20,05,309;<br>recycled 1,52,592 vs 1,53,466;<br>sold 18,73,208 vs 18,80,147 (FY24 statement vs FY25 statement previous-year column). |
+    | others | 5 ANSWERED, 1 PARTIAL, 1 DEFERRED, 1 NOT_ANSWERABLE | unchanged | |
+
+- **Problems / decisions:**
+  1. **CQ8 misses the BF slag FY2023-24 restatement.** The FY24 statement prints one "BF Slag" row; the FY25 statement prints granulated and air-cooled rows. The two versions sit on different nodes, and comparing them needs a DERIVED sum, which was not added. The script prints this limitation.
+  2. Matching "BOF LD Slag" to LD slag and the BF split to subtypes is entity matching by name, recorded per fact. The team should agree with it.
+  3. Disposed rows are left out (see above). A "Disposed" use node is a possible later step.
+  4. The FY2025-26 sold values are decimals as printed (e.g. 3708322.24). They are stored as decimals; the Records table shows them rounded, with the printed text alongside.
+- **UNVERIFIED items:**
+  - Visual checks for 75 of 81 facts (only the 6 dashboard facts are checked, and those need team confirmation).
+  - Team agreement with the entity matching.
+  - The meaning of "-".
+  - Phone-width layout of the Records page.
+- **Next step:** Commit locally. Wait for the user's approval of the next step.
+- **Commit:** `51eee38` "Add FY2019-20 to FY2025-26 Form V figures to the knowledge graph" on `phase2-kg-provenance`. Local only, not pushed.
+
+Baseline state (2026-12-08, from Phase 0 audit): `data/kg.json` has 7 nodes and 8 edges. **6 facts have `page=None`.** The other 2 (`HAS_UNIT`) have no `page` field at all. Every fact has `source = None` after the JSON round-trip (attribute clash, §8).
+
+| # | From | Relation | To | Quantity (t) | Basis | page |
+|---|---|---|---|---|---|---|
+| 1 | Unit:BF | PRODUCES | Stream:BF_slag | 4,351,309 | OBSERVED | None |
+| 2 | Unit:BOF | PRODUCES | Stream:LD_slag | 1,614,344 | OBSERVED | None |
+| 3 | Stream:BF_slag | ROUTED_TO | Use:Recycled | 14,018 | OBSERVED | None |
+| 4 | Stream:BF_slag | ROUTED_TO | Use:Sold | 4,305,189 | OBSERVED | None |
+| 5 | Stream:LD_slag | ROUTED_TO | Use:Recycled | 339,308 | OBSERVED | None |
+| 6 | Stream:LD_slag | ROUTED_TO | Use:Sold | 1,533,948 | OBSERVED | None |
+
+Not counted above: `Plant:JSR → HAS_UNIT → Unit:BF` and `Plant:JSR → HAS_UNIT → Unit:BOF` (no page key, no source, no basis).
+
+### Phase 3 — Record-consistency check
+(rules, tolerance, test cases, injected-error detection results)
+
+#### [2026-12-09 02:30] Phase 3, step 3a.1 — FY2023-24 figures to check on the page images (before use)
+- **Goal:** Before any differing FY2023-24 figure is used as a mass-balance result, list the exact pages and rows so the user can check the page images.
+- **Wording correction (user instruction, 2026-12-09):** several earlier entries call the FY2023-24 differences between the FY2023-24 and FY2024-25 statements a "restatement" (Phase 1 entries, §4, and the step 2d entry for CQ8). **Until a visual check confirms the printed values, they are only "differing figures from text extraction".** The earlier entries are left as written (append-only log); this note supersedes their wording.
+- **What was done:** listed all 14 FY2023-24 rows from `data/form_v_slag_extracted.csv` with a short script. None is visually checked (`human_checked = NO`).
+
+  **Version 1:** FY2023-24 statement, current-year column (2023-24). File `1-20240927_main-works-tsj_es_fy24.pdf`.
+
+  | Measure | Row as printed | Printed value | PDF page / printed page |
+  |---|---|---|---|
+  | generated | BF Slag | 40,00,570 | 5 / 4 |
+  | generated | LD Slag | 16,85,849 | 5 / 4 |
+  | recycled in plant | BF Slag | 8036 | 5 / 4 |
+  | recycled in plant | LD Slag | 1,52,592 | 5 / 4 |
+  | sold | BF Slag | 44,27,276 | 6 / 5 |
+  | sold | LD Slag | 18,73,208 | 6 / 5 |
+
+  **Version 2:** FY2024-25 statement, previous-year column (2023-24). File `es_fy25_tsj-main-works_s.pdf` (byte-identical to `es-fy25-tsj-main-works-s.pdf`).
+
+  | Measure | Row as printed | Printed value | PDF page / printed page |
+  |---|---|---|---|
+  | generated | 1. Granulated BF Slag | 41,61,472 | 5 / 4 |
+  | generated | 2. Air Cooled BF Slag | 2,15,500 | 5 / 4 |
+  | generated | 3. BOF LD Slag | 20,05,309 | 5 / 4 |
+  | recycled in plant | 1. Air Cooled BF Slag | 24,000 | 5 / 4 |
+  | recycled in plant | 2. BOF LD Slag | 1,53,466 | 5 / 4 |
+  | sold | 1. Granulated BF Slag | 41,44,572 | 5 / 4 |
+  | sold | 2. Air Cooled BF Slag | 1,92,000 | 5 / 4 |
+  | sold | 3. BOF LD Slag | 18,80,147 | 5 / 4 |
+
+  In version 2 there is no "Granulated BF Slag" row under recycled.
+- **Files changed:** `RESEARCH_NOTES.md` only.
+- **UNVERIFIED items:** all 14 values above until the user checks the page images. Any mass-balance result using them is marked pending.
+- **Next step:** write the read-only mass-balance script (step 3a.2).
+
+#### [2026-12-09 03:00] Phase 3, step 3a.2 — Read-only mass-balance check (CQ9): results, explanations, lineage
+- **Goal:** For each stream and each statement version, compute generated, recycled and sold, and the Reading A / Reading B gaps with TOLERANCE_PCT = 2.0.
+  - For flagged rows, list competing explanations (no verdict), the fact that would separate each, and the lineage of the source facts.
+  - The dashboard, the app and the existing record check are **not** changed.
+- **What was done:** new script `scripts/mass_balance_check.py`.
+  - It reads `data/kg.json` for the figures and lineage. It reads `data/form_v_slag_extracted.csv` only for rows the graph leaves out ("disposed", values printed "-", rows not printed).
+  - It writes nothing. SHA-256 of `kg.json` and the CSV are the same before and after.
+  - **Gap rule, same as `app/main.py`:** gap A = generated − recycled − sold; gap B = generated − sold; % of generated rounded to 2 decimals; REVIEW if |%| > 2.0. A row is flagged if either reading is REVIEW.
+  - **Versions:** each year's own statement (current-year column). A previous-year column is added as a separate version only if no own statement exists for that year (FY2019-20), or if its figures differ (FY2023-24 in the FY2024-25 statement).
+    - The other four previous-year columns are identical to the own statement and are listed as such.
+  - **BF slag from FY2023-24 (FY25-statement version) onward** is the sum of the granulated and air-cooled rows (DERIVED).
+  - **Missing values:** where a recycled row is printed "-" or not printed at all, it is counted as 0, and every such case is listed in the output.
+  - **Evidence label:** a row is "visually checked (team confirmation pending)" only if every source fact is VISUAL_MATCH. Otherwise it is "text-extraction only". FY2023-24 rows also carry "PENDING USER PAGE CHECK" (step 3a.1).
+  - **Corrections made before logging** (all three were found by reading the first run's output):
+    1. Explanation (c) said "none in the graph" for years that have an identical copy in the next statement. It now names that copy.
+    2. Explanation (a) took drawdown or build-up from Reading A only, which was wrong for rows flagged by Reading B alone. It now states the direction for each reading that is outside tolerance.
+    3. Notes about "-" or missing rows were printed only for flagged rows. They are now printed for all rows.
+- **Files changed:** `scripts/mass_balance_check.py` (new). No app, dashboard or data file changed.
+- **Commands run / output:**
+  ```
+  .\venv\Scripts\python.exe -I scripts\mass_balance_check.py
+  ```
+  Output: `summary: 16 rows, 11 flagged, sanity check passed`, exit 0. Full output SHA-256 `e87ecbe2…4814413` (scratch copy, not committed; it reproduces by re-running).
+- **Numbers (and how produced):** all gaps are DERIVED from the printed figures by the script above.
+
+  | Stream | FY | Statement (column) | Generated | Recycled | Sold | Gap A % | A | Gap B % | B | Evidence |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | BF | 2019-20 | FY2020-21 (previous) | 4,155,373 | 8,019 | 4,016,057 | +3.16 | REVIEW | +3.35 | REVIEW | text-extraction only |
+  | LD | 2019-20 | FY2020-21 (previous) | 1,704,502 | 756,932 | 1,164,258 | −12.71 | REVIEW | +31.70 | REVIEW | text-extraction only |
+  | BF | 2020-21 | FY2020-21 | 3,893,580 | 288 | 4,056,484 | −4.19 | REVIEW | −4.18 | REVIEW | text-extraction only |
+  | LD | 2020-21 | FY2020-21 | 1,504,717 | 564,728 | 1,042,293 | −6.80 | REVIEW | +30.73 | REVIEW | text-extraction only |
+  | BF | 2021-22 | FY2021-22 | 4,351,309 | 14,018 | 4,305,189 | +0.74 | OK | +1.06 | OK | visually checked (team confirmation pending) |
+  | LD | 2021-22 | FY2021-22 | 1,614,344 | 339,308 | 1,533,948 | −16.04 | REVIEW | +4.98 | REVIEW | visually checked (team confirmation pending) |
+  | BF | 2022-23 | FY2022-23 | 4,368,945 | 10,106 | 4,423,258 | −1.47 | OK | −1.24 | OK | text-extraction only |
+  | LD | 2022-23 | FY2022-23 | 1,640,534 | 190,117 | 1,631,726 | −11.05 | REVIEW | +0.54 | OK | text-extraction only |
+  | BF | 2023-24 | FY2023-24 | 4,000,570 | 8,036 | 4,427,276 | −10.87 | REVIEW | −10.67 | REVIEW | text-extraction only; **pending page check** |
+  | LD | 2023-24 | FY2023-24 | 1,685,849 | 152,592 | 1,873,208 | −20.16 | REVIEW | −11.11 | REVIEW | text-extraction only; **pending page check** |
+  | BF | 2023-24 | FY2024-25 (previous) | 4,376,972 | 24,000 | 4,336,572 | +0.37 | OK | +0.92 | OK | text-extraction only; **pending page check**; BF = GBF + ACBF (DERIVED) |
+  | LD | 2023-24 | FY2024-25 (previous) | 2,005,309 | 153,466 | 1,880,147 | −1.41 | OK | +6.24 | REVIEW | text-extraction only; **pending page check** |
+  | BF | 2024-25 | FY2024-25 | 4,317,168 | 0 † | 4,316,465 | +0.02 | OK | +0.02 | OK | text-extraction only; BF = GBF + ACBF (DERIVED) |
+  | LD | 2024-25 | FY2024-25 | 1,951,246 | 162,805 | 1,744,303 | +2.26 | REVIEW | +10.61 | REVIEW | text-extraction only |
+  | BF | 2025-26 | FY2025-26 | 4,028,512 | 0 † | 3,951,318.05 | +1.92 | OK | +1.92 | OK | text-extraction only; BF = GBF + ACBF (DERIVED) |
+  | LD | 2025-26 | FY2025-26 | 1,651,417 | 136,770 | 1,544,652.44 | −1.82 | OK | +6.47 | REVIEW | text-extraction only |
+
+  † BF recycled counted as 0: there is no "Granulated BF Slag" row under recycled, and "Air Cooled BF Slag" recycled is printed "-" (meaning UNVERIFIED). Also in the FY2023-24 FY25-statement version, the granulated recycled row is not printed; only ACBF 24,000 is counted.
+
+  - **Flagged: 11 of 16 rows.** Not flagged: BF FY2021-22, BF FY2022-23, BF FY2023-24 (FY25-statement version), BF FY2024-25, BF FY2025-26.
+  - Negative gap = more recorded leaving (recycled and/or sold) than generated. Positive = less recorded leaving than generated.
+  - **Disposed tonnes (not in the gap):** the FY2019-20 column of the FY2020-21 statement (PDF p91 / printed p7) prints disposed BF 96,800 t and LD 93,687 t. If they were counted as leaving (arithmetic only, DERIVED, not part of the check):
+    - BF: gap A would be +34,497 t (+0.83 %), gap B +42,516 t (+1.02 %).
+    - LD: gap A would be −310,375 t (−18.21 %), gap B +446,557 t (+26.20 %).
+  - **Competing explanations for each flagged row** (printed in full by the script; no verdict is drawn):
+    - **(a) Stock change.** Drawdown under a negative reading (earlier years' stock sold or recycled); build-up under a positive reading (stockpiled, not yet sold or recycled). The direction is stated for each reading outside tolerance. Separating fact: opening and closing slag stock for the year. **Form V reports no stockpile figure, so (a) is UNVERIFIED.**
+    - **(b) Recycled tonnes counted inside sold.** Separating fact: a statement of whether "sold" includes in-plant recycling (filing definition or plant confirmation). The script also prints the Reading B gap as arithmetic only.
+      - In 3 flagged rows, Reading B is still negative and outside tolerance: BF FY2020-21 (−4.18 %), BF FY2023-24 FY24 statement (−10.67 %), LD FY2023-24 FY24 statement (−11.11 %). In these rows, moving recycled inside sold does not close the gap.
+    - **(c) Restatement or reporting error.** Separating fact: the same year's figures in another statement (named for each row, marked "identical" or "different") and a visual check of the printed page.
+  - **Lineage:** for every flagged row the script lists each source fact with its stream, printed value, source file, PDF page, printed page and visual-check status. Only LD FY2021-22 rests entirely on visually checked facts (PDF pp. 103–104, VISUAL_MATCH, team confirmation pending). All other flagged rows rest on facts with `visual_check = NO`.
+- **Problems / decisions:**
+  - FY2023-24 is shown as two separate versions, as instructed. They differ in direction for BF (−10.87 % vs +0.37 % under Reading A) and in size for LD. **Neither version is preferred**, and the difference is not called a restatement until the page images are checked (step 3a.1).
+  - Counting "-" and missing recycled rows as 0 is an assumption made explicit in the output. It affects BF FY2024-25 and FY2025-26 (recycled 0).
+- **UNVERIFIED items:**
+  - Every row marked "text-extraction only" (15 of 16 rows).
+  - The 14 FY2023-24 values in step 3a.1.
+  - Explanation (a) for every flagged row (no stockpile data).
+  - The meaning of "-".
+- **Next step:** sanity check against the dashboard (3a.3), then commit.
+
+#### [2026-12-09 03:10] Phase 3, step 3a.3 — Sanity check against the dashboard
+- **What was done:** the script compares its FY2021-22 own-statement result with the dashboard values and exits non-zero on a mismatch. The dashboard values used are BF 0.74 / 1.06 %, LD −16.04 / +4.98 %, as given by the user and as returned by `/api/overview` in every snapshot since step 2a.
+- **Output:** `BF: script 0.74 / 1.06  dashboard 0.74 / 1.06  MATCH`; `LD: script -16.04 / 4.98  dashboard -16.04 / 4.98  MATCH`; exit 0.
+- **Files changed:** none beyond step 3a.2. `git status` shows only the new script plus the untracked notes, CLAUDE.md, template and PDFs. No app file changed.
+- **Next step:** commit locally.
+- **Commit:** `d6a8262` "Add read-only mass-balance check for slag records (CQ9)" on `phase2-kg-provenance`. Local only, not pushed.
+
+#### [2026-12-08 22:18] Correction — entry timestamps
+- **Problem:** the times in the entry headings from the Phase 1 "Source discovery" entry onward were **estimated, not read from a clock, and are wrong**. That covers headings from "21:40" through "2026-12-09 03:10", and the "2026-12-09" dates in §4. The system clock read **2026-12-08 22:18** when this was noticed. All of this work happened on 2026-12-08.
+- **Reliable times** (git commit times on `phase2-kg-provenance`; `git log --date=format:"%Y-%m-%d %H:%M"`):
+
+  | Entry as headed | Actual |
+  |---|---|
+  | Phase 0 audit "21:18" | correct (file time 21:18) |
+  | Phase 1 entries "21:40", "22:00", "22:10", "22:45", "23:05" | between 21:21 and 21:57 on 2026-12-08; exact times not recorded |
+  | Phase 2 step 2a.1 "23:30" | commit `81e03e5` at 21:57 |
+  | Phase 2 step 2a.2 "23:45" | commit `21d3c25` at 21:58 |
+  | Phase 2 step 2a.3 "23:59" and 2a.4 "2026-12-09 00:05" | commit `7db3a67` at 22:00 |
+  | Phase 2 step 2b "2026-12-09 00:30" | commit `e058788` at 22:03 |
+  | Phase 2 step 2c "2026-12-09 01:00" | commit `c9a2e49` at 22:05 |
+  | Phase 2 step 2d "2026-12-09 02:00" | commit `51eee38` at 22:10 |
+  | Phase 3 steps 3a.1–3a.3 "2026-12-09 02:30–03:10" | commit `d6a8262` at 22:16 |
+
+- The earlier headings are left as written (append-only log). From this entry on, times come from `Get-Date`.
+
+#### [2026-12-08 22:19] Phase 3, step 3b — Visual check of the 14 FY2023-24 values recorded; mass balance re-run
+- **Goal:** Record the page-image check of the 14 FY2023-24 values from step 3a.1, rebuild the data and graph, and re-run the mass-balance check so its evidence labels update. Confirm the dashboard is unchanged.
+- **Who checked, and how (as reported by the user in chat):**
+  - The user rendered PDF pages 5 and 6 of `1-20240927_main-works-tsj_es_fy24.pdf` and page 5 of `es_fy25_tsj-main-works_s.pdf`.
+  - All **14 values match** the listed values:
+    - rows 1–6 are in the 2023-24 current-year column of the FY2023-24 statement;
+    - rows 7–14 are in the 2023-24 previous-year column of the FY2024-25 statement.
+  - The FY2024-25 page has **no Granulated BF Slag row under (c)(1)**.
+  - Headers and footers match: Environmental Statement 2023-24 / 2024-25, Tata Steel Limited, Main Steel Works, Jamshedpur.
+  - Attribution as given: "Checked by Claude in chat, a visual check on 8 Dec 2026 from the user's copies of the PDFs; team confirmation is still pending". The Claude Code session that keeps this log did not render these pages.
+- **Finding, now confirmed from the pages:** for FY2023-24 the **FY2023-24 and FY2024-25 statements print different figures**.
+
+  | Measure | FY2023-24 statement prints | FY2024-25 statement prints |
+  |---|---|---|
+  | LD generated | 16,85,849 | 20,05,309 |
+  | LD recycled | 1,52,592 | 1,53,466 |
+  | LD sold | 18,73,208 | 18,80,147 |
+  | BF generated | 40,00,570 (one "BF Slag" row) | 41,61,472 granulated + 2,15,500 air-cooled |
+  | BF recycled | 8036 (one row) | 24,000 air-cooled only (no granulated row) |
+  | BF sold | 44,27,276 (one row) | 41,44,572 granulated + 1,92,000 air-cooled |
+
+  **The cause is open.** The filings do not say why the figures differ. This log does not say that Tata Steel restated or corrected anything. Possible causes include a revision, a change of definition or scope, and a reporting error; none is established.
+- **What was done:**
+  - Appended 14 rows to `data/form_v_visual_checks.csv` (status VISUAL_MATCH, checked_on 2026-12-08, the attribution above, and the header/footer note).
+  - Re-ran `scripts/extract_form_v.py` with the checks. All 14 checks applied: the extracted text equals the text seen in every case. The script would have stopped otherwise.
+  - Rebuilt `data/kg.json`.
+  - Re-ran `scripts/mass_balance_check.py`.
+  - Set `PENDING_PAGE_CHECK` in the mass-balance script to empty, with a comment recording when the check was done. The "PENDING USER PAGE CHECK" label no longer appears (0 occurrences in the output).
+- **Files changed:** `data/form_v_visual_checks.csv` (6 → 20 rows), `data/form_v_slag_extracted.csv` (regenerated), `scripts/mass_balance_check.py` (pending flag cleared). `data/kg.json` regenerated (git-ignored). No app or dashboard file changed.
+- **Commands run / output:**
+  ```
+  .\venv\Scripts\python.exe -I scripts\extract_form_v.py data\sources\form_v data\form_v_slag_extracted.csv data\form_v_visual_checks.csv
+  .\venv\Scripts\python.exe app\kg_build.py
+  .\venv\Scripts\python.exe -I scripts\mass_balance_check.py
+  ```
+  - Extraction CSV: SHA-256 `33635a20…6373` → `5c655c7e…dba0`.
+    - A script comparison showed all values, pages and provenance unchanged.
+    - Exactly 14 rows changed `human_checked` (all FY2023-24, FY24-statement current and FY25-statement previous).
+    - VISUAL_MATCH total: 6 → 20.
+  - Graph: SHA-256 `d2312d76…d476` → `d902dc69…8fb0`. Nodes and edge count (81) unchanged, and every attribute other than `visual_check*` unchanged. Edges with VISUAL_MATCH: 6 → 20.
+  - Mass balance: `16 rows, 11 flagged, sanity check passed`, exit 0. Output SHA-256 `73c1ccab…6077` (scratch copy).
+    - All 16 rows have the same generated, recycled, sold, gap % and status as in step 3a.2. Only the evidence labels changed.
+    - The 4 FY2023-24 rows are now "visually checked (team confirmation pending)".
+    - Rows still "text-extraction only": 10 of 16 (FY2019-20, FY2020-21, FY2022-23, FY2024-25 and FY2025-26, BF and LD).
+  - Dashboard: `/api/overview`, `/api/view/bf`, `/api/view/bof`, `/api/view/energy`, `/api/flow` and `/api/scenario/bf?…` are **identical** to the pre-2a baseline. Record check BF 0.74 / 1.06 % (OK), LD −16.04 / +4.98 % (REVIEW); app MAE 4.18. `/api/graph`: 81 facts, 20 VISUAL_MATCH.
+- **Numbers (and how produced):** mass-balance figures as in the step 3a.2 table (unchanged). Evidence column now:
+
+  | Rows | Evidence |
+  |---|---|
+  | BF and LD FY2021-22; BF and LD FY2023-24 (both statements) | visually checked (team confirmation pending) |
+  | all others (10 rows) | text-extraction only |
+
+- **Problems / decisions:**
+  - The mass-balance script had FY2023-24 hard-coded as pending. That flag is now cleared rather than inferred automatically, because the per-fact evidence label already shows whether each input is checked.
+  - Explanations (a)–(c) for the FY2023-24 rows are unchanged. With the pages confirmed, (c) now rests on confirmed printed figures that differ between the two statements; its cause stays open.
+- **UNVERIFIED items:**
+  - Team confirmation of all 20 visual checks.
+  - The cause of the FY2023-24 differences.
+  - Visual checks of the remaining 61 graph facts (81 − 20).
+  - Explanation (a) for every flagged row (no stockpile data).
+- **Next step:** commit locally; wait for the user's approval.
+- **Commit:** `722e5c0` "Record visual check of the 14 FY2023-24 Form V values" at 2026-12-08 22:19 on `phase2-kg-provenance`. Local only, not pushed.
+- **Note:** these two entry headings were first written as "22:20" and "22:25" (estimated again), then corrected in the same step to 22:18 (clock reading) and 22:19 (commit time).
+
+#### [2026-12-08 22:20] Housekeeping — commit the notes files
+- **Goal:** Put this log, `CLAUDE.md` and `RESEARCH_NOTES_TEMPLATE.md` under version control, so the record behind the commits on `phase2-kg-provenance` is not only on the local disk. User-approved.
+- **What was done:**
+  - Scanned the three files for email addresses, keys, tokens, passwords and local user paths. None found; the only hits are plain mentions of the session "scratchpad".
+  - None of the files is git-ignored.
+  - Committed the three files in one local commit on `phase2-kg-provenance`. No code change.
+- **Files changed:** `RESEARCH_NOTES.md` (this entry), `CLAUDE.md`, `RESEARCH_NOTES_TEMPLATE.md` (added unchanged).
+- **Not committed:** the source PDFs in `data/sources/` (about 31 MB). Their URLs and SHA-256 are in `data/form_v_slag_extracted.csv`.
+- **Commit:** the commit that adds this entry (hash reported in the next entry or by `git log`). Local only, not pushed.
+- **Next step:** wait for the user's approval of the next step.
+
+Baseline output (2026-12-08, Phase 0 audit): from `/api/overview` of the running app (`stream_stats` in `main.py`), `TOLERANCE_PCT = 2.0`.
+
+| Stream | Generated (t) | Recycled (t) | Sold (t) | Gap A: recycled separate (t, %) | Gap B: recycled inside sold (t, %) | Diversion A | Diversion B | In-plant recovery | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| BF slag | 4,351,309 | 14,018 | 4,305,189 | 32,102 (0.74 %) OK | 46,120 (1.06 %) OK | 99.26 % | 98.94 % | 0.32 % | **OK** |
+| LD slag | 1,614,344 | 339,308 | 1,533,948 | −258,912 (−16.04 %) REVIEW | 80,396 (4.98 %) REVIEW | 116.04 % | 95.02 % | 21.02 % | **REVIEW** |
+
+The arithmetic follows from the inputs (VERIFIED). The inputs themselves are **UNVERIFIED** (§1.2). There are no injected-error tests yet.
+
+### Phase 4 — Forecasting
+(features, split, baselines, metrics table with MAE/RMSE/R², walk-forward folds, SHAP findings, physical-check results)
+
+Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in §3. Walk-forward validation, the calendar-only baseline and R² are not done yet.
+
+### Phase 5 — Simulation
+(entities, distributions fitted, calibration targets, percentage error vs reference, runs/seeds)
+### Phase 6 — Dashboard / usability study
+
+## 3. Results tables (paste final numbers here, with the command or script that produced them)
+
+**Baseline forecast (Phase 0, 2026-12-08).** Command: `.\venv\Scripts\python.exe train.py`.
+Split: 80/20 time-ordered, train 27,955 rows / test 6,989 rows. Environment as in Phase 0.
+
+| Model | MAE (kWh) | RMSE (kWh) | R² |
+|---|---|---|---|
+| Persistence (lag1) | 5.482 | 12.357 | not measured |
+| Linear regression | 6.679 | 11.755 | not measured |
+| HistGradientBoosting (app model) | 4.184 | 8.655 | not measured |
+
+**Baseline record check (Phase 0, 2026-12-08)**: see the Phase 3 table. Produced by the running app's `/api/overview`.
+
+## 4. Decisions and reasons
+| Date | Decision | Alternatives considered | Reason |
+|---|---|---|---|
+| 2026-12-08 | Started the app with `uvicorn` directly, not `run.ps1` | `run.ps1 -Port 8001` (CLAUDE.md rule 7) | `run.ps1` always re-runs `kg_build.py` and rewrites `data/kg.json`; Step 1 was read-only |
+| 2026-12-08 | Backed up the model and kg.json to the scratchpad before running `train.py` | Not running `train.py` | `train.py` overwrites the model. The user asked for a re-run; the backup allowed a byte-level comparison |
+| 2026-12-08 | Reformatted this file once to the template | Keep the provisional layout | User instruction; no findings changed |
+| 2026-12-09 | Dashboard record check counts only FY2021-22 facts from the FY2021-22 statement (`APP_FY` in `main.py`) | Keep the graph single-year; let the dashboard sum all facts | The graph now holds several years and duplicate copies of years; summing them would change the dashboard's results |
+| 2026-12-09 | Model the FY2024-25+ BF slag split as two new stream nodes `SUBTYPE_OF` BF slag (basis DERIVED from the printed names) | Add the split rows to BF slag directly; sum them into one BF figure | Keeps every fact equal to a printed number; any sum stays an explicit DERIVED step |
+| 2026-12-09 | Leave "disposed" rows and "-" rows out of the graph | Add a "Disposed" use node; store "-" as 0 | Two "Disposed" sub-tables have printed header-year errors, and the meaning of "-" is unverified |
+| 2026-12-08 | Commit on a local branch `phase2-kg-provenance` instead of `main` | Commit directly on `main` | Keeps `main` equal to the pushed remote until the user decides to merge |
+| 2026-12-08 | KG `page` = PDF page of the downloaded file; printed page kept as `printed_page` | Use the printed page only | Printed numbering restarts inside annexures, so only the PDF page locates the value without ambiguity |
+| 2026-12-08 | `kg_build.py` reads provenance from the CSV but keeps the values typed in, and stops on any mismatch | Read the values from the CSV too | The instruction was to change no value; the cross-check proves the typed values equal the source |
+| 2026-12-08 | FY2023-24 slag figures: keep **both** versions (FY24 statement current-year column and FY25 statement previous-year column), each tied to its source statement | Use only the later (restated) FY25 version; use only the original FY24 version | User decision. Keeps the restatement visible and traceable. Rows are told apart by `statement_fy` and `column` in `data/form_v_slag_extracted.csv`, which already holds both versions, so no data change was needed |
+
+## 5. Problems and fixes
+| Date | Problem | Cause | Fix |
+|---|---|---|---|
+| 2026-12-08 | CLAUDE.md and the notes template were missing during Step 1 | Not yet added to the repo | User supplied both; notes reformatted (findings unchanged) |
+| 2026-12-08 | KG facts have `source = None` in `kg.json` and `/api/graph` | Edge attribute named `source` clashes with networkx node-link `source` key | Fixed: renamed to `source_doc` (commit `81e03e5`) |
+| 2026-12-08 | All six slag facts had `page=None` | Values were typed in by hand without pages | Fixed: provenance read from the Form V extraction CSV (commit `21d3c25`) |
+| 2026-12-08 | 365 `00:00` rows may be placed 24 h early | `prep.py` sorts by the parsed date; the file puts `00:00` at the end of each day | Pending (§8); interpretation UNVERIFIED |
+| 2026-12-08 | Entry timestamps from Phase 1 onward were estimated and wrong (some dated 2026-12-09) | Times written without reading the clock | Correction entry with git commit times (Phase 3); times now from `Get-Date` |
+| 2026-12-08 | `/api/flow` raw-material figures have no source | Hard-coded in `main.py` and labelled OBSERVED | Pending (§8) |
+
+## 6. Literature
+| Paper | DOI | Used for | Verified full text? | Notes |
+|---|---|---|---|---|
+| Pistorius 2024/25 | 10.3390/met15010013 | anchor ML base paper | No | DOI not yet checked |
+| Shao et al. 2024 | 10.3390/ma17174352 | simulation method | No | DOI not yet checked |
+| Diaconu 2025 | | UCI baseline | No | |
+| Mubarak et al. 2023 | | steel energy forecasting | No | dataset used: UNVERIFIED |
+| Liu & Lin 2024 | 10.3390/buildings14041043 | DT architecture | No | DOI not yet checked |
+| Thapa et al. 2025 | | KG related work | No | |
+| Özkurt 2026 | 10.1016/j.knosys.2026.115700 | XAI related work | No | DOI not yet checked |
+| Schoeman et al. 2021 | 10.1016/j.cscee.2021.100097 | real slag data | No | DOI not yet checked |
+
+Novelty search log (queries run, dates, what was found): none run yet.
+
+## 7. Limitations (keep honest)
+- Slag and energy data come from different plants.
+- Scenario outputs are ASSUMED.
+- No plant-staff validation.
+- Energy data replayed, not live.
+- Simulation has no live plant link.
+- ~~All 6 Form V quantity facts have `page=None`; the source document string is also lost in `kg.json` (Phase 0 audit).~~ Resolved 2026-12-08 (commits `81e03e5`, `21d3c25`). The 2 `HAS_UNIT` facts still have no provenance, and the 6 visual checks await team confirmation.
+- The forecast MAE comes from a single 80/20 split, not walk-forward validation (Phase 0 audit).
+- `requirements.txt` has no pinned versions; results so far were produced with the versions listed in Phase 0.
+- Form V figures were extracted from PDF text. Only 6 of 96 values have a visual check against the rendered page so far, and that check still needs team confirmation.
+- In FY2020-21 and FY2021-22, recorded slag dispositions exceed generation for at least one stream. Form V does not report stockpiles, so the cause cannot be settled from the filings alone.
+
+## 8. Open questions / to-do
+- [ ] Confirm UCI CSV date range and interval. *Partly done (Phase 0): parsed range 2018-01-01 00:00 → 2018-12-31 23:45, 15-min interval, 0 gaps. The meaning of `00:00` is still UNVERIFIED (see the pending fix below).*
+- [ ] Extract multi-year Form V slag figures with page numbers. *Partly done (Phase 1, 2026-12-08): FY2022-23 to FY2025-26 extracted to `data/form_v_slag_extracted.csv` with pages. Human check against the PDFs is pending. FY2021-22 (used by the app) and earlier years were not found.*
+- [x] Decide which FY2023-24 figures to use (restated between the FY24 and FY25 statements). *Decided 2026-12-08: keep both, with sources (see §4).*
+- [x] Find the Main Works Form V for FY2022-23 (would contain FY2021-22) and older years. *Done 2026-12-08: FY2020-21, FY2021-22 and FY2022-23 statements found as annexures in EC compliance reports. App FY2021-22 values match exactly (Phase 1 log).*
+- [ ] Human check of the 96 extracted values against the rendered PDFs. *6 of 96 done 2026-12-08: the FY2021-22 values on PDF pp. 103–104, reported as "Verified by Claude (visual check)", team confirmation pending. 90 rows pending, including FY2020-21 on the same pages.*
+- [ ] Team to confirm the 6 FY2021-22 visual checks (`data/form_v_visual_checks.csv`)
+- [x] User to check the 14 FY2023-24 values on the page images (list in Phase 3 step 3a.1). *Done 2026-12-08: all 14 VISUAL_MATCH; the two statements print different FY2023-24 figures. The cause stays open: do not say Tata restated or corrected anything.*
+- [ ] Team to confirm the 14 FY2023-24 visual checks
+- [x] Phase 2: write page numbers into the 6 KG facts. *Done 2026-12-08, commit `21d3c25`; shown in the UI in `7db3a67`.*
+- [ ] Decide whether to commit `RESEARCH_NOTES.md`, `CLAUDE.md` and `RESEARCH_NOTES_TEMPLATE.md` (still untracked)
+- [ ] Literature search to confirm novelty
+- [ ] Decide whether the extraction agent may call an LLM API
+- [ ] Report `git push -u origin main` result
+- [x] *Fixed 2026-12-08 in commit `81e03e5` (attribute renamed to `source_doc`); see Phase 2 step 2a.1.* **PENDING FIX: KG `source` attribute clash with networkx.**
+  - `app/kg_build.py` stores the document name as edge attribute `source`. `json_graph.node_link_data` uses `source` for the edge's start node, so the document name is overwritten.
+  - Result: `source = None` for every fact in `data/kg.json` and `/api/graph`, which breaks CLAUDE.md rule 2 (provenance).
+  - Not fixed.
+- [ ] **PENDING FIX: 00:00 timestamp ordering in the UCI dataset.**
+  - Each `DD/MM/2018 00:00` row comes after `23:45` of the same date in the CSV (365 cases). `app/prep.py` sorts it to the start of that date.
+  - If `00:00` means the next day's midnight, these readings and the lag features built from them are shifted by about 24 h.
+  - Check the UCI documentation first. Not fixed.
+- [ ] **PENDING FIX: unsourced raw-material figures in `/api/flow`.**
+  - `app/main.py` hard-codes iron ore 1,644, coking coal 621, limestone 319 and dolomite 130 kg/t steel as `OBSERVED`, with no source or page, and they are not in the KG.
+  - **UNVERIFIED.** Find the source (with page) or relabel. Not fixed.
+
+---
+
+## Entry template
+### [YYYY-MM-DD HH:MM] Phase N — short title
+- **Goal:**
+- **What was done:**
+- **Files changed:**
+- **Commands run / output:**
+- **Numbers (and how produced):**
+- **Problems / decisions:**
+- **UNVERIFIED items:**
+- **Next step:**

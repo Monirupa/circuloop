@@ -1421,6 +1421,36 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
 - **Files changed:** `scripts/simulation_validation.py` (new); `app/simulation.py` (report functions); `results/simulation_validation.md` and `.csv` (new).
 - **Rule violations:** none. Only calibration years were passed to `fit()`. The model form, distributions, interval and baselines were fixed in step 5.2, before this run. The per-measure table was added after the first run, but changes no model or number.
 - **UNVERIFIED items:** 6 of the 10 validation stream-rows rest on text-extraction-only figures: BF and LD for FY2022-23, FY2024-25 and FY2025-26. The 4 FY2023-24 rows (both versions) are visually checked, with team confirmation pending. The CSV `source` column says which.
+- **Commit:** `50d0155` at 23:05.
+
+#### [2026-12-08 23:07] Phase 5, step 5.4 — Plausibility check: slag per tonne vs Indian Minerals Yearbook 2018
+- **Goal:** Compare slag per tonne with the yearbook bands. This is a **plausibility check, not accuracy**.
+- **Source found and cited (no longer UNVERIFIED as a citation):**
+  - Indian Bureau of Mines, *Indian Minerals Yearbook 2018 (Part- II : Metals and Alloys)*, 57th Edition, chapter "Slag – Iron and Steel" (Advanced Release), **printed page 16-2** (PDF p2 of https://ibm.gov.in/writereaddata/files/04242019131825Slag%20I_Steel.pdf, SHA-256 `38ebcb03…f4f0`, kept in the scratchpad only).
+  - Sentence (from `pdftotext`): "…blast furnace (BF) slag production ranges from about 300 to 540 kg per tonne of pig or crude iron produced, whereas in steel making 150 to 200 kg per tonne of slag is generated per tonne of liquid steel."
+  - Found through a web search; the page-reading agent could not extract text, so it was extracted locally. **Wording from PDF text only, not visually checked.**
+  - Search results suggest the 2017 and 2019 editions repeat the same ranges; not checked.
+- **What was done:** `scripts/slag_plausibility.py` computes kg of printed slag generated per tonne of printed crude steel. This is possible only for FY2020-21 and FY2021-22, both calibration years; every other year is MISSING (step 5.1).
+  - **The model does not simulate generation** (it is an input), so "simulated slag per tonne" equals printed per tonne here.
+  - It writes `results/slag_plausibility.md` (SHA-256 `22e2707b…a60826`) and `.csv` (`62297ed5…9918ee`).
+  - The evidence column gives the check status of both inputs. It first showed only the slag figures' status, which made FY2021-22 look fully checked; corrected before commit.
+- **Results** (DERIVED):
+
+  | FY | Stream | kg per t crude steel | Range from ±0.005 Mt rounding | Yearbook band | Within? |
+  |---|---|---|---|---|---|
+  | 2020-21 | LD | 161.1 | 161.0–161.2 | 150–200 kg/t liquid steel | yes, with crude steel used as a proxy for liquid steel (ASSUMED equivalence) |
+  | 2021-22 | LD | 157.7 | 157.6–157.7 | 150–200 kg/t liquid steel | yes (same proxy) |
+  | 2020-21 | BF | 416.9 per t **crude steel** | 416.6–417.1 | 300–540 kg/t **pig iron** | **not comparable**: pig iron / hot metal is not printed |
+  | 2021-22 | BF | 424.9 per t crude steel | 424.7–425.1 | 300–540 kg/t pig iron | not comparable |
+
+  Hand check: 3,893,580 / 9.34 Mt = 416.87; 1,504,717 / 9.34 Mt = 161.10; 4,351,309 / 10.24 Mt = 424.93; 1,614,344 / 10.24 Mt = 157.65 kg/t.
+- **Interpretation:** LD slag per tonne of crude steel falls inside the yearbook's steel-slag band in both years where it can be computed. BF cannot be checked like for like. Neither result says anything about the validation years (no production printed).
+- **Files changed:** `scripts/slag_plausibility.py` (new); `results/slag_plausibility.md` and `.csv` (new).
+- **Rule violations:** none (calibration years only; nothing fitted).
+- **UNVERIFIED items:**
+  - Yearbook wording (text extraction only).
+  - Treating crude steel as liquid steel.
+  - Production figures (text extraction only).
 
 ### Phase 6 — Dashboard / usability study
 

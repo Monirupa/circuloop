@@ -1451,6 +1451,38 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
   - Yearbook wording (text extraction only).
   - Treating crude steel as liquid steel.
   - Production figures (text extraction only).
+- **Commit:** `466d79a` at 23:07. This commit was amended once before any later commit, to correct a wrongly shortened SHA-256 in this entry.
+
+#### [2026-12-08 23:08] Phase 5, step 5.5 — Energy sub-model on the held-out final block only
+- **Goal:** Keep the last 20 % in time untouched for the energy sub-model, and report errors against persistence and calendar-only baselines on that block only.
+- **Data:** UCI Steel Industry Energy Consumption (DAEWOO Steel, Gwangyang, South Korea; CC BY 4.0). **A different plant from the slag data.**
+- **Held-out block:** the same 80/20 time cut as `train.py`. Training block 27,955 rows (2018-01-02 00:00 to 2018-10-20 04:30); held-out block 6,989 rows (2018-10-20 04:45 to 2018-12-31 23:45). Timestamps as parsed by `app/prep.py`.
+- **Calendar-only baseline (fixed before running):** training-block mean usage per (day of week, 15-minute slot). Every held-out slot has a training mean (asserted).
+- **What was done:** `scripts/energy_holdout.py`.
+  - Loads the saved model, which is not refitted: its SHA-256 is `cf45e8d1…e6ac67` before and after.
+  - Fits persistence (no fitting needed), calendar-only and linear regression on the training block only, and scores all four on the held-out block once.
+  - Writes `results/energy_holdout.md` (SHA-256 `f8c87ea8…29abe8`) and `.csv` (`eec31bb1…713a48`).
+- **Results (held-out block only):**
+
+  | Model | MAE (kWh) | RMSE (kWh) | MAE − gradient boosting |
+  |---|---|---|---|
+  | Gradient boosting (saved model) | **4.184** | 8.655 | 0 |
+  | Persistence (lag1) | 5.482 | 12.357 | +1.298 |
+  | Calendar-only (training mean by weekday × 15-min slot) | 10.587 | 18.281 | +6.403 |
+  | Linear regression (fitted on training block) | 6.679 | 11.755 | +2.495 |
+
+  - The gradient-boosting, persistence and linear figures equal `train.py`'s output, as expected (same split, same model).
+  - Calendar-only is new.
+- **"Untouched" — what can and cannot be said:**
+  - In this project the held-out block was used only for reporting.
+  - The saved model's hyperparameters (`max_iter=300`, `learning_rate=0.05`) were set before this project's notes began. **Whether they were chosen while looking at this block is UNVERIFIED.**
+  - The block has been reported several times in Phases 0–4 (the same MAE each time), but no parameter was changed on the strength of it.
+- **Files changed:** `scripts/energy_holdout.py` (new); `results/energy_holdout.md` and `.csv` (new).
+- **Rule violations:** none in this project.
+- **UNVERIFIED items:**
+  - How the original hyperparameters were chosen.
+  - The dataset's `00:00` ordering (§8).
+  - Single split only; walk-forward validation (CLAUDE.md Phase 4) is still not done.
 
 ### Phase 6 — Dashboard / usability study
 

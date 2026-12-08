@@ -1,0 +1,5 @@
+model,mae_kwh,rmse_kwh,mae_vs_gradient_boosting
+Gradient boosting (saved model),4.184,8.655,0.0
+Persistence (lag1),5.482,12.357,1.298
+Calendar-only (train mean by weekday x 15-min slot),10.587,18.281,6.403
+Linear regression (fit on training block),6.679,11.755,2.495

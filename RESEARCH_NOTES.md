@@ -1567,6 +1567,57 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
   Download awaits the user's approval.
 - **Rule violations:** none. Validation-year production is only read, not used to fit anything.
 - **Files changed:** `RESEARCH_NOTES.md` only.
+- **Commit:** `12b887a` at 23:31.
+
+#### [2026-12-08 23:37] Phase 5, step 5.8b — Three later compliance reports downloaded; production table extracted
+- **Goal:** Fill FY2023-24 to FY2025-26 production. User approved downloading the three year-end reports ("Yes, download the three").
+- **Downloaded to `data/sources/form_v/`** (not committed; same practice as the other PDFs):
+
+  | File | Report period | SHA-256 |
+  |---|---|---|
+  | `1-20240530_eccr_tsj-works_fy24h2.pdf` | Oct 2023–Mar 2024 | `4b396768…923a7a` |
+  | `eccr-tsj-works-fy25h2.pdf` | Oct 2024–Mar 2025 | `aed3fa69…909fa5` |
+  | `eccr-tsj-works-fy26h2.pdf` | Oct 2025–Mar 2026 | `e83992b4…b29ff39` |
+
+- **What was found:**
+  - The Oct 2023–Mar 2024 report prints the production table twice (PDF p16, printed "Page 9"; PDF p31, printed "Page 10"), now with a full FY'24 column: **hot metal 10.96 Mt, crude steel 10.70 Mt** (p16 prints "10.96"/"10.70"; p31 the same).
+  - **The FY2024-25 and FY2025-26 year-end reports do not contain the table.** Their answer to the same condition reads only "No further expansion or modifications beyond the existing capacity of 11 MTPA in the plant will be carried out without prior approval from MoEF & CC" (both on PDF p14).
+  - A broader search of both reports found no other production figure; the only hits were tanker inventories and Form V per-tonne raw-material ratios.
+  - Some pages in these two reports have no extractable text (possible scans: FY25 from about p87; FY26 at about p68, p223, p237). A table on a scanned page cannot be ruled out (**UNVERIFIED**).
+- **Extraction:** `scripts/extract_production_eccr.py` reads all 7 compliance reports and writes `data/eccr_production_extracted.csv` (SHA-256 `15f9edd6…1c9bc`).
+  - 122 rows: one per printing, per product, per year, with file, URL, SHA-256, PDF page, printed page, report period, capacity column, rounding note and `human_checked = NO`.
+  - Plus 2 NOT_IN_REPORT rows for the FY25 and FY26 reports.
+  - "FY'YY" is read as the year ending March 20YY. Confirmed by the 2021 report, which prints the same values under "2019-20" / "2020-21" that later reports print under "FY'20" / "FY'21".
+  - The script stops if a row has a different number of values from year columns.
+- **Command:**
+  ```
+  .\venv\Scripts\python.exe -I scripts\extract_production_eccr.py data\sources\form_v data\eccr_production_extracted.csv
+  ```
+  Output: `122 rows; 2 reports without the table: ['Oct 2024-Mar 2025', 'Oct 2025-Mar 2026']`.
+- **Production now available** (text extraction only; values agree across all printings except as noted):
+
+  | FY | Role | Crude steel (Mt) | Hot metal (Mt) | Printings |
+  |---|---|---|---|---|
+  | 2019-20 | calibration | 10.2 / 10.20 | **10.77 (Apr–Sep 2021 report) vs 10.8 / 10.80 (all later reports)** | 10 |
+  | 2020-21 | calibration | 9.34 (= Form V) | 9.87 | 10 |
+  | 2021-22 | calibration | 10.24 (= Form V) | 10.83 | 8 |
+  | 2022-23 | validation | 10.64 | 11.06 | 6 |
+  | 2023-24 | validation | 10.70 (full year; 5.21 to Sept'23 flagged PART_YEAR) | 10.96 (5.27 part year) | 4 (2 full-year) |
+  | 2024-25 | validation | **MISSING** | **MISSING** | 0 |
+  | 2025-26 | validation | **MISSING** | **MISSING** | 0 |
+
+  Also printed but outside the study years: FY2016-17 to FY2018-19.
+- **Consequences:**
+  - All three calibration years now have crude steel and hot metal; two of four validation years have them.
+  - A production-driven model (production → slag generated → routing) could be validated on FY2022-23 and FY2023-24 only.
+  - BF slag per tonne of hot metal (comparable with the yearbook's per-pig-iron band, treating hot metal as pig iron) is now computable for FY2019-20 to FY2023-24.
+  - **None of this has been run yet.** A production-driven model must be specified and its rules written down before it is run (as in step 5.0).
+- **Rule violations:** none. Validation-year production is recorded, not used.
+- **Files changed:** `scripts/extract_production_eccr.py` (new), `data/eccr_production_extracted.csv` (new), `RESEARCH_NOTES.md`.
+- **UNVERIFIED items:**
+  - All production values (text extraction only).
+  - The FY2019-20 hot metal choice between 10.77 and 10.8 (both kept; none chosen).
+  - Whether the FY25 and FY26 reports print production on a scanned page.
 
 ### Phase 6 — Dashboard / usability study
 

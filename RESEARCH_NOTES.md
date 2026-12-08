@@ -970,6 +970,24 @@ Not counted above: `Plant:JSR → HAS_UNIT → Unit:BF` and `Plant:JSR → HAS_U
   - "Weakest basis along the path" is DERIVED wherever the BF subtype match is used.
 - **UNVERIFIED items:** visual check of PDF p99 (HAS_UNIT facts).
 - **Next step:** sub-step 3, competing explanations as data.
+- **Commit:** `6ae0bb9` at 22:30.
+
+#### [2026-12-08 22:31] Phase 3, step 3c.3 — Competing explanations as data (no verdict)
+- **Goal:** Return the competing explanations as structured data instead of only printed text, with the separating fact for each, and never a single verdict.
+- **What was done:** `consistency.explanations()`, attached by `balance()` to every flagged result. Every result also carries `"verdict": None` by design. Unflagged results have an empty explanation list. The three entries:
+  - **(a) stock change.** For each reading outside tolerance: its gap and direction (drawdown if negative, build-up if positive). Separating fact: opening and closing slag stock. Status: "UNVERIFIED: Form V reports no stockpile figure".
+  - **(b) recycled tonnes counted inside sold.** Separating fact: whether "sold" includes in-plant recycling (filing definition or plant confirmation). Arithmetic: the Reading B gap and whether it is within tolerance, with the note that this arithmetic does not confirm the explanation. Status: open.
+  - **(c) different printed values across statements.** This replaces the earlier label "restatement or reporting error", per the user's wording. It lists the other versions of the same year, marked identical or different, with their figures and gaps. Separating fact: the same year's figures in another statement and a visual check of each printed page. Status: open.
+  - The script prints from this data.
+- **Files changed:** `app/consistency.py`, `scripts/mass_balance_check.py`.
+- **Commands run / output:** script exit 0. Diff against sub-step 2 output: only the (c) label (11×), the (a) status wording (11×) and the (c) separating-fact wording change. Every gap, status and lineage line is identical.
+  - Direct call: the `balance()` output serialises to JSON; 0 unflagged rows carry explanations; no row has a verdict set.
+  - Example, LD FY2023-24 from the FY2023-24 statement:
+    - (a): Reading A −20.16 % drawdown, Reading B −11.11 % drawdown.
+    - (b): gap B −11.11 %, outside tolerance.
+    - (c): one other version, the FY2024-25 statement previous-year column, with different figures (2,005,309 / 153,466 / 1,880,147 t; gaps −1.41 / +6.24 %).
+- **UNVERIFIED items:** (a) for every flagged row (no stockpile data).
+- **Next step:** sub-step 4, validators.
 
 Baseline output (2026-12-08, Phase 0 audit): from `/api/overview` of the running app (`stream_stats` in `main.py`), `TOLERANCE_PCT = 2.0`.
 

@@ -208,8 +208,42 @@ def lineage(G, stream, fy, statement_fy=None, column=None, rows=None):
     return out
 
 
+# ----------------------------------------------------------------------------- competing explanations
+def explanations(r, results, same, tolerance=TOLERANCE_PCT):
+    """Competing explanations for a flagged row, as data. The engine never picks one: each entry says
+    what extra fact would separate it from the others."""
+    key = lambda x: (x["fy"], x["statement_fy"], x["column"])
+    readings = [{"reading": lab, "gap_pct": p, "direction": "drawdown" if p < 0 else "build-up"}
+                for lab, p, st in (("A", r["gap_a_pct"], r["status_a"]), ("B", r["gap_b_pct"], r["status_b"])) if st == "REVIEW"]
+    others = [{"statement_fy": x["statement_fy"], "column": x["column"], "identical_figures": False,
+               "generated_t": x["generated_t"], "recycled_t": x["recycled_t"], "sold_t": x["sold_t"],
+               "gap_a_pct": x["gap_a_pct"], "gap_b_pct": x["gap_b_pct"]}
+              for x in results if x["stream"] == r["stream"] and x["fy"] == r["fy"] and key(x) != key(r)]
+    others += [{"statement_fy": p[1], "column": p[2], "identical_figures": True}
+               for p, o in same.items() if o == key(r)]
+    return [
+        {"id": "a", "name": "stock change",
+         "meaning": "drawdown: earlier years' stock sold or recycled this year; build-up: slag stockpiled, not yet sold or recycled",
+         "readings": readings,
+         "separating_fact": "opening and closing slag stock for the year",
+         "status": "UNVERIFIED: Form V reports no stockpile figure"},
+        {"id": "b", "name": "recycled tonnes counted inside sold",
+         "meaning": "the same tonnes are reported under both recycled and sold",
+         "separating_fact": "a statement of whether 'sold' includes in-plant recycling (filing definition or plant confirmation)",
+         "arithmetic": {"gap_b_pct": r["gap_b_pct"], "within_tolerance": abs(r["gap_b_pct"]) <= tolerance,
+                        "note": "Reading B is this explanation's arithmetic; it does not confirm the explanation"},
+         "status": "open"},
+        {"id": "c", "name": "different printed values across statements",
+         "meaning": "another statement prints different figures for the same year; the filings do not give a reason",
+         "other_versions": others,
+         "separating_fact": "the same year's figures in another statement, and a visual check of each printed page",
+         "status": "open" if others else "open: no other statement for this year in the graph"},
+    ]
+
+
 def balance(G, rows=None, tolerance=TOLERANCE_PCT):
-    """Every stream group in every version. Returns {"results": [...], "same_as_own": [...]}."""
+    """Every stream group in every version. Returns {"results": [...], "same_as_own": [...]}.
+    Flagged results carry "explanations" (competing, no verdict) and "verdict": None."""
     vs, same = versions(G)
     results = []
     for v in vs:
@@ -217,6 +251,9 @@ def balance(G, rows=None, tolerance=TOLERANCE_PCT):
             r = balance_row(G, s, v, rows, tolerance)
             if r:
                 results.append(r)
+    for r in results:
+        r["explanations"] = explanations(r, results, same, tolerance) if r["flagged"] else []
+        r["verdict"] = None   # by design: the engine lists explanations and never selects one
     return {"results": results,
             "same_as_own": [{"fy": p[0], "statement_fy": p[1], "column": p[2], "same_as_statement_fy": o[1]}
                             for p, o in sorted(same.items())]}

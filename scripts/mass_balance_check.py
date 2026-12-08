@@ -33,24 +33,28 @@ G = C.load_graph(ROOT / "data" / "kg.json")
 CSV = C.load_form_v_rows(ROOT / "data" / "form_v_slag_extracted.csv")
 
 
-def explanations(stream, version, r, others):
-    a, b = r["gap_a_pct"], r["gap_b_pct"]
-    alt = "; ".join(others) or "none in the graph"
-    # direction of each reading that is outside tolerance: negative = more recorded out than generated
-    dirs = []
-    for label, p, st in (("A", a, r["status_a"]), ("B", b, r["status_b"])):
-        if st == "REVIEW":
-            dirs.append(f"under Reading {label} ({p:+.2f} %): " + ("drawdown, i.e. earlier years' stock sold or recycled this year"
-                                                              if p < 0 else "build-up, i.e. slag stockpiled, not yet sold or recycled"))
-    ex = [("(a) stock change: " + "; ".join(dirs),
-           "opening and closing slag stock for the year. Form V reports no stockpile figure, so (a) is UNVERIFIED")]
-    ex.append(("(b) recycled tonnes counted inside sold",
-               f"a statement of whether 'sold' includes in-plant recycling (filing definition or plant confirmation). "
-               f"Arithmetic only: under Reading B the gap is {b:+.2f} %"
-               + (" (within tolerance)" if abs(b) <= TOLERANCE_PCT else " (still outside tolerance)")))
-    ex.append(("(c) restatement or reporting error",
-               f"the same year's figures in another statement (here: {alt}) and a visual check of the printed page"))
-    return ex
+def explanation_lines(r):
+    """Print form of the competing explanations the engine returns as data (no verdict)."""
+    out = []
+    for x in r["explanations"]:
+        if x["id"] == "a":
+            head = "(a) stock change: " + "; ".join(
+                f"under Reading {d['reading']} ({d['gap_pct']:+.2f} %): "
+                + ("drawdown, i.e. earlier years' stock sold or recycled this year" if d["direction"] == "drawdown"
+                   else "build-up, i.e. slag stockpiled, not yet sold or recycled") for d in x["readings"])
+            sep = f"{x['separating_fact']}. {x['status']}"
+        elif x["id"] == "b":
+            a = x["arithmetic"]
+            head = "(b) recycled tonnes counted inside sold"
+            sep = (f"{x['separating_fact']}. Arithmetic only: under Reading B the gap is {a['gap_b_pct']:+.2f} %"
+                   + (" (within tolerance)" if a["within_tolerance"] else " (still outside tolerance)"))
+        else:
+            alt = "; ".join(f"FY{o['statement_fy']} statement ({o['column']} column, "
+                            f"{'identical' if o['identical_figures'] else 'different'} figures)" for o in x["other_versions"])
+            head = "(c) different printed values across statements"
+            sep = f"{x['separating_fact']} (here: {alt or 'none in the graph'})"
+        out.append((head, sep))
+    return out
 
 
 def fmt(x):
@@ -85,15 +89,13 @@ if __name__ == "__main__":
         if not r["flagged"]:
             continue
         fy, sfy, col = version(r)
-        others = [f"FY{x['statement_fy']} statement ({x['column']} column, different figures)" for x in results
-                  if x["stream"] == r["stream"] and x["fy"] == fy and version(x) != version(r)]
-        others += [f"FY{p[1]} statement ({p[2]} column, identical figures)" for p, o in same.items() if o == version(r)]
         print(f"\n{r['stream']} slag FY{fy}, FY{sfy} statement ({col}-year column)")
         print(f"   Reading A gap {fmt(r['gap_a_t'])} t ({r['gap_a_pct']:+.2f} %, {r['status_a']}); "
               f"Reading B gap {fmt(r['gap_b_t'])} t ({r['gap_b_pct']:+.2f} %, {r['status_b']}); basis {r['basis']}")
         print(f"   evidence: {r['evidence']}" + ("; uses FY2023-24 figures awaiting the user's page check (step 3a.1)" if fy in PENDING_PAGE_CHECK else ""))
-        for e, sep in explanations(r["stream"], version(r), r, others):
+        for e, sep in explanation_lines(r):
             print(f"   {e}\n       would be separated by: {sep}")
+        assert r["verdict"] is None
         for n in r["notes"]:
             print(f"   note: {n}")
         lin = C.lineage(G, r["stream"], fy, sfy, col)[0]

@@ -1099,13 +1099,37 @@ Not counted above: `Plant:JSR → HAS_UNIT → Unit:BF` and `Plant:JSR → HAS_U
   - **Swapped stream, missed once:** BF FY2025-26 recycled. BF has 0 (no row printed / "-") and LD has 136,770 t; after the swap the BF gap moves from +1.92 to −1.48 %, still within tolerance. The other 14 swaps produced gaps of 1.48 to 170 percentage points and were flagged.
   - **Validators never caught a swap:** BF and LD totals differ by about 2.7×, far below the 100× unit-plausibility threshold. They caught every ×1000 slip.
 - **Limitations** (also written into the JSON):
-  1. Only 5 BF rows can be targets. 11 of 16 rows are flagged on clean data, and LD has no clean year, so **LD detection is not measured**. LD's larger recycled share (about 8 to 21 % of generation) would make a doubling there much more visible, but that is untested here (UNVERIFIED).
+  1. Only 5 BF rows can be targets. 11 of 16 rows are flagged on clean data, and LD has no clean year, so **LD detection is not measured**. LD's larger recycled share (7.7 % to 44.4 % of generation across the 8 LD rows; computed with `consistency.balance`, recycled ÷ generated) would make a doubling there much more visible, but that is untested here (UNVERIFIED). *(Corrected at 22:38: this line first said "about 8 to 21 %", written without computing it.)*
   2. Clean rows have no flags by construction, so the 0 % false-alarm rate measures spill-over from injections into other rows, not behaviour on records known to be correct.
   3. "Clean" means "passes the check", not "correct": the true state of the real records is unknown.
   4. The unit-plausibility threshold was chosen after seeing the clean data's spread (sub-step 4).
   5. One injection per trial; combinations of errors are not tested.
 - **UNVERIFIED items:** LD detection (no clean LD rows); whether 2 % is a suitable tolerance (it is the project's stated rule, not derived from data).
 - **Next step:** sub-step 7, regression.
+- **Commit:** `336d387` at 22:37. The LD recycled-share correction above is in the next commit.
+
+#### [2026-12-08 22:39] Phase 3, step 3c.7 — Regression
+- **Goal:** Confirm that FY2021-22 still gives BF 0.74 / 1.06 % and LD −16.04 / +4.98 %, and that the existing dashboard API responses are unchanged.
+- **Method:** compared against the code as it was **before** this Phase 3 implementation (commit `245f86b`), not only the earlier 7-endpoint snapshots.
+  - Made a scratch `git worktree` of `245f86b` and copied in the git-ignored UCI CSV and model.
+  - Rebuilt its `kg.json` with its own `kg_build.py`: SHA-256 `d902dc69…8fb0`, the post-3b graph, as expected.
+  - Ran it and the current code on ports 8002 and 8003 with the same venv. Saved 16 GET responses and 7 `POST /api/chat` answers from each and compared them byte for byte.
+  - The worktree was removed afterwards.
+- **Results:**
+  - **Identical (21 of 23):**
+    - GET: `/api/health`, `/api/overview`, `/api/view/bf`, `/api/view/bof`, `/api/view/energy`, `/api/flow`, `/api/hourly`, `/api/series` (end 1000 and 5000), `/api/explain/1000` and `/4321`, `/api/scenario/bf?…` and `/api/scenario/bof?…`, `/api/graph`.
+    - Chat: "Give me a summary", "What should I do?", "Why is LD slag flagged?", "What if we lose 30% of buyers?", "how accurate is the model", "where does the data come from", "how much BF slag was sold".
+  - **Different (2), explained:**
+    - `/` (index.html): line endings only. The worktree was checked out with CRLF (`core.autocrlf=true`); the working copy is LF. Identical once CR bytes are removed. index.html was not modified in this step.
+    - `/static/style.css`: the same line-ending difference plus the one intended added rule `tr.sel td { … }` (sub-step 5). `git diff 245f86b -- app/static/style.css`: 1 insertion.
+    - `/static/app.js` was not compared; it changed on purpose (the new page).
+  - **FY2021-22:** dashboard `/api/overview` BF 0.74 / 1.06 % (OK), LD −16.04 / +4.98 % (REVIEW), MAE 4.18.
+    - The consistency engine equals the dashboard's own `stream_stats()` on all 9 fields per stream: generated, recycled, sold, gap A and B in tonnes and %, and both statuses.
+    - Mass-balance script sanity check: MATCH for both.
+  - `train.py`: GBR MAE 4.184, RMSE 8.655. Model SHA-256 `cf45e8d1…e6ac67`, unchanged.
+- **Files changed:** `RESEARCH_NOTES.md` only (this entry and the correction in 3c.6). Scratch scripts stay in the session scratchpad.
+- **UNVERIFIED items:** none from this step.
+- **Next step:** report to the user and wait for approval.
 
 Baseline output (2026-12-08, Phase 0 audit): from `/api/overview` of the running app (`stream_stats` in `main.py`), `TOLERANCE_PCT = 2.0`.
 

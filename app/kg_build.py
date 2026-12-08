@@ -76,8 +76,13 @@ def row_provenance(r):
 
 # The document a fact comes from is stored as "source_doc", not "source": networkx node-link JSON
 # uses "source"/"target" for the edge's end nodes, so an attribute named "source" was overwritten.
+# Unit: every Form V PART-E table used here states its quantities in tonnes in the column header
+# ("Total Quantity ... (tonnes)" / "(Tonnes)"), so each quantity fact records unit="t".
+UNIT = "t"
+
+
 def fact(a, b, rel, t, item, measure):
-    edge(a, b, rel, quantity_t=t, source_doc=SRC, basis="OBSERVED", **provenance(item, measure, t))
+    edge(a, b, rel, quantity_t=t, unit=UNIT, source_doc=SRC, basis="OBSERVED", **provenance(item, measure, t))
 
 # The six FY2021-22 facts the dashboard uses. Values are typed here and checked against the Form V rows.
 fact("Unit:BF", "Stream:BF_slag", "PRODUCES", 4351309, "BF Slag", "generated")
@@ -126,7 +131,7 @@ for r in FORM_V:
     stream, unit, note = ITEM_TO_STREAM[r["item"]]
     a, b, rel = (unit, stream, "PRODUCES") if r["measure"] == "generated" else (stream, MEASURE_TO_USE[r["measure"]], "ROUTED_TO")
     t = float(r["quantity_t"])
-    edge(a, b, rel, quantity_t=int(t) if t.is_integer() else t, source_doc=f"Tata Steel Jamshedpur Form V FY{r['statement_fy']}",
+    edge(a, b, rel, quantity_t=int(t) if t.is_integer() else t, unit=UNIT, source_doc=f"Tata Steel Jamshedpur Form V FY{r['statement_fy']}",
          basis="OBSERVED", match_note=note, **row_provenance(r))
 print("Form V rows not added:", skipped)
 

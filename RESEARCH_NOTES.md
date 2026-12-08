@@ -988,6 +988,38 @@ Not counted above: `Plant:JSR → HAS_UNIT → Unit:BF` and `Plant:JSR → HAS_U
     - (c): one other version, the FY2024-25 statement previous-year column, with different figures (2,005,309 / 153,466 / 1,880,147 t; gaps −1.41 / +6.24 %).
 - **UNVERIFIED items:** (a) for every flagged row (no stockpile data).
 - **Next step:** sub-step 4, validators.
+- **Commit:** `f527757` at 22:31.
+
+#### [2026-12-08 22:33] Phase 3, step 3c.4 — Validators (provenance, non-negative, unit, balance)
+- **Goal:** Validators that return violations as data. A flagged balance row is **not** a violation: that is the check working. A violation is a fact or stream-year the check cannot be trusted on.
+- **What was done:** `consistency.validate(G, rows)` returns `{"violations": [...], "summary": {...}}`.
+  1. **provenance:** every fact needs `source_doc`, `source_file`, `source_sha256`, `page`, `printed_page`, `printed_text`, and a `basis` of OBSERVED, DERIVED or ASSUMED. Quantity facts also need `fy`, `statement_fy`, `column`, `quantity_t` and `unit`.
+  2. **non_negative:** every quantity is a number ≥ 0.
+  3. **unit** (two parts):
+     - (a) Every quantity fact must have `unit == "t"`.
+       - To make this checkable, `app/kg_build.py` now writes `unit="t"` on each quantity fact.
+       - Source: every PART-E table used states tonnes in its column header. Checked in the text of all six statements: "Total Quantity Generated/Sold/Disposed (tonnes)" in the FY2020-21 and FY2021-22 statements, "Total Quantity (tonnes)/(Tonnes)" in the FY2022-23 to FY2025-26 statements.
+     - (b) **unit plausibility:** a stream/measure total more than `UNIT_RATIO` = 100× above or below its median across versions is reported as a possible unit slip.
+       - **The threshold is ASSUMED.** It was set after seeing that the clean data's widest spread is BF recycled (288 to 24,000 t; at most about 28× from its median), and before the injection evaluation.
+  4. **balance:** every stream-year with recycled or sold must have a generated figure, so it can be balanced. Generated must not be 0. Every gap outside tolerance must be flagged (an engine self-check). SUBTYPE_OF links must point to a stream.
+  - The summary reports facts, stream-years evaluated, balanced within tolerance, flagged, and violations per validator.
+- **Files changed:** `app/consistency.py`, `app/kg_build.py` (unit). `data/kg.json` regenerated (git-ignored), SHA-256 `d902dc69…8fb0` → `e5a2a3cf…bf4b`. A script comparison showed the graph unchanged except the new `unit` field, now on 77 of 77 quantity facts.
+- **Commands run / output:**
+  - Clean data: `{"facts": 81, "stream_years_evaluated": 16, "balanced_within_tolerance": 5, "flagged": 11, "violations_by_validator": {"provenance": 0, "non_negative": 0, "unit": 0, "unit_plausibility": 0, "balance": 0}}`.
+  - Self-tests on copies (one quantity fact, `Unit:BF → BF slag`):
+
+    | Change | Caught by |
+    |---|---|
+    | set to −5 | non_negative |
+    | page removed | provenance |
+    | unit "kg" | unit |
+    | ×1000 | unit_plausibility |
+
+- **Problems / decisions:**
+  - The unit-plausibility threshold was chosen with knowledge of the clean data's spread. That is stated here so the evaluation in sub-step 6 is read with it in mind.
+  - Units are checked for consistency only. No conversion is done.
+- **UNVERIFIED items:** none new. The tonnes headers were read from PDF text, not visually checked.
+- **Next step:** sub-step 5, API endpoints and dashboard page.
 
 Baseline output (2026-12-08, Phase 0 audit): from `/api/overview` of the running app (`stream_stats` in `main.py`), `TOLERANCE_PCT = 2.0`.
 

@@ -208,6 +208,88 @@ def lineage(G, stream, fy, statement_fy=None, column=None, rows=None):
     return out
 
 
+# ----------------------------------------------------------------------------- validators
+REQUIRED_PROV = ["source_doc", "source_file", "source_sha256", "page", "printed_page", "printed_text", "basis"]
+REQUIRED_QTY = ["fy", "statement_fy", "column", "quantity_t", "unit"]
+EXPECTED_UNIT = "t"
+# Unit plausibility: a stream/measure total more than this many times above or below its median over all
+# versions is reported as a possible unit slip. ASSUMED threshold. It was set to 100 after seeing that the
+# clean data's widest spread is BF recycled (288 t to 24,000 t; at most about 28x from its median), and
+# before the injected-error evaluation was run.
+UNIT_RATIO = 100.0
+
+
+def _v(validator, message, **where):
+    return {"validator": validator, "message": message, **where}
+
+
+def validate(G, rows=None, tolerance=TOLERANCE_PCT, unit_ratio=UNIT_RATIO):
+    """Validators over the graph and the balance. Returns {"violations": [...], "summary": {...}}.
+    A flagged balance row is not a violation: it is the check working. A violation is a fact or a
+    stream-year that the check cannot be trusted on."""
+    out = []
+    # 1. required provenance on every fact
+    for u, v, k, e in G.edges(keys=True, data=True):
+        fid = fact_id(u, v, k)
+        miss = [f for f in REQUIRED_PROV if e.get(f) in (None, "")]
+        if e.get("basis") not in BASIS_RANK:
+            miss.append("basis (not OBSERVED/DERIVED/ASSUMED)")
+        if e.get("quantity_t") is not None:
+            miss += [f for f in REQUIRED_QTY if e.get(f) in (None, "")]
+        if miss:
+            out.append(_v("provenance", "missing: " + ", ".join(sorted(set(miss))), fact_id=fid))
+    # 2. non-negative tonnages, 3a. explicit unit
+    for u, v, k, e in G.edges(keys=True, data=True):
+        q = e.get("quantity_t")
+        if q is None:
+            continue
+        fid = fact_id(u, v, k)
+        if not isinstance(q, (int, float)) or q < 0:
+            out.append(_v("non_negative", f"quantity {q!r} is negative or not a number", fact_id=fid))
+        if e.get("unit") not in (None, "") and e.get("unit") != EXPECTED_UNIT:
+            out.append(_v("unit", f"unit {e.get('unit')!r}, expected {EXPECTED_UNIT!r}", fact_id=fid))
+    # 3b. unit plausibility: totals far from the same stream/measure's median across versions
+    vs, _ = versions(G)
+    for s in STREAMS:
+        for m in ("generated", "recycled", "sold"):
+            tot = {v: sum(get_fact(G, f)[2]["quantity_t"] for f in stream_facts(G, s, v)[m]) for v in vs}
+            vals = sorted(x for x in tot.values() if x > 0)
+            if len(vals) < 3:
+                continue
+            med = vals[len(vals) // 2] if len(vals) % 2 else (vals[len(vals) // 2 - 1] + vals[len(vals) // 2]) / 2
+            for v, x in tot.items():
+                if x > 0 and (x / med > unit_ratio or med / x > unit_ratio):
+                    out.append(_v("unit_plausibility", f"{s} {m} {x:,.0f} t is {x / med:,.1f}x the median {med:,.0f} t "
+                                  f"over {len(vals)} versions (possible unit slip; threshold {unit_ratio:g}x, ASSUMED)",
+                                  stream=s, fy=v[0], statement_fy=v[1], column=v[2]))
+    # 4. every stream-year flow either balances within tolerance or is flagged; nothing is left unevaluated
+    results = balance(G, rows, tolerance)["results"]
+    evaluated = {(r["stream"], r["fy"], r["statement_fy"], r["column"]) for r in results}
+    for v in vs:
+        for s in STREAMS:
+            f = stream_facts(G, s, v)
+            if (f["recycled"] or f["sold"]) and (s, *v) not in evaluated:
+                out.append(_v("balance", "recycled/sold recorded but no generated figure: flow cannot be balanced",
+                              stream=s, fy=v[0], statement_fy=v[1], column=v[2]))
+    for r in results:
+        where = dict(stream=r["stream"], fy=r["fy"], statement_fy=r["statement_fy"], column=r["column"])
+        if r["generated_t"] == 0:
+            out.append(_v("balance", "generated is 0: gap % undefined", **where))
+        outside = abs(r["gap_a_pct"]) > tolerance or abs(r["gap_b_pct"]) > tolerance
+        if outside != r["flagged"]:
+            out.append(_v("balance", "gap outside tolerance but not flagged (engine error)", **where))
+    for u, v, k, e in G.edges(keys=True, data=True):           # entity-match links must point at a stream
+        if e["relation"] == "SUBTYPE_OF" and G.nodes[v].get("type") != "Stream":
+            out.append(_v("balance", "SUBTYPE_OF target is not a stream", fact_id=fact_id(u, v, k)))
+    names = ["provenance", "non_negative", "unit", "unit_plausibility", "balance"]
+    return {"violations": out,
+            "summary": {"facts": G.number_of_edges(), "stream_years_evaluated": len(results),
+                        "balanced_within_tolerance": sum(not r["flagged"] for r in results),
+                        "flagged": sum(r["flagged"] for r in results),
+                        "violations_by_validator": {n: sum(x["validator"] == n for x in out) for n in names},
+                        "unit_ratio_threshold": unit_ratio, "tolerance_pct": tolerance}}
+
+
 # ----------------------------------------------------------------------------- competing explanations
 def explanations(r, results, same, tolerance=TOLERANCE_PCT):
     """Competing explanations for a flagged row, as data. The engine never picks one: each entry says

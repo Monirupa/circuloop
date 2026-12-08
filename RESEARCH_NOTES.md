@@ -1527,6 +1527,46 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
     - LD kg/t: 161.1 and 157.7.
     - Energy MAE: 4.184 / 5.482 / 10.587.
 - **Files changed:** `RESEARCH_NOTES.md` only.
+- **Commit:** `dc93182` at 23:11.
+
+#### [2026-12-08 23:31] Phase 5, step 5.8a — Production figures outside Form V: found in the EC compliance reports
+- **Goal:** Find crude steel (and hot metal) production for the years Form V leaves MISSING, so a production-driven model could be validated. User-approved search.
+- **What was done:**
+  - Searched the text of the four EC compliance reports already in `data/sources/form_v/` (whole documents, not only their Form V annexures). The first page-by-page scan was too slow and was stopped.
+  - Extracted each report once with `pdftotext -raw` and searched lines with "crude steel" / "hot metal" and a number.
+  - Found a table under the compliance status for the EC condition "No further expansion or modifications…": "The detail of production of various products for last five years are as follows". Printed in `-table` mode.
+- **Table, as printed (unit column "MTPA"; values are annual production in million tonnes):**
+
+  | Report (file) | PDF p / printed p | Columns | Hot Metal | Crude Steel |
+  |---|---|---|---|---|
+  | Apr–Sep 2021 (`ec-compliance-…-april-2021-to-september-2021.pdf`) | 29 / "Page 11 of 15" | Capacity in EC; 2016-17, 2017-18, 2018-19, 2019-20, 2020-21 | 12.5; 10.83, 10.9, 10.8, **10.77**, 9.87 | 11; 10.0, 10.0, 10.2, **10.2**, 9.34 |
+  | Oct 2022–Mar 2023 (`1-20230531_eccr_fy23h2_tsj-works.pdf`) | 30 / "Page 11 of 15" | Capacity; FY'18 … FY'23 | 12.5; 10.9, 10.8, 10.8, 9.87, 10.83, **11.06** | 11; 10.0, 10.2, 10.2, 9.34, 10.24, **10.64** |
+  | Apr–Sep 2023 (`1-20231128_eccr_tsj-works_fy24h1.pdf`) | 32 / "Page 10 of 15" | Capacity; FY'18 … FY'23, FY'24 (Till Sept'23) | … 11.06, 5.27 (half year) | … 10.64, 5.21 (half year) |
+
+  - The Apr–Sep 2022 report (PDF p29) prints the same row up to 2021-22 (crude steel 10.24).
+- **What this adds** (text extraction only; nothing visually checked):
+  - **FY2019-20** (calibration): crude steel **10.2 Mt**, hot metal **10.8 Mt** (10.77 Mt in the 2021 report).
+  - **FY2022-23** (validation): crude steel **10.64 Mt**, hot metal **11.06 Mt**.
+  - **Hot metal** for FY2020-21 (9.87) and FY2021-22 (10.83), so BF slag per tonne of hot metal becomes computable.
+  - Crude steel for FY2020-21 (9.34) and FY2021-22 (10.24) **matches** the Form V PART-A figures.
+  - FY2023-24 to FY2025-26 are not in these reports (FY'24 is a half year only).
+- **Caveats:**
+  - The reports are EC compliance reports filed with the regulator, not Form V statements: a different document type, recorded as such.
+  - Values are printed to 1–2 decimals (e.g. "10.0", "10.2"), i.e. ±0.05 Mt for one-decimal values.
+  - FY2019-20 hot metal differs between reports (10.77 vs 10.8), probably rounding; both are recorded.
+  - Nothing added to any CSV yet; that waits until the remaining years are found.
+- **Next:** later reports (FY24 H2, FY25 H2, FY26 H2) would give FY2023-24 to FY2025-26. HEAD only (no download):
+
+  | Report | URL | Size |
+  |---|---|---|
+  | Oct 2023–Mar 2024 (H2 FY24) | https://www.tatasteel.com/media/20734/1-20240530_eccr_tsj-works_fy24h2.pdf | 7,638,667 B |
+  | Oct 2024–Mar 2025 (H2 FY25) | https://www.tatasteel.com/media/23889/eccr-tsj-works-fy25h2.pdf | 17,126,885 B |
+  | Oct 2025–Mar 2026 (H2 FY26) | https://www.tatasteel.com/media/25759/eccr-tsj-works-fy26h2.pdf | 36,209,194 B |
+  | Apr–Sep 2026 (H1 FY27) | https://www.tatasteel.com/media/26722/eccr-tsj-works-fy27h1.pdf | 36,946,057 B |
+
+  Download awaits the user's approval.
+- **Rule violations:** none. Validation-year production is only read, not used to fit anything.
+- **Files changed:** `RESEARCH_NOTES.md` only.
 
 ### Phase 6 — Dashboard / usability study
 

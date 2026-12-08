@@ -875,6 +875,51 @@ Not counted above: `Plant:JSR → HAS_UNIT → Unit:BF` and `Plant:JSR → HAS_U
 - **Not committed:** the source PDFs in `data/sources/` (about 31 MB). Their URLs and SHA-256 are in `data/form_v_slag_extracted.csv`.
 - **Commit:** the commit that adds this entry (hash reported in the next entry or by `git log`). Local only, not pushed.
 - **Next step:** wait for the user's approval of the next step.
+- **Commit hash:** `7d61418` at 2026-12-08 22:20.
+
+#### [2026-12-08 22:23] Pre-push check: remote, status, repository visibility (push held)
+- **Goal:** The user asked to push only `phase2-kg-provenance` to `origin`, after first seeing `git remote -v`, `git status` and the repository's visibility. `main` is not to be pushed and nothing is to be merged.
+- **Commands run / output:**
+  ```
+  $ git remote -v
+  origin  https://github.com/Monirupa/circuloop.git (fetch)
+  origin  https://github.com/Monirupa/circuloop.git (push)
+
+  $ git status
+  On branch phase2-kg-provenance
+  Untracked files:
+          data/sources/
+  nothing added to commit but untracked files present
+  ```
+  - Local branches: `main` at `e9077a4` [origin/main]; `phase2-kg-provenance` at `7d61418`, 9 commits ahead of `origin/main`.
+  - `gh auth status`: logged in to github.com.
+  - `gh repo view Monirupa/circuloop --json visibility,isPrivate,defaultBranchRef` → `{"visibility":"PUBLIC","isPrivate":false,"default":"main"}`.
+  - `git ls-remote --heads origin` → only `refs/heads/main` (`e9077a4`).
+- **Finding:** the repository is **PUBLIC**. Pushing the branch would make its contents visible to anyone.
+  - The branch adds 12 files (+1,816 / −22 lines): `CLAUDE.md`, `RESEARCH_NOTES.md`, `RESEARCH_NOTES_TEMPLATE.md`, `app/kg_build.py`, `app/main.py`, `app/static/app.js`, `app/static/style.css`, `data/form_v_slag_extracted.csv`, `data/form_v_visual_checks.csv` and three scripts.
+  - The only data files are the Form V extraction and the checks file, both from public filings with source URLs (CLAUDE.md rule 5: public filings with attribution are fine).
+  - The UCI CSV, the model, `kg.json` and the source PDFs are not on the branch.
+  - The notes and template contain the team members' names (template §0).
+- **Decision:** push **held** so the user can decide with the visibility known. Nothing pushed; `main` untouched.
+- **Files changed:** `RESEARCH_NOTES.md` (this entry; committed after the user's decision).
+- **Next step:** user to confirm or cancel the push of `phase2-kg-provenance` to the public repository.
+
+#### [2026-12-08 22:25] Push of `phase2-kg-provenance` to origin
+- **Decision:** the user confirmed the push with the repository's PUBLIC visibility known ("Yes, push it").
+- **Command run / output:**
+  ```
+  $ git push -u origin phase2-kg-provenance
+  To https://github.com/Monirupa/circuloop.git
+   * [new branch]      phase2-kg-provenance -> phase2-kg-provenance
+  branch 'phase2-kg-provenance' set up to track 'origin/phase2-kg-provenance'.
+  ```
+  Exit 0. Pushed head: `7d61418`. GitHub offered a link to open a pull request; none was opened.
+- **Verified after the push:**
+  - `git ls-remote --heads origin`: `main` is still `e9077a4` (unchanged); `phase2-kg-provenance` is `7d61418`.
+  - Open pull requests on the repository: 0. Nothing was merged.
+- **Files changed:** `RESEARCH_NOTES.md` (this entry and the pre-push entry above).
+- **Not pushed:** the commit that adds these two entries is local only, so the branch on GitHub does not yet contain this log of its own push.
+- **Next step:** wait for the user's approval.
 
 Baseline output (2026-12-08, Phase 0 audit): from `/api/overview` of the running app (`stream_stats` in `main.py`), `TOLERANCE_PCT = 2.0`.
 

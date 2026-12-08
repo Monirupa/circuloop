@@ -198,6 +198,73 @@ def write_csv(result, path):
         w.writerows(result["rows"])
 
 
+# ----------------------------------------------------------------------------- production-driven model
+# Rules fixed in RESEARCH_NOTES Phase 5 step 5.9 before this code was written:
+#   generated = production x k (BF: per t hot metal; LD: per t crude steel), k fitted on calibration years,
+#   then the routing shares above; same draws, seed and interval.
+def _par(values):
+    v = np.array(values, dtype=float)
+    pos = v[v > 0]
+    return {"values": v.tolist(), "mean": float(v.mean()), "sd": float(v.std(ddof=1)) if len(v) > 1 else 0.0,
+            "log_mean": float(np.log(pos).mean()) if len(pos) else None,
+            "log_sd": float(np.log(pos).std(ddof=1)) if len(pos) > 1 else 0.0}
+
+
+def fit_intensity(calibration_rows):
+    """calibration_rows need production_t. Returns per stream the slag-per-tonne parameters."""
+    out = {}
+    for s in sorted({r["stream"] for r in calibration_rows}):
+        rows = sorted([r for r in calibration_rows if r["stream"] == s], key=lambda r: r["period"])
+        p = _par([r["generated_t"] / r["production_t"] for r in rows])
+        p["periods"] = [r["period"] for r in rows]
+        last = rows[-1]
+        p["last"] = {"period": last["period"], "k": last["generated_t"] / last["production_t"],
+                     "recycled_share": last["recycled_t"] / last["generated_t"], "sold_share": last["sold_t"] / last["generated_t"]}
+        out[s] = p
+    return out
+
+
+def simulate_full(production_t, kpar, routing, dist="normal", seed=SEED):
+    """Monte Carlo from production to generated, recycled, sold and unaccounted (Reading A)."""
+    rng = np.random.default_rng(seed)
+    gen = production_t * _draw(kpar, dist, rng)
+    rec = gen * _draw(routing["recycled"], dist, rng)
+    sold = gen * _draw(routing["sold"], dist, rng)
+    q = lambda x: {"median": float(np.median(x)), "lo": float(np.percentile(x, INTERVAL[0])),
+                   "hi": float(np.percentile(x, INTERVAL[1]))}
+    return {"generated": q(gen), "recycled": q(rec), "sold": q(sold), "unaccounted": q(gen - rec - sold)}
+
+
+def validate_full(calibration_rows, validation_rows, dists=("normal", "lognormal")):
+    """Rows need stream, period, production_t, generated_t, recycled_t, sold_t (+ version, source)."""
+    kp, rp = fit_intensity(calibration_rows), fit(calibration_rows)
+    rows = []
+    for v in validation_rows:
+        s = v["stream"]
+        if s not in kp:
+            continue
+        printed = {"generated": v["generated_t"], "recycled": v["recycled_t"], "sold": v["sold_t"],
+                   "unaccounted": v["generated_t"] - v["recycled_t"] - v["sold_t"]}
+        sims = {d: simulate_full(v["production_t"], kp[s], rp[s], d) for d in dists}
+        last = rp[s]["last"]
+        naive = {"generated": last["generated_t"], "recycled": last["recycled_t"], "sold": last["sold_t"],
+                 "unaccounted": last["generated_t"] - last["recycled_t"] - last["sold_t"]}
+        g = v["production_t"] * kp[s]["last"]["k"]
+        ni = {"generated": g, "recycled": g * kp[s]["last"]["recycled_share"], "sold": g * kp[s]["last"]["sold_share"]}
+        ni["unaccounted"] = g - ni["recycled"] - ni["sold"]
+        for m in ("generated", "recycled", "sold", "unaccounted"):
+            row = {"stream": s, "period": v["period"], "version": v.get("version", ""), "source": v.get("source", ""),
+                   "variant": v.get("variant", ""), "measure": m, "production_t": v["production_t"], "printed_t": printed[m],
+                   "naive_t": naive[m], "naive_pct_error": pct_error(naive[m], printed[m]),
+                   "naive_intensity_t": ni[m], "naive_intensity_pct_error": pct_error(ni[m], printed[m])}
+            for d in dists:
+                x = sims[d][m]
+                row.update({f"{d}_median_t": x["median"], f"{d}_lo_t": x["lo"], f"{d}_hi_t": x["hi"],
+                            f"{d}_pct_error": pct_error(x["median"], printed[m]), f"{d}_inside": x["lo"] <= printed[m] <= x["hi"]})
+            rows.append(row)
+    return {"intensity": kp, "routing": rp, "rows": rows, "dists": list(dists)}
+
+
 # ----------------------------------------------------------------------------- plausibility
 def slag_per_tonne(slag_t, production_t):
     """kg of slag per tonne of product (DERIVED)."""

@@ -1643,6 +1643,50 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
 - **Plausibility (separate, not accuracy):** BF slag per tonne of hot metal against the yearbook band of 300–540 kg/t "pig or crude iron" (treating hot metal as pig iron, an ASSUMED equivalence), and LD per tonne of crude steel against 150–200 kg/t liquid steel. Every year with production, printed values only.
 - **Rule violations:** none so far.
 - **Files changed:** `RESEARCH_NOTES.md` only.
+- **Commit:** `75128d0` at 23:39, before any production-model code.
+
+#### [2026-12-08 23:40] Phase 5, step 5.10 — Production-driven model: build and validation (as it came out)
+- **What was done:**
+  - Added `fit_intensity`, `simulate_full` and `validate_full` to `app/simulation.py`. The routing functions are unchanged; re-running `scripts/simulation_validation.py` gives a byte-identical row CSV.
+  - New script `scripts/simulation_validation_production.py`:
+    - picks production per the step 5.9 rule (most recent full-year printing; distinct values run as variants);
+    - fits k on calibration years only (asserted);
+    - validates FY2022-23 and FY2023-24 (both slag versions);
+    - writes `results/simulation_validation_production.md` (SHA-256 `6f6a1048…c69eb5`) and `.csv` (`bedb5b28…9cd5ab`).
+  - The first run failed on a coding error (tuple keys passed as keyword arguments) before any result was produced. It was fixed and re-run.
+- **Variants:** V1 = BF FY2019-20 hot metal 10.80 Mt (Oct 2023–Mar 2024 report, PDF p16); V2 = 10.77 Mt (Apr–Sep 2021 report, PDF p29).
+- **Fitted k** (t slag per t product; calibration years FY2019-20, FY2020-21, FY2021-22):
+  - BF per t hot metal: V1 0.3848, 0.3945, 0.4018; V2 0.3858, 0.3945, 0.4018.
+  - LD per t crude steel: 0.1671, 0.1611, 0.1577.
+- **Results — slag generated** (normal model; V1 shown, V2 within 0.1 percentage point):
+
+  | Stream | FY (statement) | Printed | Simulated median [90 %] | % err | Inside |
+  |---|---|---|---|---|---|
+  | BF | 2022-23 | 4,368,945 | 4,354,136 [4,199,466, 4,510,805] | −0.3 | yes |
+  | BF | 2023-24 (FY24 st.) | 4,000,570 | 4,314,768 [4,161,497, 4,470,020] | +7.9 | no |
+  | BF | 2023-24 (FY25 st.) | 4,376,972 | 4,314,768 [same] | −1.4 | yes |
+  | LD | 2022-23 | 1,640,534 | 1,723,243 [1,639,881, 1,807,681] | +5.0 | yes |
+  | LD | 2023-24 (FY24 st.) | 1,685,849 | 1,732,960 [1,649,128, 1,817,875] | +2.8 | yes |
+  | LD | 2023-24 (FY25 st.) | 2,005,309 | 1,732,960 [same] | −13.6 | no |
+
+- **MAPE** (V1; V2 identical to 0.1 except BF all-3 7.2 % and BF generated 0.8 %):
+
+  | Row set | Stream | Model: generated | Naive tonnes: generated | Naive intensity: generated | Model: gen + rec + sold | Naive: gen + rec + sold | Naive intensity: gen + rec + sold |
+  |---|---|---|---|---|---|---|---|
+  | FY2023-24 from the FY24 statement | BF | 4.1 % | 4.6 % | 5.9 % | 7.3 % | 21.3 % | 22.0 % |
+  | FY2023-24 from the FY24 statement | LD | 3.9 % | 2.9 % | 1.2 % | 92.5 % | 38.5 % | 39.5 % |
+  | FY2023-24 from the FY25 statement | BF | 0.9 % | 0.5 % | 1.2 % | 16.3 % | 14.1 % | 14.3 % |
+  | FY2023-24 from the FY25 statement | LD | 9.3 % | 10.5 % | 9.1 % | 94.0 % | 40.8 % | 41.9 % |
+
+- **Reading the results:**
+  - **Generation is predicted within about 0.3–13.6 % per year, but not better than the baselines.** Production and slag intensity barely changed between FY2021-22 and the validation years, so carrying FY2021-22 forward is about as good. On 2 years and 2 streams, no method is clearly better.
+  - **The two FY2023-24 versions again decide the outcome for single rows.** BF is +7.9 % (outside the interval) against the FY24 statement and −1.4 % against the FY25 statement. LD is +2.8 % against the FY24 statement and −13.6 % (outside) against the FY25 statement. Neither version is chosen.
+  - **Including routing, LD stays worse than the baselines** (92–94 % against 38–42 %), for the same reason as step 5.3: the LD recycled share fell from 21–44 % to about 8–12 %.
+  - The FY2019-20 hot-metal variant (10.80 vs 10.77 Mt) makes no material difference.
+- **Not validated:** FY2024-25 and FY2025-26 (no production printed).
+- **Files changed:** `app/simulation.py` (additions), `scripts/simulation_validation_production.py` (new), `results/simulation_validation_production.md` and `.csv` (new).
+- **Rule violations:** none. k and the routing shares were fitted on calibration years only. Everything followed step 5.9, written before the code.
+- **UNVERIFIED items:** production values (text extraction only); 2 validation years only, which is too few for any claim of model skill.
 
 ### Phase 6 — Dashboard / usability study
 

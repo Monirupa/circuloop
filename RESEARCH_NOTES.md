@@ -1687,6 +1687,42 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
 - **Files changed:** `app/simulation.py` (additions), `scripts/simulation_validation_production.py` (new), `results/simulation_validation_production.md` and `.csv` (new).
 - **Rule violations:** none. k and the routing shares were fitted on calibration years only. Everything followed step 5.9, written before the code.
 - **UNVERIFIED items:** production values (text extraction only); 2 validation years only, which is too few for any claim of model skill.
+- **Commit:** `ca16fa9` at 23:40.
+
+#### [2026-12-08 23:41] Phase 5, step 5.11 — Plausibility with hot metal and crude steel; regression
+- **What was done:**
+  - `scripts/slag_plausibility_production.py` computes printed slag generated ÷ printed production for every year with production (FY2019-20 to FY2023-24), every printed slag version and every distinct production printing.
+    - BF is per t **hot metal**, against 300–540 kg/t "pig or crude iron" (hot metal treated as pig iron, ASSUMED).
+    - LD is per t crude steel, against 150–200 kg/t liquid steel (proxy, ASSUMED).
+  - Writes `results/slag_plausibility_production.md` (SHA-256 `2052ed7d…b32d3e`) and `.csv` (`2c2df494…d59f24`).
+  - The earlier `results/slag_plausibility.md` (crude steel only, step 5.4) is unchanged.
+- **Results** (DERIVED; plausibility, not accuracy):
+
+  | FY | BF kg/t hot metal | LD kg/t crude steel |
+  |---|---|---|
+  | 2019-20 | 384.8 (HM 10.80) / 385.8 (HM 10.77) | 167.1 |
+  | 2020-21 | 394.5 | 161.1 |
+  | 2021-22 | 401.8 | 157.7 |
+  | 2022-23 | 395.0 | 154.2 |
+  | 2023-24, FY24 statement | 365.0 | 157.6 |
+  | 2023-24, FY25 statement | 399.4 | 187.4 |
+
+  - **All 13 combinations are inside their bands.**
+  - Hand checks: 4,368,945 / 11.06 Mt = 395.0; 2,005,309 / 10.70 Mt = 187.4; 4,000,570 / 10.96 Mt = 365.0 kg/t.
+  - Both FY2023-24 versions are plausible on this test (LD 157.6 vs 187.4 kg/t), so plausibility does not tell them apart.
+- **Regression:**
+  - `git diff 1054e3a HEAD` on `app/main.py`, `app/static/`, `app/consistency.py`, `app/kg_build.py`, `app/prep.py`, `app/chat.py`, `train.py` and `models/` is empty.
+  - `app/main.py` does not import `simulation` (0 matches).
+  - Model SHA-256 `cf45e8d1…` unchanged.
+  - The dashboard and MAE are therefore unchanged from step 5.7's full regression (23 of 23 responses identical; MAE 4.184; FY2021-22 BF 0.74 / 1.06 %, LD −16.04 / +4.98 %).
+  - `scripts/simulation_validation.py` re-run: row CSV byte-identical.
+- **Updated summary sentences for the paper** (replacing the generation part of step 5.7's paragraph):
+
+  > Using hot metal and crude steel production from Tata Steel's half-yearly environmental-clearance compliance reports (available for FY2019-20 to FY2023-24 only), a production-driven variant predicted slag generation in the two validation years with production (FY2022-23, FY2023-24) within 0.3–13.6 % per year (MAPE 0.9–9.3 % depending on stream and on which of the two differing FY2023-24 printings is used), no better than carrying the last calibration year forward. BF slag per tonne of hot metal (365–402 kg/t) and LD slag per tonne of crude steel (154–187 kg/t) lie within the Indian Minerals Yearbook 2018 bands in every year with production. FY2024-25 and FY2025-26 could not be validated because no production figure is published for them in the sources found.
+
+- **Files changed:** `scripts/slag_plausibility_production.py` (new); `results/slag_plausibility_production.md` and `.csv` (new); `RESEARCH_NOTES.md`.
+- **Rule violations:** none.
+- **UNVERIFIED items:** hot metal = pig iron and crude steel = liquid steel equivalences; production values (text extraction only).
 
 ### Phase 6 — Dashboard / usability study
 

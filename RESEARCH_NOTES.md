@@ -1618,6 +1618,31 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
   - All production values (text extraction only).
   - The FY2019-20 hot metal choice between 10.77 and 10.8 (both kept; none chosen).
   - Whether the FY25 and FY26 reports print production on a scanned page.
+- **Commit:** `6c3da1d` at 23:37.
+
+#### [2026-12-08 23:38] Phase 5, step 5.9 — Rules for the production-driven model (written before any code or run)
+- **Model:** a simulation-based digital model prototype, no live plant link. Production → slag generated → routing:
+  - **BF slag generated** = hot metal production × k_BF, where k_BF is in t slag per t hot metal.
+  - **LD slag generated** = crude steel production × k_LD, where k_LD is in t slag per t crude steel.
+  - **Routing:** recycled and sold shares exactly as in step 5.2 (same fitted normal and lognormal distributions, same independence). They are applied to the *simulated* generation.
+- **Fitting:** k is the ratio printed slag generated ÷ printed production, in each **calibration year only** (FY2019-20, FY2020-21, FY2021-22).
+  - Primary: normal with mean and sample s.d. (ddof = 1), truncated at 0.
+  - Secondary: lognormal on log k (reported, never chosen between). k is drawn independently of the routing shares.
+- **Production values used:**
+  - For each year, the value from the most recent compliance report that prints that year as a full year. Part-year columns are never used.
+  - For FY2020-21 and FY2021-22 this equals the Form V PART-A figure.
+  - Where printings of a year differ in value (not only in decimals), each value is run as a separate variant and both are reported. That applies to **FY2019-20 hot metal: variant HM20 = 10.8 Mt (most recent printing) and variant HM20-alt = 10.77 Mt (Apr–Sep 2021 report).** Neither is chosen.
+  - Production in validation years is an **input**, read from the same reports. It is never used to fit k.
+- **Validation years:** only those with production: **FY2022-23 and FY2023-24.** FY2023-24 slag in both printed versions (FY2023-24 and FY2024-25 statements), neither chosen. FY2024-25 and FY2025-26 cannot be validated (no production) and are reported as not validated.
+- **Outputs compared with printed values:** generated (new: now a prediction, not an input), recycled, sold. Unaccounted is shown but not in the MAPE.
+- **Monte Carlo:** 100,000 draws, seed 20261208, median and 5th–95th percentile (90 %). Same as step 5.2.
+- **Baselines:**
+  - (1) naive tonnes = FY2021-22 printed tonnes carried forward;
+  - (2) naive intensity = FY2021-22 k × the validation year's production, with FY2021-22 routing shares.
+- **Metrics:** % error, inside-interval, MAPE per stream. MAPE is computed (a) over generated alone and (b) over generated, recycled and sold, excluding printed zeros. Each is computed once with each FY2023-24 version and each FY2019-20 hot-metal variant.
+- **Plausibility (separate, not accuracy):** BF slag per tonne of hot metal against the yearbook band of 300–540 kg/t "pig or crude iron" (treating hot metal as pig iron, an ASSUMED equivalence), and LD per tonne of crude steel against 150–200 kg/t liquid steel. Every year with production, printed values only.
+- **Rule violations:** none so far.
+- **Files changed:** `RESEARCH_NOTES.md` only.
 
 ### Phase 6 — Dashboard / usability study
 

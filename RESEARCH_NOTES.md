@@ -1483,6 +1483,24 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
   - How the original hyperparameters were chosen.
   - The dataset's `00:00` ordering (§8).
   - Single split only; walk-forward validation (CLAUDE.md Phase 4) is still not done.
+- **Commit:** `e71dbdc` at 23:09.
+
+#### [2026-12-08 23:10] Phase 5, step 5.6 — Real-data hook: `validation/loader.py`
+- **Goal:** Run the same validation report on any CSV of slag figures (e.g. real plant records), so the model can be checked on data other than Form V.
+- **What was done:**
+  - `validation/loader.py` reads a CSV with `period`, `stream` (`<stream>:<generated|recycled|sold>`), `tonnes` and an optional `source`. It uses the same `simulation.validate` / `summary` / `render_markdown` / `write_csv` as `scripts/simulation_validation.py`, so the model, seed and report are identical.
+  - A `--label` describing the data is **required** and printed as the report's banner. Calibration and validation periods are set on the command line; the defaults are the project's years.
+  - **Input checks:** stream format, numeric and non-negative tonnes, duplicates, overlapping period sets, incomplete stream-periods (skipped and listed), and at least 2 complete calibration periods per stream.
+  - `validation/README.md` describes the columns, an example, the command, and the rule that periods are chosen before looking at results.
+- **Test with a made-up file (deleted afterwards):**
+  - The test CSV was written to a `mktemp -d` folder outside the repo. It held made-up values for one stream "AA", labelled "TEST FILE made-up value".
+  - Ran with `--label "TEST FILE, not plant data" --calibration Y1,Y2,Y3 --validation Y4,Y5`: exit 0. The report's banner reads **"TEST FILE, not plant data"**. Y5 (no sold row) was skipped and listed; the fitted shares and per-row results were produced.
+  - Error cases rejected with messages: bad stream name (line 2), negative tonnes (line 3), non-numeric tonnes (line 4), overlapping periods, and a single calibration period ("too few: {'AA': 1}").
+  - The README's two-period requirement was first not enforced. The check was added after the first test and then tested.
+  - The temp folders were deleted (`ls` confirms they are gone). No test file or test output is in the repo; `git status` shows only `validation/` as new.
+- **Files changed:** `validation/loader.py`, `validation/README.md` (both new).
+- **Rule violations:** none.
+- **UNVERIFIED items:** not yet run on any real plant data (none is available).
 
 ### Phase 6 — Dashboard / usability study
 

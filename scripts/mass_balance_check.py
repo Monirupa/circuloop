@@ -25,8 +25,9 @@ ROOT = Path(__file__).resolve().parent.parent
 TOLERANCE_PCT = 2.0   # as in app/main.py
 STREAMS = {"BF": ["Stream:BF_slag", "Stream:BF_slag_granulated", "Stream:BF_slag_aircooled"], "LD": ["Stream:LD_slag"]}
 ITEMS = {"BF": {"BF Slag", "Granulated BF Slag", "Air Cooled BF Slag"}, "LD": {"LD Slag", "BOF LD Slag"}}
-# FY2023-24 figures differ between two statements; the user checks the page images before they are relied on
-PENDING_PAGE_CHECK = {"2023-24"}
+# Years whose figures await a page-image check before they are relied on. FY2023-24 (printed differently in
+# the FY2023-24 and FY2024-25 statements) was checked on 2026-12-08: all 14 values VISUAL_MATCH, so none is pending.
+PENDING_PAGE_CHECK = set()
 # expected FY2021-22 results, as shown by the dashboard (/api/overview): sanity check
 DASHBOARD = {"BF": (0.74, 1.06), "LD": (-16.04, 4.98)}
 

@@ -1238,6 +1238,37 @@ Not counted above: `Plant:JSR → HAS_UNIT → Unit:BF` and `Plant:JSR → HAS_U
   - Re-ran `evaluate_consistency.py` and `evaluate_synthetic.py`: every result is identical, and only `generated_at` and `engine_commit` changed. The committed result files were restored, since their contents still hold.
 - **UNVERIFIED items:** which reading Form V follows (explanation (b)); phone-width layout.
 - **Next step:** commit locally; wait for the user's approval.
+- **Commit:** `1054e3a` at 22:46.
+
+#### [2026-12-08 22:50] Phase 3, step 3f — Does Form V say whether "sold" includes recycled? (source search)
+- **Goal:** Find the official Form V wording, and any guidance on whether "Quantity sold" may include material "recycled or re-utilised within the unit". That one fact would settle which reading applies (explanation (b)). Public sources only. User-approved.
+- **What was done:**
+  - Web searches (extended and standard) for the Rule 14 / Form V text and any CPCB or SPCB filling guidance.
+  - Read candidate primary sources through a page-reading agent, and extracted two downloaded state templates locally with `pdftotext`.
+- **Sources and results:**
+
+  | Source | Type | Readable? | Part E wording | Instruction or definition on "sold" vs "recycled"? |
+  |---|---|---|---|---|
+  | Gazette G.S.R. 329(E), 13 Mar 1992, on India Code (upload.indiacode.nic.in) | primary | **No:** connection refused | — | — |
+  | Consolidated EP Rules 1986, HSPCB (hspcb.org.in) | primary (consolidated) | **No:** TLS certificate error | — | — |
+  | EP Rules 1986 on Indian Kanoon (indiankanoon.org/doc/85953455) | secondary transcription; the page itself says "The original publication document is not available and this content could not be verified"; "Last Updated 8th January, 2019" | Yes | Heading "Total Quantity (Kg)"; "(a) From process", "(b) From pollution control facility", "(c) (1) Quantity recycled or re-utilised within the unit", "(2) Sold", "(3) Disposed". Form V noted as substituted by G.S.R. 386(E), 22-4-1993 (earlier inserted by G.S.R. 329(E), 13-3-1992) | **None found.** The only Form V footnote is under Part B (codes for raw materials). Part F asks for characterisation and disposal practice but defines nothing |
+  | Puducherry PCC Form V template (dste.py.gov.in/ppcc/pdf/Forms/Envt.pdf), PDF created 2005-09-01, SHA-256 `c0477bc8…783d` | state template | Yes (`pdftotext`) | Same items as above: (c) (1) recycled or re-utilised within the unit, (2) Sold, (3) Disposed. Part E heading "Total Quantity" with no unit (Part D says Kg) | **None found** |
+  | Karnataka SPCB Form V annexure (kspcb.karnataka.gov.in/.../form5_0.pdf), PDF created 2001-03-19, SHA-256 `e3c36a6a…17fc` | state template | Yes (`pdftotext`) | "Total Quantity (Kg)"; a. From process, b. From Pollution Control Facility, c. Quantity recycled or re-utilised within the unit. **No "Sold" or "Disposed" lines** | **None found** |
+
+  - Rule 14, per the Indian Kanoon text: every person carrying on an industry, operation or process requiring consent under the Water Act s.25 or the Air Act s.21, or authorisation under the Hazardous Wastes Rules 1989, submits an environmental statement for the financial year ending 31 March, in Form V, to the State Pollution Control Board, on or before 30 September.
+  - Consultant blogs and guides were found but are not used as evidence (secondary, not authoritative).
+  - The two template PDFs were saved only in the session scratchpad. They are not in the repo; their URLs and SHA-256 are recorded here.
+- **Findings:**
+  1. **No source found defines "sold" or "recycled / re-utilised within the unit", or says whether one may include the other or whether the sub-items must add up to the quantity generated.** Explanation (b) stays **open**. The separating fact is still a plant or SPCB statement of how the figures were compiled.
+  2. **Layout only:** in the Rules' text and the Puducherry template, recycled, sold and disposed are numbered (1), (2), (3) under one item (c). That arrangement is *consistent with* three separate dispositions (Reading A), but it does not state that they are mutually exclusive, so it is **not evidence enough to choose a reading**. Tata's FY2020-21 and FY2021-22 statements follow this (c)(1)/(2)/(3) numbering.
+  3. **Unit:** the Rules' text (Indian Kanoon) and the Karnataka template give Part E in **Kg**. Tata's statements print **tonnes** in their Part E headers (step 3c.4). The graph's `unit="t"` follows Tata's printed headers, which is what the figures are in. The form-level unit is noted, not applied.
+  4. Templates differ between states (Karnataka omits Sold and Disposed), so the Form V layout is not uniform in practice.
+- **Files changed:** `RESEARCH_NOTES.md` only. No code or data change.
+- **UNVERIFIED items:**
+  - The Indian Kanoon text against the official Gazette (the original could not be loaded).
+  - Whether the Jharkhand SPCB issues its own template or guidance (not searched specifically).
+  - Which reading Tata's figures follow.
+- **Next step:** wait for the user's approval.
 
 Baseline output (2026-12-08, Phase 0 audit): from `/api/overview` of the running app (`stream_stats` in `main.py`), `TOLERANCE_PCT = 2.0`.
 

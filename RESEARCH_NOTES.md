@@ -921,6 +921,24 @@ Not counted above: `Plant:JSR → HAS_UNIT → Unit:BF` and `Plant:JSR → HAS_U
 - **Not pushed:** the commit that adds these two entries is local only, so the branch on GitHub does not yet contain this log of its own push.
 - **Next step:** wait for the user's approval.
 
+#### [2026-12-08 22:29] Phase 3, step 3c.1 — Consistency engine as an app module (`app/consistency.py`)
+- **Goal:** Move the mass-balance logic from the standalone script into the app, so there is one implementation. User-approved Phase 3 implementation, sub-step 1 of 7.
+- **What was done:**
+  - New module `app/consistency.py`. It works on any graph passed in, so the evaluation can use modified copies. Results are plain dicts.
+    - `TOLERANCE_PCT = 2.0`.
+    - Stream groups: BF = BF slag plus its granulated and air-cooled subtypes; LD = LD slag.
+    - `versions()`: each statement is its own version. A previous-year column is added only when it is the only source, or when its figures differ.
+    - `stream_facts()`: returns fact IDs (`u|v|key`) per measure.
+    - `balance_row()` / `balance()`: flow conservation, Readings A and B, status, flag, basis, evidence label.
+    - `form_v_notes()`: rows printed "-", rows not printed, disposed tonnes.
+  - `scripts/mass_balance_check.py` now imports the module and only prints. Its explanation text stays in the script for now; it moves to the module in sub-step 3.
+- **Files changed:** `app/consistency.py` (new), `scripts/mass_balance_check.py` (logic removed, now calls the module). No app endpoint or dashboard change.
+- **Commands run / output:** `.\venv\Scripts\python.exe -I scripts\mass_balance_check.py` → exit 0. The output is **byte-identical** to the last run before the refactor (SHA-256 `73c1ccab…6077` both times).
+- **Numbers:** unchanged: 16 rows, 11 flagged; FY2021-22 BF 0.74 / 1.06 %, LD −16.04 / +4.98 %.
+- **Problems / decisions:** `app/main.py` still computes the dashboard's FY2021-22 record check with its own `stream_stats()`. Changing that was not asked for, and it carries the regression requirement. Sub-step 7 checks that the two agree. Merging them is a possible later step.
+- **UNVERIFIED items:** none new.
+- **Next step:** sub-step 2, lineage traversal.
+
 Baseline output (2026-12-08, Phase 0 audit): from `/api/overview` of the running app (`stream_stats` in `main.py`), `TOLERANCE_PCT = 2.0`.
 
 | Stream | Generated (t) | Recycled (t) | Sold (t) | Gap A: recycled separate (t, %) | Gap B: recycled inside sold (t, %) | Diversion A | Diversion B | In-plant recovery | Status |

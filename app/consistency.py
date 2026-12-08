@@ -1,0 +1,157 @@
+"""Record-consistency engine for the slag records in the knowledge graph (CircuLoop, Phase 3).
+
+Flow conservation per stream and year: what a stream generated should equal what left it.
+Two readings of the Form V records are kept open, because the filing does not say which applies:
+    Reading A: recycled is separate from sold   gap = generated - recycled - sold
+    Reading B: recycled is inside sold          gap = generated - sold
+A reading is REVIEW when |gap| > TOLERANCE_PCT % of generated (the same rule as the dashboard).
+Each statement is its own version: a year printed in two statements is checked twice.
+
+Everything here is ADVISORY and works on a graph passed in, so the evaluation can run it on
+modified copies. Results are plain dicts and lists (JSON-ready).
+"""
+import csv
+import json
+
+from networkx.readwrite import json_graph
+
+TOLERANCE_PCT = 2.0
+# stream groups: BF slag is printed as one row up to the FY2023-24 statement, then as two subtypes
+STREAMS = {"BF": ["Stream:BF_slag", "Stream:BF_slag_granulated", "Stream:BF_slag_aircooled"],
+           "LD": ["Stream:LD_slag"]}
+ITEMS = {"BF": {"BF Slag", "Granulated BF Slag", "Air Cooled BF Slag"}, "LD": {"LD Slag", "BOF LD Slag"}}
+USE_TO_MEASURE = {"Use:Recycled": "recycled", "Use:Sold": "sold"}
+
+
+# ----------------------------------------------------------------------------- loading
+def load_graph(path):
+    with open(path) as f:
+        return json_graph.node_link_graph(json.load(f), multigraph=True, directed=True)
+
+
+def load_form_v_rows(path):
+    with open(path, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def fact_id(u, v, k):
+    return f"{u}|{v}|{k}"
+
+
+def get_fact(G, fid):
+    u, v, k = fid.rsplit("|", 2)
+    return u, v, G.edges[u, v, int(k)]
+
+
+# ----------------------------------------------------------------------------- versions
+def version_of(e):
+    return (e.get("fy"), e.get("statement_fy"), e.get("column"))
+
+
+def stream_facts(G, stream, version):
+    """Source facts for one stream group and one version (fy, statement_fy, column), by measure."""
+    nodes = STREAMS[stream]
+    out = {"generated": [], "recycled": [], "sold": []}
+    for u, v, k, e in G.edges(keys=True, data=True):
+        if version_of(e) != tuple(version):
+            continue
+        if e["relation"] == "PRODUCES" and v in nodes:
+            out["generated"].append(fact_id(u, v, k))
+        elif e["relation"] == "ROUTED_TO" and u in nodes and v in USE_TO_MEASURE:
+            out[USE_TO_MEASURE[v]].append(fact_id(u, v, k))
+    return out
+
+
+def _totals(G, stream, version):
+    return {m: sum(get_fact(G, f)[2]["quantity_t"] for f in fs) for m, fs in stream_facts(G, stream, version).items()}
+
+
+def versions(G):
+    """Each year's own statement (current-year column). A previous-year column is added as a separate
+    version when no own statement exists for that year, or when its figures differ from the own one.
+    Returns (versions, same_as_own) where same_as_own maps identical previous-year copies to their own version."""
+    own, prev = set(), set()
+    for _, _, e in G.edges(data=True):
+        if e.get("fy") and e.get("statement_fy") and e.get("quantity_t") is not None:
+            (own if e["column"] == "current" else prev).add(version_of(e))
+    out = sorted(own)
+    own_by_fy = {v[0]: v for v in own}
+    same_as_own = {}
+    for p in sorted(prev):
+        o = own_by_fy.get(p[0])
+        if o is None or any(_totals(G, s, p) != _totals(G, s, o) for s in STREAMS):
+            out.append(p)
+        else:
+            same_as_own[p] = o
+    return sorted(out, key=lambda v: (v[0], v[1])), same_as_own
+
+
+# ----------------------------------------------------------------------------- notes from the Form V rows
+def form_v_notes(rows, stream, version):
+    """Rows the graph leaves out: values printed '-', rows not printed, and disposed tonnes."""
+    if not rows:
+        return []
+    fy, sfy, col = version
+    mine = [r for r in rows if r["statement_fy"] == sfy and r["column"] == col and r["item"] in ITEMS[stream]]
+    notes = []
+    gen_items = {r["item"] for r in mine if r["measure"] == "generated" and r["fy"] == fy}
+    for m, label in (("recycled_in_plant", "recycled"), ("sold", "sold")):
+        for it in sorted(gen_items):
+            hit = [r for r in mine if r["measure"] == m and r["item"] == it and r["fy"] == fy]
+            if not hit:
+                notes.append(f"no '{it}' row printed under {label}; counted as 0")
+            elif hit[0]["quantity_t"] in ("", None):
+                notes.append(f"'{it}' {label} printed '-' (p{hit[0]['pdf_page']}); counted as 0, meaning UNVERIFIED")
+    # disposed: matched by statement and column, not by the printed year (two 'Disposed' headers carry wrong years)
+    for r in mine:
+        if r["measure"] == "disposed" and r["quantity_t"] not in ("", None) and float(r["quantity_t"]) != 0:
+            notes.append(f"'{r['item']}' disposed {r['raw_text']} t (PDF p{r['pdf_page']} / printed p{r['printed_page']}); "
+                         "not in the graph and not in the gap")
+    return notes
+
+
+# ----------------------------------------------------------------------------- balance
+def evidence(G, fids):
+    fs = [get_fact(G, f)[2] for f in fids]
+    if fs and all(e.get("visual_check") == "VISUAL_MATCH" for e in fs):
+        return "visually checked (team confirmation pending)"
+    return "text-extraction only"
+
+
+def status(pct, tolerance=TOLERANCE_PCT):
+    return "OK" if abs(pct) <= tolerance else "REVIEW"
+
+
+def balance_row(G, stream, version, rows=None, tolerance=TOLERANCE_PCT):
+    """Flow conservation for one stream group and one version; None if nothing was generated."""
+    fids = stream_facts(G, stream, version)
+    if not fids["generated"]:
+        return None
+    q = lambda m: sum(get_fact(G, f)[2]["quantity_t"] for f in fids[m])
+    gen, rec, sold = q("generated"), q("recycled"), q("sold")
+    ga, gb = gen - rec - sold, gen - sold
+    pa, pb = round(100 * ga / gen, 2), round(100 * gb / gen, 2)
+    parts = len({get_fact(G, f)[1] for f in fids["generated"]})
+    all_ids = fids["generated"] + fids["recycled"] + fids["sold"]
+    fy, sfy, col = version
+    return dict(stream=stream, fy=fy, statement_fy=sfy, column=col,
+                generated_t=gen, recycled_t=rec, sold_t=sold, gap_a_t=ga, gap_b_t=gb,
+                gap_a_pct=pa, gap_b_pct=pb, status_a=status(pa, tolerance), status_b=status(pb, tolerance),
+                flagged=status(pa, tolerance) == "REVIEW" or status(pb, tolerance) == "REVIEW",
+                basis="DERIVED (sum of %d printed rows per measure)" % parts if parts > 1 else "DERIVED",
+                evidence=evidence(G, all_ids), notes=form_v_notes(rows, stream, version),
+                fact_ids=fids, tolerance_pct=tolerance)
+
+
+def balance(G, rows=None, tolerance=TOLERANCE_PCT):
+    """Every stream group in every version. Returns {"results": [...], "same_as_own": [...]}."""
+    vs, same = versions(G)
+    results = []
+    for v in vs:
+        for s in STREAMS:
+            r = balance_row(G, s, v, rows, tolerance)
+            if r:
+                results.append(r)
+    return {"results": results,
+            "same_as_own": [{"fy": p[0], "statement_fy": p[1], "column": p[2], "same_as_statement_fy": o[1]}
+                            for p, o in sorted(same.items())]}

@@ -23,8 +23,11 @@ with open(ROOT / "data" / "kg.json") as f:
     G = json_graph.node_link_graph(json.load(f), multigraph=True, directed=True)
 
 PROV = ["source_doc", "source_file", "source_sha256", "page", "printed_page", "printed_text", "basis"]
+YEAR = "2021-22"   # the year asked about in CQ2/CQ3/CQ6 (the dashboard's year)
 name = lambda n: G.nodes[n].get("name", n)
 edges = lambda rel: [(u, v, e) for u, v, e in G.edges(data=True) if e["relation"] == rel]
+# a year's own statement (current-year column); other copies of the same figure are versions (CQ8)
+own = lambda e, fy: e.get("fy") == fy and e.get("statement_fy") == fy and e.get("column") == "current"
 
 
 def missing(e, fields):
@@ -38,14 +41,14 @@ def cq1():
 
 
 def cq2():
-    rows = [(name(v), e.get("fy"), e["quantity_t"], e.get("page")) for u, v, e in edges("PRODUCES")]
+    rows = [(name(v), e.get("fy"), e["quantity_t"], e.get("page")) for u, v, e in edges("PRODUCES") if own(e, YEAR)]
     ok = rows and all(r[1] and r[2] is not None for r in rows)
-    return rows, ("ANSWERED" if ok else "PARTIAL"), ""
+    return rows, ("ANSWERED" if ok else "PARTIAL"), f"asked for FY{YEAR}, from that year's own statement"
 
 
 def cq3():
-    rows = [(name(u), name(v), e.get("fy"), e["quantity_t"], e.get("page")) for u, v, e in edges("ROUTED_TO")]
-    streams = {u for u, _, _ in edges("ROUTED_TO")}
+    rows = [(name(u), name(v), e.get("fy"), e["quantity_t"], e.get("page")) for u, v, e in edges("ROUTED_TO") if own(e, YEAR)]
+    streams = {u for u, _, e in edges("ROUTED_TO") if own(e, YEAR)}
     note = "only two routes are recorded (recycled in plant, sold); other end uses are not in the graph"
     return rows, ("ANSWERED" if len(streams) == 2 else "PARTIAL"), note
 
@@ -58,17 +61,19 @@ def cq4():
 
 
 def cq5():
-    rows = [(name(u), e["relation"], name(v), e.get("visual_check"), e.get("page")) for u, v, e in G.edges(data=True)
+    todo = [(name(u), e["relation"], name(v), e.get("fy"), e.get("statement_fy"), e.get("page")) for u, v, e in G.edges(data=True)
             if e.get("visual_check") in (None, "", "NO")]
+    done = sum(1 for _, _, e in G.edges(data=True) if e.get("visual_check") not in (None, "", "NO"))
     have_field = all("visual_check" in e for _, _, e in G.edges(data=True))
-    return rows, ("ANSWERED" if have_field else "PARTIAL"), "listed facts are those NOT yet visually checked"
+    rows = [f"{len(todo)} facts not yet visually checked, {done} checked; first 5 unchecked:"] + todo[:5]
+    return rows, ("ANSWERED" if have_field else "PARTIAL"), ""
 
 
 def cq6():
     # Lineage of a derived indicator. The indicators are computed in app/main.py at request time;
     # the graph holds their inputs but no node for the indicator and no DERIVED_FROM edges.
-    inputs = [(name(u), e["relation"], name(v), e.get("page")) for u, v, e in G.edges(data=True)
-              if "LD_slag" in u + v and e.get("quantity_t") is not None]
+    inputs = [(name(u), e["relation"], name(v), e.get("fy"), e.get("page")) for u, v, e in G.edges(data=True)
+              if "LD_slag" in u + v and e.get("quantity_t") is not None and own(e, YEAR)]
     has_indicator = any(a.get("type") == "Indicator" for _, a in G.nodes(data=True))
     return (inputs, "PARTIAL" if not has_indicator else "ANSWERED",
             "the input facts and pages can be listed, but the graph has no indicator node or DERIVED_FROM edges, "
@@ -76,20 +81,40 @@ def cq6():
 
 
 def cq7():
-    fys = sorted({e.get("fy") for _, _, e in edges("PRODUCES") if e.get("fy")})
-    return ([f"financial years in the graph: {fys}"], "ANSWERED" if len(fys) > 1 else "NOT_ANSWERABLE",
-            "needs facts for more than one year (extracted rows exist in data/form_v_slag_extracted.csv, not yet in the graph)")
+    # generation per stream node per year, each year from its own statement; the earliest year (FY2019-20)
+    # exists only as a previous-year column, so it is taken from there and marked.
+    series = {}
+    for u, v, e in edges("PRODUCES"):
+        fy = e.get("fy")
+        if own(e, fy):
+            series.setdefault(name(v), {})[fy] = e["quantity_t"]
+    for u, v, e in edges("PRODUCES"):
+        fy = e.get("fy")
+        if e.get("column") == "previous" and fy not in series.get(name(v), {}) and \
+                not any(own(x, fy) for _, _, x in edges("PRODUCES")):
+            series.setdefault(name(v), {})[fy + "*"] = e["quantity_t"]
+    rows = [(s, dict(sorted(ys.items()))) for s, ys in sorted(series.items())]
+    nyears = len({fy.rstrip("*") for ys in series.values() for fy in ys})
+    return (rows, "ANSWERED" if nyears > 1 else "NOT_ANSWERABLE",
+            "* = only in the next statement's previous-year column. BF slag is one row up to FY2023-24, then split into "
+            "granulated and air-cooled (SUBTYPE_OF BF slag); sums across the split are DERIVED, not shown here")
 
 
 def cq8():
-    stmts = {e.get("source_file") for _, _, e in G.edges(data=True) if e.get("source_file")}
-    # the same relation between the same two nodes for the same year, from more than one source file
+    # the same relation between the same two nodes for the same year, from more than one statement
     seen = {}
     for u, v, e in G.edges(data=True):
-        seen.setdefault((u, v, e["relation"], e.get("fy")), set()).add(e.get("source_file"))
-    multi = any(len(files) > 1 for files in seen.values())
-    return ([f"source files in the graph: {sorted(stmts)}"], "ANSWERED" if multi else "NOT_ANSWERABLE",
-            "needs the same figure from more than one statement, linked as versions (e.g. FY2023-24 in the FY24 and FY25 statements)")
+        if e.get("fy") and e.get("quantity_t") is not None:
+            seen.setdefault((name(u), e["relation"], name(v), e["fy"]), []).append((e.get("statement_fy"), e.get("column"), e["quantity_t"]))
+    versions = {k: vs for k, vs in seen.items() if len({s for s, _, _ in vs}) > 1}
+    restated = {k: vs for k, vs in versions.items() if len({q for _, _, q in vs}) > 1}
+    rows = [f"{len(versions)} figures appear in two statements; {len(restated)} differ between them:"] + \
+           [(k, sorted(vs)) for k, vs in sorted(restated.items())]
+    return (rows, "ANSWERED" if versions else "NOT_ANSWERABLE",
+            "each fact carries statement_fy and column, so the version it uses is explicit. Limitation: BF slag "
+            "FY2023-24 is printed as one 'BF Slag' row in the FY2023-24 statement but as granulated + air-cooled rows "
+            "in the FY2024-25 statement, so the two versions sit on different nodes and are not compared here "
+            "(comparing them needs a DERIVED sum)")
 
 
 def cq9():

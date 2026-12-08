@@ -62,10 +62,20 @@ DEVIATION_X = 2.0     # flag a reading when |actual - forecast| > 2 x typical er
 
 
 # ------------------------------------------------------- knowledge graph helpers
+# The graph holds several financial years, and some years twice (in a statement's current-year column
+# and in the next statement's previous-year column). The dashboard uses one year, from that year's
+# own statement, so each stream/measure has exactly one value.
+APP_FY = "2021-22"
+
+
+def _in_app_year(e):
+    return e.get("fy") == APP_FY and e.get("statement_fy") == APP_FY and e.get("column") == "current"
+
+
 def _qty(stream, rel, use=None):
     total = 0
     for u, v, e in list(G.out_edges(stream, data=True)) + list(G.in_edges(stream, data=True)):
-        if e["relation"] == rel and (use is None or v == use):
+        if e["relation"] == rel and (use is None or v == use) and _in_app_year(e):
             total += e["quantity_t"]
     return total
 
@@ -386,7 +396,9 @@ def graph():
             "quantity_t": e.get("quantity_t"), "source": e.get("source_doc"),
             "page": e.get("page"), "basis": e.get("basis"),
             # provenance from the Form V extraction (None for facts without a document source)
-            "fy": e.get("fy"), "printed_page": e.get("printed_page"), "printed_text": e.get("printed_text"),
+            "fy": e.get("fy"), "statement_fy": e.get("statement_fy"), "column": e.get("column"),
+            "used_by_dashboard": _in_app_year(e),
+            "printed_page": e.get("printed_page"), "printed_text": e.get("printed_text"),
             "source_file": e.get("source_file"), "source_url": e.get("source_url"),
             "source_sha256": e.get("source_sha256"), "source_located": e.get("source_located"),
             "visual_check": e.get("visual_check"), "visual_check_by": e.get("visual_check_by"),

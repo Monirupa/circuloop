@@ -371,25 +371,34 @@ function viewDecisions() {
 function graphSvg(g) {
   const cols = ["Plant", "ProcessUnit", "Stream", "Use"], W = 900, H = 330, byCol = cols.map(c => g.nodes.filter(n => n.type === c)), pos = {};
   byCol.forEach((arr, ci) => arr.forEach((n, i) => { pos[n.id] = {x:90 + ci * 240, y:(H / (arr.length + 1)) * (i + 1)}; }));
-  const lines = g.facts.map(f => { const a = pos[f.from_id], b = pos[f.to_id]; if (!a || !b) return "";
-    return `<line x1="${a.x + 80}" y1="${a.y}" x2="${b.x - 80}" y2="${b.y}" stroke="${f.relation === "HAS_UNIT" ? C.muted : f.relation === "PRODUCES" ? C.peach2 : C.ink}" stroke-width="${f.relation === "HAS_UNIT" ? 1.5 : 2.4}" marker-end="url(#ga)"><title>${esc(f.from)} ${esc(f.relation)} ${esc(f.to)}${f.quantity_t ? " (" + int(f.quantity_t) + " t)" : ""}</title></line>`; }).join("");
+  // one line per from/relation/to; the graph holds the same link for several years and statements
+  const links = {};
+  g.facts.forEach(f => { if (f.relation === "SUBTYPE_OF") return; const k = f.from_id + "|" + f.relation + "|" + f.to_id; (links[k] = links[k] || []).push(f); });
+  const lines = Object.values(links).map(fs => { const f = fs.find(x => x.used_by_dashboard) || fs[0], a = pos[f.from_id], b = pos[f.to_id]; if (!a || !b) return "";
+    const years = [...new Set(fs.map(x => x.fy).filter(Boolean))].sort();
+    return `<line x1="${a.x + 80}" y1="${a.y}" x2="${b.x - 80}" y2="${b.y}" stroke="${f.relation === "HAS_UNIT" ? C.muted : f.relation === "PRODUCES" ? C.peach2 : C.ink}" stroke-width="${f.relation === "HAS_UNIT" ? 1.5 : 2.4}" marker-end="url(#ga)"><title>${esc(f.from)} ${esc(f.relation)} ${esc(f.to)}${f.used_by_dashboard ? ` (FY${esc(f.fy)}: ${int(f.quantity_t)} t)` : ""}${years.length ? ` - ${fs.length} fact(s), FY ${esc(years.join(", "))}` : ""}</title></line>`; }).join("");
   const labels = ["Plant", "Process units", "By-product streams", "Uses"].map((t, i) => `<text x="${90 + i * 240}" y="16" text-anchor="middle" class="ax">${t}</text>`).join("");
   const nodes = g.nodes.map(n => { const p = pos[n.id]; return `<g><rect x="${p.x - 80}" y="${p.y - 18}" width="160" height="36" rx="9" fill="${n.type === "Stream" ? C.peach : n.type === "Use" ? "#fff" : C.ink}" stroke="${C.ink}"/>
     <text x="${p.x}" y="${p.y + 5}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${n.type === "Stream" || n.type === "Use" ? C.ink : C.peach4}">${esc(n.name)}</text></g>`; }).join("");
   return `<div class="flowwrap"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:700px" role="img" aria-label="Knowledge graph"><defs><marker id="ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="${C.ink}"/></marker></defs>${labels}${lines}${nodes}</svg></div>`;
 }
 async function viewRecords() {
-  const g = S.graph || (S.graph = await api("/api/graph")), facts = g.facts.filter(f => f.basis);
+  const g = S.graph || (S.graph = await api("/api/graph"));
+  // facts the dashboard uses first, then the other years, newest first
+  const rank = f => (f.used_by_dashboard ? "2" : f.fy ? "1" : "0") + (f.fy || "") + (f.statement_fy || "");
+  const facts = g.facts.filter(f => f.basis).sort((a, b) => rank(b).localeCompare(rank(a)));
+  const nUsed = facts.filter(f => f.used_by_dashboard).length;
   return `<div class="stack">
     <div class="card"><div class="ct">Data sources</div><table>
-      <tr><td><b>By-product tonnes</b></td><td>Tata Steel Jamshedpur, Form V (environmental statement), FY2021-22: slag generated, recycled and sold. Annual figures as filed.</td></tr>
+      <tr><td><b>By-product tonnes</b></td><td>Tata Steel Jamshedpur, Form V (environmental statement): slag generated, recycled and sold. Annual figures as filed. The dashboard uses FY2021-22; the knowledge graph also holds FY2019-20 to FY2025-26 from the statements of FY2020-21 to FY2025-26.</td></tr>
       <tr><td><b>Energy readings</b></td><td>Open UCI "Steel Industry Energy Consumption" dataset, 2018, 15-minute readings. Replayed in sequence to show the forecast working.</td></tr>
       <tr><td><b>Generation factors</b></td><td>Indian Minerals Yearbook 2018 (BF slag 300-540 kg per tonne of pig iron; steel slag 150-200 kg per tonne of liquid steel).</td></tr></table>
       <p class="note">The slag figures and the energy readings come from different plants, so the energy data says nothing about the slag data. Values are replayed from datasets, not read live from a plant. This console only advises.</p></div>
-    <div class="card"><div class="ct">Knowledge graph</div>${graphSvg(g)}<p class="note">Each fact below is an edge in this graph. Hover a line for its details.</p></div>
-    <div class="card"><div class="ct">Facts (${facts.length})</div><div class="scroll"><table>
-      <tr><th>From</th><th>Relation</th><th>To</th><th class="n">Tonnes</th><th>Basis</th><th>Source</th><th>Checked</th></tr>
-      ${facts.map(f => `<tr><td>${esc(f.from)}</td><td>${esc(f.relation)}</td><td>${esc(f.to)}</td><td class="n">${f.quantity_t == null ? "-" : int(f.quantity_t)}</td><td>${tag(f.basis)}</td>
+    <div class="card"><div class="ct">Knowledge graph</div>${graphSvg(g)}<p class="note">Each line stands for one or more facts below (one per year and statement). The two "subtype of BF slag" links are listed below but not drawn. Hover a line for its details.</p></div>
+    <div class="card"><div class="ct">Facts (${facts.length}; ${nUsed} used by the dashboard)</div><div class="scroll"><table>
+      <tr><th>FY</th><th>From</th><th>Relation</th><th>To</th><th class="n">Tonnes</th><th>Basis</th><th>Source</th><th>Checked</th></tr>
+      ${facts.map(f => `<tr><td>${f.fy ? esc(f.fy) : "-"}${f.statement_fy ? `<br><span class="small muted">${f.column === "previous" ? "previous-year column of" : "from"} FY${esc(f.statement_fy)} statement</span>` : ""}${f.used_by_dashboard ? `<br><span class="small"><b>used by dashboard</b></span>` : ""}</td>
+        <td>${esc(f.from)}</td><td>${esc(f.relation)}</td><td>${esc(f.to)}</td><td class="n">${f.quantity_t == null ? "-" : int(f.quantity_t)}</td><td>${tag(f.basis)}</td>
         <td>${esc(f.source)}${f.page == null ? ' <span class="small muted">(page not recorded)</span>' : `, PDF p.${esc(f.page)}${f.printed_page ? ` (printed p.${esc(f.printed_page)})` : ""}`}
           ${f.source_file ? `<br><span class="small muted">${f.source_url ? `<a href="${esc(f.source_url)}" target="_blank" rel="noopener">${esc(f.source_file)}</a>` : esc(f.source_file)}${f.source_located ? " &middot; " + esc(f.source_located) : ""}</span>
           <br><span class="small muted">Printed as "${esc(f.printed_text)}"${f.match_note ? " &middot; " + esc(f.match_note) : ""} &middot; SHA-256 <span title="${esc(f.source_sha256)}">${esc((f.source_sha256 || "").slice(0, 12))}&hellip;</span></span>` : ""}</td>

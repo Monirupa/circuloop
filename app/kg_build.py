@@ -63,7 +63,12 @@ def provenance(item, measure, t):
     r = rows[0]
     if float(r["quantity_t"]) != t:
         raise SystemExit(f"{item} {measure}: value {t} differs from Form V {r['quantity_t']} ({r['source_file']} p{r['pdf_page']})")
-    return dict(fy=FY, source_file=r["source_file"], source_url=r["source_url"], source_sha256=r["sha256"],
+    return row_provenance(r)
+
+
+def row_provenance(r):
+    return dict(fy=r["fy"], statement_fy=r["statement_fy"], column=r["column"],
+                source_file=r["source_file"], source_url=r["source_url"], source_sha256=r["sha256"],
                 source_located=r["located"], page=int(r["pdf_page"]), printed_page=r["printed_page"],
                 printed_text=r["raw_text"], visual_check=r["human_checked"],
                 visual_check_by=r.get("check_by", ""), visual_check_on=r.get("check_on", ""))
@@ -74,12 +79,56 @@ def provenance(item, measure, t):
 def fact(a, b, rel, t, item, measure):
     edge(a, b, rel, quantity_t=t, source_doc=SRC, basis="OBSERVED", **provenance(item, measure, t))
 
+# The six FY2021-22 facts the dashboard uses. Values are typed here and checked against the Form V rows.
 fact("Unit:BF", "Stream:BF_slag", "PRODUCES", 4351309, "BF Slag", "generated")
 fact("Stream:BF_slag", "Use:Recycled", "ROUTED_TO", 14018, "BF Slag", "recycled_in_plant")
 fact("Stream:BF_slag", "Use:Sold", "ROUTED_TO", 4305189, "BF Slag", "sold")
 fact("Unit:BOF", "Stream:LD_slag", "PRODUCES", 1614344, "LD Slag", "generated")
 fact("Stream:LD_slag", "Use:Recycled", "ROUTED_TO", 339308, "LD Slag", "recycled_in_plant")
 fact("Stream:LD_slag", "Use:Sold", "ROUTED_TO", 1533948, "LD Slag", "sold")
+TYPED = {(FY, STATEMENT_FY, "current", i, m) for i in ("BF Slag", "LD Slag") for m in ("generated", "recycled_in_plant", "sold")}
+
+# ---------------------------------------------------------------- all other years from the Form V rows
+# Entity matching across years: the item names change between statements. Each printed name is mapped
+# to a stream node; the mapping is stored on the fact as match_note.
+ITEM_TO_STREAM = {
+    "BF Slag": ("Stream:BF_slag", "Unit:BF", ""),
+    "LD Slag": ("Stream:LD_slag", "Unit:BOF", ""),
+    "BOF LD Slag": ("Stream:LD_slag", "Unit:BOF", "printed 'BOF LD Slag' (FY2024-25 onward statements) matched to LD slag"),
+    "Granulated BF Slag": ("Stream:BF_slag_granulated", "Unit:BF", "printed 'Granulated BF Slag': BF slag split by type from the FY2024-25 statement on"),
+    "Air Cooled BF Slag": ("Stream:BF_slag_aircooled", "Unit:BF", "printed 'Air Cooled BF Slag': BF slag split by type from the FY2024-25 statement on"),
+}
+MEASURE_TO_USE = {"recycled_in_plant": "Use:Recycled", "sold": "Use:Sold"}
+
+node("Stream:BF_slag_granulated", "Stream", name="Granulated BF slag")
+node("Stream:BF_slag_aircooled", "Stream", name="Air-cooled BF slag")
+
+# The split streams are kinds of BF slag. Sourced to the first statement that prints the split names.
+first_split = next(r for r in FORM_V if r["item"] == "Granulated BF Slag")
+for sub, printed in (("Stream:BF_slag_granulated", "Granulated BF Slag"), ("Stream:BF_slag_aircooled", "Air Cooled BF Slag")):
+    r = next(x for x in FORM_V if x["item"] == printed and x["source_file"] == first_split["source_file"])
+    prov = row_provenance(r)
+    prov.update(fy="", column="", printed_text=printed, visual_check="NO", visual_check_by="", visual_check_on="")
+    edge(sub, "Stream:BF_slag", "SUBTYPE_OF", source_doc=f"Tata Steel Jamshedpur Form V FY{r['statement_fy']}",
+         basis="DERIVED", match_note=f"derived from the printed item name '{printed}'", **prov)
+
+skipped = {"disposed": 0, "blank": 0}
+for r in FORM_V:
+    key = (r["fy"], r["statement_fy"], r["column"], r["item"], r["measure"])
+    if key in TYPED:
+        continue
+    if r["measure"] == "disposed":      # no "disposed" use node yet; see RESEARCH_NOTES Phase 2 step 2d
+        skipped["disposed"] += 1
+        continue
+    if r["quantity_t"] in ("", None):   # printed "-": meaning (zero or not reported) is unverified
+        skipped["blank"] += 1
+        continue
+    stream, unit, note = ITEM_TO_STREAM[r["item"]]
+    a, b, rel = (unit, stream, "PRODUCES") if r["measure"] == "generated" else (stream, MEASURE_TO_USE[r["measure"]], "ROUTED_TO")
+    t = float(r["quantity_t"])
+    edge(a, b, rel, quantity_t=int(t) if t.is_integer() else t, source_doc=f"Tata Steel Jamshedpur Form V FY{r['statement_fy']}",
+         basis="OBSERVED", match_note=note, **row_provenance(r))
+print("Form V rows not added:", skipped)
 
 with open("data/kg.json", "w") as f:
     json.dump(json_graph.node_link_data(G), f, indent=2)

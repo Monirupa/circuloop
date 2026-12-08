@@ -143,6 +143,71 @@ def balance_row(G, stream, version, rows=None, tolerance=TOLERANCE_PCT):
                 fact_ids=fids, tolerance_pct=tolerance)
 
 
+# ----------------------------------------------------------------------------- lineage
+BASIS_RANK = {"OBSERVED": 0, "DERIVED": 1, "ASSUMED": 2}   # higher = weaker
+PROV_FIELDS = ["source_doc", "source_file", "source_url", "source_sha256", "page", "printed_page",
+               "printed_text", "basis", "visual_check", "visual_check_by", "visual_check_on", "match_note"]
+
+
+def _fact_record(G, fid, role):
+    u, v, e = get_fact(G, fid)
+    rec = {"id": fid, "role": role, "relation": e["relation"], "from_id": u, "to_id": v,
+           "from": G.nodes[u].get("name", u), "to": G.nodes[v].get("name", v),
+           "fy": e.get("fy"), "statement_fy": e.get("statement_fy"), "column": e.get("column"),
+           "quantity_t": e.get("quantity_t")}
+    rec.update({k: e.get(k) for k in PROV_FIELDS})
+    return rec
+
+
+def weakest_basis(records):
+    known = [r["basis"] for r in records if r.get("basis") in BASIS_RANK]
+    if len(known) < len(records):
+        return "MISSING"
+    return max(known, key=BASIS_RANK.get) if known else "MISSING"
+
+
+def lineage(G, stream, fy, statement_fy=None, column=None, rows=None):
+    """Walk the graph for one stream group and year: the input facts (generated, recycled, sold), and
+    the facts that connect them, found by traversal: SUBTYPE_OF links of split streams, the producing
+    unit and the plant that HAS_UNIT it. One entry per statement version of that year."""
+    if stream not in STREAMS:
+        raise KeyError(f"unknown stream {stream!r}; use one of {sorted(STREAMS)}")
+    vs, same = versions(G)
+    wanted = [v for v in vs if v[0] == fy] + [p for p in same if p[0] == fy]
+    if statement_fy:
+        wanted = [v for v in wanted if v[1] == statement_fy and (column is None or v[2] == column)]
+    out = []
+    for v in sorted(wanted, key=lambda x: (x[1], x[2])):
+        fids = stream_facts(G, stream, v)
+        if not fids["generated"]:
+            continue
+        inputs = [_fact_record(G, f, "input: " + m) for m in ("generated", "recycled", "sold") for f in fids[m]]
+        path, seen = [], set()
+        stream_nodes = {r["to_id"] for r in inputs if r["role"] == "input: generated"} | \
+                       {r["from_id"] for r in inputs if r["role"] != "input: generated"}
+        for n in sorted(stream_nodes):                        # split streams -> their parent stream
+            for _, parent, k, e in G.out_edges(n, keys=True, data=True):
+                if e["relation"] == "SUBTYPE_OF" and (n, parent, k) not in seen:
+                    seen.add((n, parent, k)); path.append(_fact_record(G, fact_id(n, parent, k), "entity match: subtype"))
+        units = {r["from_id"] for r in inputs if r["role"] == "input: generated"}
+        for unit in sorted(units):                            # producing unit -> plant
+            for plant, _, k, e in G.in_edges(unit, keys=True, data=True):
+                if e["relation"] == "HAS_UNIT" and (plant, unit, k) not in seen:
+                    seen.add((plant, unit, k)); path.append(_fact_record(G, fact_id(plant, unit, k), "context: plant has unit"))
+        row = balance_row(G, stream, v, rows)
+        allf = inputs + path
+        out.append({"stream": stream, "fy": v[0], "statement_fy": v[1], "column": v[2],
+                    "identical_to_statement_fy": same[v][1] if v in same else None,
+                    "result": {k: row[k] for k in ("generated_t", "recycled_t", "sold_t", "gap_a_t", "gap_b_t",
+                                                   "gap_a_pct", "gap_b_pct", "status_a", "status_b", "flagged", "basis")},
+                    "inputs": inputs, "path": path,
+                    "weakest_basis_inputs": weakest_basis(inputs), "weakest_basis_path": weakest_basis(allf),
+                    "result_basis": "DERIVED",
+                    "inputs_all_visually_checked": all(r["visual_check"] == "VISUAL_MATCH" for r in inputs),
+                    "path_all_visually_checked": all(r["visual_check"] == "VISUAL_MATCH" for r in allf)})
+    return out
+
+
 def balance(G, rows=None, tolerance=TOLERANCE_PCT):
     """Every stream group in every version. Returns {"results": [...], "same_as_own": [...]}."""
     vs, same = versions(G)

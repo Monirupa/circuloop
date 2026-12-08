@@ -938,6 +938,38 @@ Not counted above: `Plant:JSR → HAS_UNIT → Unit:BF` and `Plant:JSR → HAS_U
 - **Problems / decisions:** `app/main.py` still computes the dashboard's FY2021-22 record check with its own `stream_stats()`. Changing that was not asked for, and it carries the regression requirement. Sub-step 7 checks that the two agree. Merging them is a possible later step.
 - **UNVERIFIED items:** none new.
 - **Next step:** sub-step 2, lineage traversal.
+- **Commit:** `b4275f2` at 22:29. Its message was amended once before any later commit, to remove a wrong claim that it also logged the push (that was `245f86b`).
+
+#### [2026-12-08 22:30] Phase 3, step 3c.2 — Lineage traversal over the knowledge graph
+- **Goal:** For any stream-year, return the source facts with document, PDF page, printed page, basis and visual-check status, and the weakest basis along the path.
+- **What was done:** `consistency.lineage(G, stream, fy, statement_fy=None, column=None)`. For each statement version of that year (including identical previous-year copies, marked `identical_to_statement_fy`) it returns:
+  - **inputs:** the generated, recycled and sold facts used in the balance.
+  - **path:** facts found by walking the graph:
+    - from each split stream along its `SUBTYPE_OF` edge to BF slag ("entity match: subtype");
+    - from each producing unit back along `HAS_UNIT` to the plant ("context: plant has unit").
+  - for every fact: relation, from/to, FY, statement, column, quantity and all provenance fields (`source_doc`, file, URL, SHA-256, PDF page, printed page, printed text, basis, visual check, checker, date, match note).
+  - `weakest_basis_inputs` and `weakest_basis_path`, ranked OBSERVED > DERIVED > ASSUMED. A fact with no basis gives "MISSING".
+  - `result_basis = DERIVED`, because the gap itself is computed.
+  - `inputs_all_visually_checked` and `path_all_visually_checked`.
+  - An unknown stream raises a clear error; an unknown year returns an empty list.
+  - The script now prints each flagged row's lineage from this function, with the weakest basis and the path facts.
+- **Files changed:** `app/consistency.py`, `scripts/mass_balance_check.py`.
+- **Commands run / output:**
+  - Script exit 0. A diff against sub-step 1 output shows only the intended change: each "lineage:" header now carries the weakest basis, and path lines are added. Everything else is identical.
+  - Spot checks (`consistency.lineage` called directly):
+
+    | Stream-year (statement) | Inputs | Path | Weakest basis inputs / path | All checked inputs / path |
+    |---|---|---|---|---|
+    | BF 2024-25 (FY2024-25) | 4 | 2 SUBTYPE_OF + 1 HAS_UNIT | OBSERVED / **DERIVED** | no / no |
+    | BF 2023-24 (FY2023-24) | 3 | 1 HAS_UNIT | OBSERVED / OBSERVED | **yes** / no |
+    | BF 2023-24 (FY2024-25, previous) | 5 | 2 SUBTYPE_OF + 1 HAS_UNIT | OBSERVED / DERIVED | yes / no |
+    | LD 2021-22 (FY2021-22) | 3 | 1 HAS_UNIT | OBSERVED / OBSERVED | yes / no |
+
+- **Problems / decisions:**
+  - The path includes the `HAS_UNIT` facts (PDF p99, not visually checked), so no path is fully checked yet even where all inputs are.
+  - "Weakest basis along the path" is DERIVED wherever the BF subtype match is used.
+- **UNVERIFIED items:** visual check of PDF p99 (HAS_UNIT facts).
+- **Next step:** sub-step 3, competing explanations as data.
 
 Baseline output (2026-12-08, Phase 0 audit): from `/api/overview` of the running app (`stream_stats` in `main.py`), `TOLERANCE_PCT = 2.0`.
 

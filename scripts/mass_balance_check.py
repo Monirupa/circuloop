@@ -96,13 +96,17 @@ if __name__ == "__main__":
             print(f"   {e}\n       would be separated by: {sep}")
         for n in r["notes"]:
             print(f"   note: {n}")
-        print("   lineage:")
-        for m in ("generated", "recycled", "sold"):
-            for fid in r["fact_ids"][m]:
-                u, v, e = C.get_fact(G, fid)
-                node = v if m == "generated" else u
-                print(f"     {m:9} {G.nodes[node]['name']:20} {e['printed_text']:>12}  {e['source_file']}  "
-                      f"PDF p{e['page']} / printed p{e['printed_page']}  visual check: {e['visual_check']}")
+        lin = C.lineage(G, r["stream"], fy, sfy, col)[0]
+        print(f"   lineage (weakest basis: inputs {lin['weakest_basis_inputs']}, whole path {lin['weakest_basis_path']}; "
+              f"the gap itself is {lin['result_basis']}):")
+        for f in lin["inputs"]:
+            m = f["role"].split(": ")[1]
+            node = f["to"] if m == "generated" else f["from"]
+            print(f"     {m:9} {node:20} {f['printed_text']:>12}  {f['source_file']}  "
+                  f"PDF p{f['page']} / printed p{f['printed_page']}  visual check: {f['visual_check']}")
+        for f in lin["path"]:
+            print(f"     path      {f['from']} {f['relation']} {f['to']}  ({f['basis']}; {f['source_file']} PDF p{f['page']}; "
+                  f"visual check: {f['visual_check']})")
 
     print("\n================ sanity check: FY2021-22 own statement vs dashboard ================")
     ok = True

@@ -1349,6 +1349,35 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
 - **Not searched:** the EC compliance reports that contain these annexures may report production elsewhere. They are not Form V statements, so they are outside this sub-step (UNVERIFIED whether they do).
 - **Files changed:** `scripts/extract_production.py` (new), `data/form_v_production_extracted.csv` (new), `RESEARCH_NOTES.md`.
 - **Rule violations:** none.
+- **Commit:** `9b551e1` at 23:02.
+
+#### [2026-12-08 23:03] Phase 5, step 5.2 — `app/simulation.py` (simulation-based digital model prototype, routing shares)
+- **Goal:** Simulate recycled, sold and unaccounted slag from printed generation, with routing shares fitted on the calibration years only. This is the user's fallback, because production is MISSING in every validation year (step 5.1).
+- **Model, fixed before any validation-year value was used:**
+  - For each stream and year: recycled = generated × R, sold = generated × Q, unaccounted (Reading A) = generated − recycled − sold.
+  - Generated is the **printed** value; it is an input, not a prediction.
+  - **Primary distribution:** normal on each share, with the mean and sample s.d. (ddof = 1) of the 3 calibration shares, truncated at 0.
+  - **Secondary:** lognormal on the log shares, reported alongside and never chosen between. CLAUDE.md asks to compare lognormal and normal.
+  - R and Q are drawn independently; 3 points cannot support a correlation.
+  - 100,000 draws, seed 20261208. Point estimate = median; interval = 5th–95th percentile (90 %).
+  - **Baselines:** `naive` = FY2021-22 printed tonnes carried forward (as the user specified); `naive_share` = FY2021-22 shares × the year's printed generation (secondary).
+  - **MAPE** over recycled and sold, per stream. Printed zeros are excluded and counted, because % error is undefined for them. Computed once with each FY2023-24 version.
+  - Plain Monte Carlo (numpy), as decided in step 5.0.
+- **Calibration data:** `consistency.balance` on `data/kg.json`. Each year's own statement, and for FY2019-20 the FY2020-21 statement's previous-year column (the rule in step 5.0).
+- **Fitted parameters** (DERIVED from calibration years only):
+
+  | Stream | Share | FY2019-20 | FY2020-21 | FY2021-22 | mean | s.d. | log mean / log s.d. |
+  |---|---|---|---|---|---|---|---|
+  | BF | recycled | 0.193 % | 0.007 % | 0.322 % | 0.174 % | 0.158 % | −7.167 / 2.047 |
+  | BF | sold | 96.65 % | 104.18 % | 98.94 % | 99.92 % | 3.86 % | −0.0013 / 0.0384 |
+  | LD | recycled | 44.41 % | 37.53 % | 21.02 % | 34.32 % | 12.02 % | −1.117 / 0.392 |
+  | LD | sold | 68.31 % | 69.27 % | 95.02 % | 77.53 % | 15.15 % | −0.267 / 0.187 |
+
+  - The calibration years themselves contain over-100 % dispositions (BF sold 104.18 % in FY2020-21; LD recycled + sold above 100 % in all three). The model reproduces the records' behaviour, not a physically balanced flow.
+  - LD's recycled share falls steadily over the calibration years (44 → 38 → 21 %), so a fitted mean of 34 % may not suit later years. This is noted now, before validation.
+- **Files changed:** `app/simulation.py` (new). No app endpoint or dashboard change.
+- **Rule violations:** none. Only calibration rows were passed to `fit()`, and the check printed the calibration periods.
+- **UNVERIFIED items:** whether three years are enough to represent year-to-year spread. This is almost certainly too few for reliable intervals and is a stated limitation.
 
 ### Phase 6 — Dashboard / usability study
 

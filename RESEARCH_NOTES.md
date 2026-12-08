@@ -1723,6 +1723,25 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
 - **Files changed:** `scripts/slag_plausibility_production.py` (new); `results/slag_plausibility_production.md` and `.csv` (new); `RESEARCH_NOTES.md`.
 - **Rule violations:** none.
 - **UNVERIFIED items:** hot metal = pig iron and crude steel = liquid steel equivalences; production values (text extraction only).
+- **Commit:** `030858a` at 23:41.
+
+#### [2026-12-08 23:42] Phase 5, step 5.12 — Trend-aware routing: design and POST-HOC label (written before any code)
+- **Rule departure, recorded before running (per the validation rules in step 5.0):** this trend model was proposed **after** the step 5.3 and 5.10 results showed LD's recycled share falling from 21–44 % to about 8–12 %. Its form (a linear trend) is therefore **informed by the validation years**.
+  - Its results are a **post-hoc, walk-forward (year-by-year updating) exercise, not an independent validation**. They must not be reported as validation in the paper.
+  - The step 5.3 and 5.10 validation results stand unchanged as the validation.
+  - The user approved proceeding after this caveat was stated.
+- **Design (fixed now):**
+  - **Data:** own-statement shares (recycled ÷ generated, sold ÷ generated) per stream, FY2019-20 to FY2025-26. FY2019-20 comes from the FY2020-21 statement's previous-year column (step 5.0 rule).
+    - FY2023-24 has two printed versions, so two histories are run: **H-FY24** (FY2023-24 statement) and **H-FY25** (FY2024-25 statement, previous-year column). Neither is chosen.
+  - **Walk-forward:** to predict year t (FY2022-23 to FY2025-26), fit on all years before t only. The first fit uses the 3 calibration years; each later fit adds one more year.
+  - **Models:**
+    - (1) **linear trend:** OLS of share on year index (FY2019-20 = 0). Prediction interval = point ± t(0.95, n−2) × s × √(1 + 1/n + (x0 − x̄)² / Sxx), a 90 % two-sided interval. Shares clipped at 0.
+    - (2) **stationary:** mean of all earlier years; interval = mean ± t(0.95, n−1) × s × √(1 + 1/n).
+    - (3) **naive:** previous year's share; no interval.
+  - Applied to **both streams** (not LD only), so the trend is not judged only where it was expected to help.
+  - **Outputs:** predicted recycled and sold tonnes = predicted share × the year's printed generated (generation is an input, as in step 5.2). Reported: % error, inside the interval, and MAPE per stream and model over recycled and sold (printed zeros excluded), for each history.
+  - With 3 points, a linear fit has 1 degree of freedom, so the first trend intervals will be very wide. That is expected and reported as is.
+- **Files changed:** `RESEARCH_NOTES.md` only.
 
 ### Phase 6 — Dashboard / usability study
 

@@ -1316,6 +1316,39 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
 - **Decision, recorded before running:** plain Monte Carlo (numpy), not SimPy. The quantities are annual totals with no queueing or event timing for a discrete-event model to represent, and SimPy is not installed in the venv (`ModuleNotFoundError`). This departs from CLAUDE.md Phase 5, which names SimPy; the user's instruction allows "SimPy where useful, otherwise a plain Monte Carlo".
 - **Rule violations:** none so far.
 - **Files changed:** `RESEARCH_NOTES.md` only.
+- **Commit:** `7ff2666` at 22:58, before any simulation code or run.
+
+#### [2026-12-08 23:01] Phase 5, step 5.1 — Production figures from the Form V statements
+- **Goal:** Extract crude steel production, and hot metal / pig iron production if printed, per FY with provenance. A year with no printed figure is MISSING, never estimated.
+- **What was done:**
+  - Searched the PART-A and PART-B text, then the full Form V text, of all six Main Works statements for "million", "MTPA", "hot metal", "pig iron", "liquid steel", "production", "produced".
+  - Wrote `scripts/extract_production.py`, which reads PART-A (iii) "Production Capacity" with `pdftotext` and writes `data/form_v_production_extracted.csv`. It has the same provenance fields as the slag CSV, plus `status` (AVAILABLE / MISSING) and `note`.
+- **Command:**
+  ```
+  .\venv\Scripts\python.exe -I scripts\extract_production.py data\sources\form_v data\form_v_production_extracted.csv
+  ```
+  Exit 0; 14 rows. CSV SHA-256 `65ced33b…ee75`.
+- **Results:**
+
+  | FY | Crude steel production | Source | Hot metal / pig iron |
+  |---|---|---|---|
+  | 2019-20 | **MISSING**: no Main Works statement for this year among the sources | — | MISSING |
+  | 2020-21 | **9.34 million tons**: "Production during 2020-21: 9.34 Million Tons Crude Steel" | FY2020-21 statement, PDF p85 / printed p1 | MISSING |
+  | 2021-22 | **10.24 million tons**: "10.24 million Tons Crude Steel Production during 2021-22" | FY2021-22 statement, PDF p99 / printed p1 | MISSING |
+  | 2022-23 | **MISSING**: PART-A (iii) prints only "11 MTPA Crude Steel" (capacity) | FY2022-23 statement, PDF p107 | MISSING |
+  | 2023-24 | **MISSING** (capacity only) | FY2023-24 statement, PDF p3 | MISSING |
+  | 2024-25 | **MISSING** (capacity only) | FY2024-25 statement, PDF p3 | MISSING |
+  | 2025-26 | **MISSING** (capacity only) | FY2025-26 statement, PDF p3 | MISSING |
+
+  - `quantity_t` = printed million tons × 1,000,000 (DERIVED). The figures are printed to 2 decimals, so each carries ±0.005 Mt (±5,000 t) of rounding.
+  - Hot metal / pig iron production is not printed in any statement.
+  - Both available values come from text extraction (`human_checked = NO`).
+- **Available:** crude steel in 2 of 3 calibration years and **0 of 4 validation years**; hot metal / pig iron in no year.
+- **Consequence (decided from data availability only, before any model was fitted):** a production-driven model cannot be validated, because its input is missing in every validation year. Per the user's fallback, sub-step 5.2 simulates **routing shares (recycled, sold) given printed generation**. Production is used only for the slag-per-tonne plausibility check (sub-step 5.4), on the two calibration years that have it.
+  - This choice depends on which inputs exist, not on any validation-year value, so it is not a rule violation.
+- **Not searched:** the EC compliance reports that contain these annexures may report production elsewhere. They are not Form V statements, so they are outside this sub-step (UNVERIFIED whether they do).
+- **Files changed:** `scripts/extract_production.py` (new), `data/form_v_production_extracted.csv` (new), `RESEARCH_NOTES.md`.
+- **Rule violations:** none.
 
 ### Phase 6 — Dashboard / usability study
 

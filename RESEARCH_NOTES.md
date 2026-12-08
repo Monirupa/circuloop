@@ -1053,6 +1053,59 @@ Not counted above: `Plant:JSR → HAS_UNIT → Unit:BF` and `Plant:JSR → HAS_U
   - Regression (snapshot script, port 8001): `/api/overview`, `/api/view/bf`, `/api/view/bof`, `/api/view/energy`, `/api/flow` and `/api/scenario/bf?…` are **identical** to the pre-2a baseline. `/api/graph` is identical to its state after step 3b (the `unit` field is not exposed by `/api/graph`).
 - **UNVERIFIED items:** phone-width layout of the new page (only overflow checked at the current pane width); no usability check with plant staff.
 - **Next step:** sub-step 6, injected-error evaluation.
+- **Commit:** `86fec92` at 22:36.
+
+#### [2026-12-08 22:37] Phase 3, step 3c.6 — Evaluation with injected errors
+- **Goal:** Measure detection and false alarms by injecting known errors into copies of the data (CLAUDE.md Phase 3: "inject known double counts and measure detection rate").
+- **Design** (`scripts/evaluate_consistency.py`):
+  - **Clean row:** both readings within tolerance on the unmodified graph. These are the only possible targets, because only they can move from OK to flagged.
+    - There are **5 clean rows, all BF:** FY2021-22, FY2022-23, FY2023-24 (FY2024-25 statement, previous column), FY2024-25, FY2025-26.
+    - **LD has no clean year**, so no LD target exists.
+  - **Error types**, one per trial, each into a fresh deep copy of the graph:
+    - (1) `doubled_recycled`: the row's recycled ×2.
+    - (2) `unit_slip_x1000`: one figure ×1000, separately for generated, recycled and sold; for a split stream, the largest component.
+    - (3) `swapped_stream`: for one measure, the BF and LD figures of the same statement swap streams (edges rewired).
+    - Extra, reported separately: (4) `double_count`: the row's recycled also added to sold, the "known double count" of CLAUDE.md.
+  - **Not applicable:** an injection that changes no figure (e.g. doubling a recycled figure of 0) is left out of the rates.
+  - **Detected:** the target row is flagged by the balance check, or a validator reports a violation on it.
+  - **False alarm:** a clean row other than the target becomes flagged. The rate is over all such checks. Validator violations on other clean rows are counted separately, and the validators are also run on the clean graph.
+- **Files changed:** `scripts/evaluate_consistency.py` (new); `results/consistency_evaluation.json` and `results/consistency_evaluation_trials.csv` (new, written by the script).
+- **Commands run / output:**
+  ```
+  .\venv\Scripts\python.exe -I scripts\evaluate_consistency.py
+  ```
+  - Exit 0. `data/kg.json` is unchanged (SHA-256 `e5a2a3cf…bf4b` before and after).
+  - The report records: engine commit `86fec92` (the evaluation script itself was not yet committed), kg SHA-256, tolerance 2.0, unit ratio 100, and generated_at 2026-12-08 22:37.
+  - Output SHA-256: JSON `cc878455…1978`, CSV `5c4d5015…116e`.
+- **Results** (all trials are in the CSV):
+
+  | Error type | Trials | Applicable | Detected | Detection rate | By balance | By validators | False-alarm rows / checks |
+  |---|---|---|---|---|---|---|---|
+  | doubled_recycled | 5 | 3 | 0 | **0 %** | 0 | 0 | 0 / 12 |
+  | unit_slip_x1000 | 15 | 13 | 13 | **100 %** | 13 | 13 (unit plausibility) | 0 / 52 |
+  | swapped_stream | 15 | 15 | 14 | **93.3 %** | 14 | 0 | 0 / 60 |
+  | **user's three types combined** | 35 | 31 | 27 | **87.1 %** | 27 | 13 | **0 / 124** |
+  | double_count (extra, CLAUDE.md) | 5 | 3 | 0 | 0 % | 0 | 0 | 0 / 12 |
+  | all four combined | 40 | 34 | 27 | 79.4 % | 27 | 13 | 0 / 136 |
+
+  Validator violations on the clean graph: 0. Validator hits on non-target clean rows during injections: 0.
+- **What the misses show** (from the per-trial gaps):
+  - **Doubled recycled and double count are invisible for BF at a 2 % tolerance.** BF recycled is small next to generation: 8,036 to 24,000 t against about 4.0 to 4.4 Mt. Doubling it, or adding it to sold, moves the Reading A gap by 0.24 to 0.54 percentage points:
+    - FY2021-22: 0.74 → 0.42 %.
+    - FY2022-23: −1.47 → −1.71 %.
+    - FY2023-24 (FY25 statement): 0.37 → −0.17 %.
+
+    The check cannot see a double count smaller than the tolerance. That is a property of the rule, not of these years.
+  - **Swapped stream, missed once:** BF FY2025-26 recycled. BF has 0 (no row printed / "-") and LD has 136,770 t; after the swap the BF gap moves from +1.92 to −1.48 %, still within tolerance. The other 14 swaps produced gaps of 1.48 to 170 percentage points and were flagged.
+  - **Validators never caught a swap:** BF and LD totals differ by about 2.7×, far below the 100× unit-plausibility threshold. They caught every ×1000 slip.
+- **Limitations** (also written into the JSON):
+  1. Only 5 BF rows can be targets. 11 of 16 rows are flagged on clean data, and LD has no clean year, so **LD detection is not measured**. LD's larger recycled share (about 8 to 21 % of generation) would make a doubling there much more visible, but that is untested here (UNVERIFIED).
+  2. Clean rows have no flags by construction, so the 0 % false-alarm rate measures spill-over from injections into other rows, not behaviour on records known to be correct.
+  3. "Clean" means "passes the check", not "correct": the true state of the real records is unknown.
+  4. The unit-plausibility threshold was chosen after seeing the clean data's spread (sub-step 4).
+  5. One injection per trial; combinations of errors are not tested.
+- **UNVERIFIED items:** LD detection (no clean LD rows); whether 2 % is a suitable tolerance (it is the project's stated rule, not derived from data).
+- **Next step:** sub-step 7, regression.
 
 Baseline output (2026-12-08, Phase 0 audit): from `/api/overview` of the running app (`stream_stats` in `main.py`), `TOLERANCE_PCT = 2.0`.
 

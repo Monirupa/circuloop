@@ -1269,6 +1269,23 @@ Not counted above: `Plant:JSR → HAS_UNIT → Unit:BF` and `Plant:JSR → HAS_U
   - Whether the Jharkhand SPCB issues its own template or guidance (not searched specifically).
   - Which reading Tata's figures follow.
 - **Next step:** wait for the user's approval.
+- **Commit:** `28909ab` at 22:50.
+
+#### [2026-12-08 22:51] Phase 3, step 3g — Draft query to settle explanation (b) (not sent)
+- **Goal:** Public sources do not say whether Form V "sold" includes recycled tonnes. Draft a short, neutral query to the source, for the team to review and send, or not. User-approved for drafting only; **nothing was sent.**
+- **What was done:** wrote `docs/drafts/form_v_query_draft.md`.
+  - **Suggested recipients:** Jharkhand SPCB (receives the statements) or Tata Steel Environment Management, Jamshedpur (the filer). Contact details are to be taken only from the organisation's own website. Name, institution and contact fields are left blank for the team.
+  - **Three questions:**
+    - (1) Does Part E "(c)(2). Total Quantity Sold" include slag also reported under "(c)(1). Total Quantity Recycled/ Reutilized within the unit"? This is explanation (b).
+    - (2) May "Sold" include slag generated in earlier years (stock)? This is explanation (a).
+    - (3) Which FY2023-24 LD generated figure should be used, 16,85,849 t (FY2023-24 statement) or 20,05,309 t (FY2024-25 statement), and if possible, why do they differ? This is explanation (c).
+  - The draft asks and does not assert. It does not say any figure is wrong, restated or corrected.
+- **Checks:**
+  - Both figures in the draft match `data/form_v_slag_extracted.csv` exactly. Both are VISUAL_MATCH (2026-12-08; team confirmation pending): FY2023-24 statement PDF p5 / printed p4, current column; FY2024-25 statement PDF p5 / printed p4, previous column.
+  - The item labels were first written in the Rules' wording. They were changed to Tata's printed wording after checking the `pdftotext` text of the FY2020-21 (PDF p91) and FY2021-22 (PDF p104) statements. These labels are not visually checked.
+- **Files changed:** `docs/drafts/form_v_query_draft.md` (new), `RESEARCH_NOTES.md`.
+- **UNVERIFIED items:** the item labels (text extraction only); any answer, until a reply is received and logged with its source.
+- **Next step:** the team decides whether to send the query. Wait for the user's approval of the next step.
 
 Baseline output (2026-12-08, Phase 0 audit): from `/api/overview` of the running app (`stream_stats` in `main.py`), `TOLERANCE_PCT = 2.0`.
 
@@ -1360,6 +1377,7 @@ Novelty search log (queries run, dates, what was found): none run yet.
 - [ ] Team to confirm the 6 FY2021-22 visual checks (`data/form_v_visual_checks.csv`)
 - [x] User to check the 14 FY2023-24 values on the page images (list in Phase 3 step 3a.1). *Done 2026-12-08: all 14 VISUAL_MATCH; the two statements print different FY2023-24 figures. The cause stays open: do not say Tata restated or corrected anything.*
 - [ ] Team to confirm the 14 FY2023-24 visual checks
+- [ ] Team to decide whether to send `docs/drafts/form_v_query_draft.md` (to JSPCB or Tata Steel). If a reply comes, log it with its source and date before using it.
 - [x] Phase 2: write page numbers into the 6 KG facts. *Done 2026-12-08, commit `21d3c25`; shown in the UI in `7db3a67`.*
 - [ ] Decide whether to commit `RESEARCH_NOTES.md`, `CLAUDE.md` and `RESEARCH_NOTES_TEMPLATE.md` (still untracked)
 - [ ] Literature search to confirm novelty

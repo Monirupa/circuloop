@@ -1742,6 +1742,42 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
   - **Outputs:** predicted recycled and sold tonnes = predicted share × the year's printed generated (generation is an input, as in step 5.2). Reported: % error, inside the interval, and MAPE per stream and model over recycled and sold (printed zeros excluded), for each history.
   - With 3 points, a linear fit has 1 degree of freedom, so the first trend intervals will be very wide. That is expected and reported as is.
 - **Files changed:** `RESEARCH_NOTES.md` only.
+- **Commit:** `0008a97` at 23:42, before any code.
+
+#### [2026-12-08 23:43] Phase 5, step 5.13 — Trend-aware routing: POST-HOC walk-forward results (not a validation)
+- **What was done:** `scripts/routing_walkforward_posthoc.py`, following the step 5.12 design exactly. It writes `results/routing_walkforward_posthoc.md` (SHA-256 `d7064fc0…19becbbf`) and `.csv` (`8ff34d30…68b5b4af`). Both files open with the post-hoc label.
+  - No app file changed in this step; `app/simulation.py` was not touched.
+- **Hand check** (LD recycled, FY2022-23 target, fitted on FY2019-20 to FY2021-22):
+  - Shares 0.44408 / 0.37531 / 0.21018 at x = 0, 1, 2 give slope −0.11695 and intercept 0.46014.
+  - Prediction at x = 3 is 0.10929 = 10.929 %, matching the script.
+  - Stationary 34.319 % and naive 21.018 % also match.
+- **Results** (MAPE over the 4 walk-forward years, FY2022-23 to FY2025-26; coverage = printed value inside the 90 % interval):
+
+  | History | Stream | Measure | Trend | Stationary | Naive (last year) | Trend cov. | Stationary cov. |
+  |---|---|---|---|---|---|---|---|
+  | H-FY24 | LD | recycled | 76.4 % | 193.6 % | **29.7 %** | 4/4 | 4/4 |
+  | H-FY24 | LD | sold | 16.1 % | 13.3 % | **10.9 %** | 3/4 | 4/4 |
+  | H-FY24 | LD | both | 46.3 % | 103.5 % | **20.3 %** | 7/8 | 8/8 |
+  | H-FY25 | LD | recycled | 76.4 % | 206.5 % | **35.5 %** | 3/4 | 4/4 |
+  | H-FY25 | LD | sold | 14.8 % | 11.6 % | **5.0 %** | 4/4 | 4/4 |
+  | H-FY25 | LD | both | 45.6 % | 109.0 % | **20.2 %** | 7/8 | 8/8 |
+  | H-FY24 | BF | both | 17.4 % | **8.0 %** | 13.0 % | 8/8 | 7/8 |
+  | H-FY25 | BF | both | **14.0 %** | 15.8 % | 17.4 % | 7/8 | 7/8 |
+
+  BF recycled has only 2 years with a % error (FY2024-25 and FY2025-26 are printed 0 / "-").
+- **What happened:**
+  - **LD recycled:** the trend's first prediction is close (FY2022-23: 10.93 % against a printed 11.59 %; −5.7 %).
+    - The next refit, which includes FY2022-23, extrapolates below zero, so the share is clipped to 0 % and the error is −100 % in FY2023-24, FY2024-25 and FY2025-26 in both histories.
+    - The trend beats the stationary model (76 % vs 194–207 %) but loses clearly to carrying last year forward (30–36 %).
+  - **LD sold** and **BF:** the trend gives no consistent gain. Stationary or naive is as good or better, except BF "both" in history H-FY25 (14.0 % vs 15.8 % / 17.4 %).
+  - **Intervals:** coverage is high (7–8 of 8) because the intervals are very wide (e.g. LD recycled FY2022-23: 0 to 923,147 t). High coverage here reflects uncertainty, not skill.
+- **Conclusion (post-hoc only):**
+  - A linear trend on 3–6 annual points is not a usable routing model: it overshoots once the decline flattens.
+  - On these years the best simple predictor of next year's routing share is **last year's share**.
+  - Nothing here changes the step 5.3 and 5.10 validation results.
+- **Rule violations:** the departure recorded in step 5.12 (model form chosen after seeing validation results). No others: each prediction uses only earlier years, and the design was not changed after running.
+- **Files changed:** `scripts/routing_walkforward_posthoc.py` (new); `results/routing_walkforward_posthoc.md` and `.csv` (new); `RESEARCH_NOTES.md`.
+- **UNVERIFIED items:** 6 of the 10 validation-period stream-years rest on text-extraction-only slag figures (as in step 5.3).
 
 ### Phase 6 — Dashboard / usability study
 

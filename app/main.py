@@ -385,6 +385,12 @@ def graph():
             "from": names[u], "relation": e["relation"], "to": names[v], "from_id": u, "to_id": v,
             "quantity_t": e.get("quantity_t"), "source": e.get("source_doc"),
             "page": e.get("page"), "basis": e.get("basis"),
+            # provenance from the Form V extraction (None for facts without a document source)
+            "fy": e.get("fy"), "printed_page": e.get("printed_page"), "printed_text": e.get("printed_text"),
+            "source_file": e.get("source_file"), "source_url": e.get("source_url"),
+            "source_sha256": e.get("source_sha256"), "source_located": e.get("source_located"),
+            "visual_check": e.get("visual_check"), "visual_check_by": e.get("visual_check_by"),
+            "visual_check_on": e.get("visual_check_on"),
         })
     return {"nodes": [{"id": n, "type": a["type"], "name": a.get("name", n)} for n, a in G.nodes(data=True)],
             "facts": facts}

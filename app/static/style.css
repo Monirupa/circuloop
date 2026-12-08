@@ -99,6 +99,7 @@ button { font:inherit; cursor:pointer; color:inherit; }
 .tag.DERIVED { background:var(--peach-3); color:var(--ink); }
 .tag.ASSUMED { border:1px dashed var(--alert); color:var(--alert); }
 .tag.medium { background:var(--peach-2); color:var(--ink); }
+.tag.VISUAL_MATCH { border:1px solid var(--ink); color:var(--ink); background:var(--peach-3); }
 .tag.low { background:var(--peach-4); color:var(--muted); border:1px solid var(--line); }
 
 .title-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }

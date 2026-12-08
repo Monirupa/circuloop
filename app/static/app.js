@@ -388,9 +388,13 @@ async function viewRecords() {
       <p class="note">The slag figures and the energy readings come from different plants, so the energy data says nothing about the slag data. Values are replayed from datasets, not read live from a plant. This console only advises.</p></div>
     <div class="card"><div class="ct">Knowledge graph</div>${graphSvg(g)}<p class="note">Each fact below is an edge in this graph. Hover a line for its details.</p></div>
     <div class="card"><div class="ct">Facts (${facts.length})</div><div class="scroll"><table>
-      <tr><th>From</th><th>Relation</th><th>To</th><th class="n">Tonnes</th><th>Basis</th><th>Source</th></tr>
+      <tr><th>From</th><th>Relation</th><th>To</th><th class="n">Tonnes</th><th>Basis</th><th>Source</th><th>Checked</th></tr>
       ${facts.map(f => `<tr><td>${esc(f.from)}</td><td>${esc(f.relation)}</td><td>${esc(f.to)}</td><td class="n">${f.quantity_t == null ? "-" : int(f.quantity_t)}</td><td>${tag(f.basis)}</td>
-        <td>${esc(f.source)}${f.page == null ? ' <span class="small muted">(page not recorded)</span>' : ", p." + esc(f.page)}</td></tr>`).join("")}</table></div>
+        <td>${esc(f.source)}${f.page == null ? ' <span class="small muted">(page not recorded)</span>' : `, PDF p.${esc(f.page)}${f.printed_page ? ` (printed p.${esc(f.printed_page)})` : ""}`}
+          ${f.source_file ? `<br><span class="small muted">${f.source_url ? `<a href="${esc(f.source_url)}" target="_blank" rel="noopener">${esc(f.source_file)}</a>` : esc(f.source_file)}${f.source_located ? " &middot; " + esc(f.source_located) : ""}</span>
+          <br><span class="small muted">Printed as "${esc(f.printed_text)}" &middot; SHA-256 <span title="${esc(f.source_sha256)}">${esc((f.source_sha256 || "").slice(0, 12))}&hellip;</span></span>` : ""}</td>
+        <td>${f.visual_check && f.visual_check !== "NO" ? `${tag(f.visual_check)}<br><span class="small muted">${esc(f.visual_check_on)} &middot; ${esc(f.visual_check_by)}</span>` : f.source_file ? '<span class="small muted">Not yet checked against the page</span>' : "-"}</td></tr>`).join("")}</table></div>
+      <p class="note">PDF page = page of the downloaded file; printed page = number printed on the Form V page. VISUAL_MATCH means the value was compared with the rendered page and matched.</p>
       <p class="note">${tag("OBSERVED")} read from a document &nbsp; ${tag("DERIVED")} calculated from other facts &nbsp; ${tag("ASSUMED")} an assumption, not a measurement.</p></div></div>`;
 }
 

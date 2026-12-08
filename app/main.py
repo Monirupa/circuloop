@@ -16,6 +16,7 @@ Pages and API
   /api/chat           question answering (POST)
   /api/consistency    record-consistency check for every stream, year and statement, with validators
   /api/lineage/{stream}/{fy}   source facts behind one stream-year (optional ?statement_fy=&column=)
+  /api/simulation-validation   read-only view of the committed simulation results in results/
 
 Everything here is ADVISORY. Nothing connects to plant equipment.
 """
@@ -434,6 +435,81 @@ def lineage(stream: str, fy: str, statement_fy: str | None = None, column: str |
     if not out:
         raise HTTPException(404, f"no {stream} figures for FY{fy}" + (f" in the FY{statement_fy} statement" if statement_fy else ""))
     return {"stream": stream, "fy": fy, "versions": out}
+
+
+RESULTS = BASE / "results"
+SIM_FILES = {"routing": "simulation_validation.csv", "production": "simulation_validation_production.csv",
+             "plausibility": "slag_plausibility_production.csv", "energy": "energy_holdout.csv",
+             "posthoc": "routing_walkforward_posthoc.csv"}
+
+
+def _read_results(name):
+    path = RESULTS / SIM_FILES[name]
+    if not path.exists():
+        return None, None
+    import csv
+    import hashlib
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        for k, v in r.items():
+            if v in ("True", "False"):
+                r[k] = v == "True"
+            elif v == "":
+                r[k] = None
+            else:
+                try:
+                    r[k] = float(v)
+                except ValueError:
+                    pass
+    return rows, {"file": f"results/{SIM_FILES[name]}", "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+
+
+def _mape(rows, key):
+    e = [abs(r[key]) for r in rows if r.get(key) is not None]
+    return round(sum(e) / len(e), 1) if e else None
+
+
+@app.get("/api/simulation-validation")
+def simulation_validation():
+    """Read-only view of the committed simulation results in results/ (nothing is re-run here)."""
+    data, files = {}, {}
+    for name in SIM_FILES:
+        data[name], files[name] = _read_results(name)
+    fy24 = {"FY2023-24 from the FY2023-24 statement": lambda r: not (r["period"] == "2023-24" and "FY2024-25" in r["version"]),
+            "FY2023-24 from the FY2024-25 statement": lambda r: not (r["period"] == "2023-24" and "FY2023-24 statement" in r["version"])}
+    summary = {"routing": [], "production": [], "posthoc": []}
+    if data["routing"]:
+        for sname, keep in fy24.items():
+            for s in ("BF", "LD"):
+                sel = [r for r in data["routing"] if r["stream"] == s and keep(r) and r["measure"] in ("recycled", "sold")]
+                summary["routing"].append({"set": sname, "stream": s, **{f"{k}_mape": _mape(sel, f"{k}_pct_error")
+                                           for k in ("normal", "lognormal", "naive", "naive_share")},
+                                           "coverage": f"{sum(bool(r['normal_inside']) for r in sel)}/{len(sel)}"})
+    if data["production"]:
+        for v in sorted({r["variant"] for r in data["production"]}):
+            for sname, keep in fy24.items():
+                for s in ("BF", "LD"):
+                    sel = [r for r in data["production"] if r["variant"] == v and r["stream"] == s and keep(r)]
+                    gen = [r for r in sel if r["measure"] == "generated"]
+                    all3 = [r for r in sel if r["measure"] in ("generated", "recycled", "sold")]
+                    summary["production"].append({"variant": v, "set": sname, "stream": s,
+                                                  "normal_generated": _mape(gen, "normal_pct_error"), "naive_generated": _mape(gen, "naive_pct_error"),
+                                                  "naive_intensity_generated": _mape(gen, "naive_intensity_pct_error"),
+                                                  "normal_all3": _mape(all3, "normal_pct_error"), "naive_all3": _mape(all3, "naive_pct_error"),
+                                                  "generated_inside": f"{sum(bool(r['normal_inside']) for r in gen)}/{len(gen)}"})
+    if data["posthoc"]:
+        for h in ("H-FY24", "H-FY25"):
+            for s in ("BF", "LD"):
+                for m in ("recycled", "sold", "both"):
+                    sel = [r for r in data["posthoc"] if r["history"] == h and r["stream"] == s and (m == "both" or r["measure"] == m)]
+                    summary["posthoc"].append({"history": h, "stream": s, "measure": m,
+                                               **{f"{k}_mape": _mape(sel, f"{k}_pct_error") for k in ("trend", "stationary", "naive")}})
+    return {"label": "Simulation-based digital model prototype. No live plant link.",
+            "calibration_years": ["2019-20", "2020-21", "2021-22"], "validation_years": ["2022-23", "2023-24", "2024-25", "2025-26"],
+            "not_validated": ["Slag generation in FY2024-25 and FY2025-26 (no production figure published in the sources found)",
+                              "Any plant's internal records", "Stock changes", "Any live operation"],
+            "files": files, "summary": summary, "data": data}
 
 
 class ChatIn(BaseModel):

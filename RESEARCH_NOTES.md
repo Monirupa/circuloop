@@ -1778,10 +1778,41 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
 - **Rule violations:** the departure recorded in step 5.12 (model form chosen after seeing validation results). No others: each prediction uses only earlier years, and the design was not changed after running.
 - **Files changed:** `scripts/routing_walkforward_posthoc.py` (new); `results/routing_walkforward_posthoc.md` and `.csv` (new); `RESEARCH_NOTES.md`.
 - **UNVERIFIED items:** 6 of the 10 validation-period stream-years rest on text-extraction-only slag figures (as in step 5.3).
+- **Commit:** `2145c34` at 23:43.
 
 ### Phase 6 — Dashboard / usability study
 
+#### [2026-12-08 23:46] Phase 6, step 6.1 — "Simulation validation" dashboard page (read-only)
+- **Goal:** Show the Phase 5 results on the dashboard without re-running anything. Keep the existing pages and results unchanged. User-approved.
+- **What was done:**
+  - **API:** `GET /api/simulation-validation` in `app/main.py`.
+    - It reads the five committed result CSVs in `results/`: routing validation, production validation, plausibility, energy hold-out and post-hoc walk-forward. It returns their rows, each file's path and SHA-256, and summary MAPEs recomputed from those rows.
+    - It also returns the model label, the calibration and validation years, and the list of what was not validated.
+    - **Nothing is fitted or simulated in the app.**
+  - **Page:** new nav item "Simulation validation" (`app/static/app.js`) with six cards:
+    - (About) label, data, years, FY2023-24 rule, not-validated list;
+    - (1) routing MAPE table plus a collapsible table of all validation rows;
+    - (2) slag generated from production: rows and MAPE (the 10.80 Mt FY2019-20 hot-metal variant shown, with a note that 10.77 Mt is within 0.1 point);
+    - (3) plausibility against IMYB 2018 p. 16-2;
+    - (4) energy hold-out;
+    - (5) the post-hoc trend exercise in a dashed-border card headed "POST-HOC exercise, not a validation", kept apart from sections 1–2.
+    - Each card names its source file and shortened SHA-256.
+  - Two wording slips were fixed before the check: "within about 1-14%" corrected to "0.3-13.6%", and an ASSUMED basis tag removed from the post-hoc heading because it misused the basis label.
+- **Checks:**
+  - **Endpoint vs reports:** every summary MAPE returned by the endpoint matches the committed Markdown reports (routing 4 rows, production 8 rows, post-hoc 12 rows; script check "ALL MATCH"). File SHA-256 equal the committed results (`58db060c`, `bedb5b28`, `2c2df494`, `eec31bb1`, `8ff34d30`).
+  - **Browser:**
+    - The page renders all six sections with the expected row counts (routing 20 rows, generation 6, plausibility 13, energy 4, post-hoc 8); no error.
+    - **Phone width (375 px):** no horizontal page overflow on the new page or on Record consistency (tables scroll inside their cards). This closes the phone-width item left UNVERIFIED in steps 3c.5 and 3e.
+  - **Regression:**
+    - Snapshot script: 23 of 23 existing responses (16 GET + 7 chat) byte-identical to before this step.
+    - Dashboard FY2021-22: BF 0.74 / 1.06 % OK, LD −16.04 / +4.98 % REVIEW.
+    - `train.py`: MAE 4.184. Model SHA-256 `cf45e8d1…` unchanged.
+- **Files changed:** `app/main.py` (+76 lines), `app/static/app.js` (+50 / −2).
+- **UNVERIFIED items:** no usability check with plant staff (CLAUDE.md Phase 6).
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
+
+**Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.
 
 **Baseline forecast (Phase 0, 2026-12-08).** Command: `.\venv\Scripts\python.exe train.py`.
 Split: 80/20 time-ordered, train 27,955 rows / test 6,989 rows. Environment as in Phase 0.

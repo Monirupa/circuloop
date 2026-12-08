@@ -20,9 +20,10 @@ const ICON = {
   decisions:'<path d="M5 12.5l4 4 10-10"/>',
   records:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
   consistency:'<path d="M12 4v16M5 8h14M5 8l-2.5 6h5zM19 8l-2.5 6h5zM8 20h8"/>',
+  simval:'<path d="M4 20V4M4 20h16M7 15l4-5 3 3 5-7"/>',
 };
 const NAV = [["overview","Overview"],["flow","Circular flow"],["bf","Blast furnace"],["bof","LD converter"],
-             ["energy","Plant energy"],["lab","Scenario lab"],["decisions","Decisions"],["consistency","Record consistency"],["records","Records & sources"]];
+             ["energy","Plant energy"],["lab","Scenario lab"],["decisions","Decisions"],["consistency","Record consistency"],["simval","Simulation validation"],["records","Records & sources"]];
 const TITLES = {
   overview:["Plant overview","How the plant is running and where its by-products are going."],
   flow:["Circular flow","Follow material through the plant and see where it loops back. Select any stage."],
@@ -32,12 +33,13 @@ const TITLES = {
   lab:["Scenario lab","Change an assumption and see how the circularity figures respond."],
   decisions:["Decisions","Recommended actions and what has been decided."],
   consistency:["Record consistency","Do the slag records add up, year by year and statement by statement?"],
+  simval:["Simulation validation","How well the simulation-based digital model prototype predicts years it was not fitted on."],
   records:["Records & sources","Where every number comes from."],
 };
 
 const S = {view:"overview", idx:1000, max:0, playing:true, timer:null, busy:false, ov:null, exp:null, ser:null, hourly:null,
            flow:null, graph:null, cache:{}, decisions:{}, log:[], flowSel:"ldslag", lab:{sid:"bof", gen:0, buy:0, rec:0}, chat:[], lastView:null,
-           cons:null, consSel:null, lin:{}};
+           cons:null, consSel:null, lin:{}, simval:null};
 const ACTS = {};   // action id -> action
 
 async function api(path, body) {
@@ -466,6 +468,49 @@ async function viewConsistency() {
       <p class="note">A flagged row is the check working, not a violation. A violation means a fact or a year the check cannot be trusted on.</p></div></div>`;
 }
 
+async function viewSimval() {
+  const d = S.simval || (S.simval = await api("/api/simulation-validation"));
+  const p = x => x == null ? "n/a" : num(x, 1) + "%";
+  const t = x => x == null ? "-" : int(Math.round(x));
+  const yn = x => x == null ? "-" : x ? "yes" : "no";
+  const src = k => d.files[k] ? `<p class="note">From <code>${esc(d.files[k].file)}</code> (SHA-256 ${esc(d.files[k].sha256.slice(0, 12))}&hellip;). Nothing is re-run on this page.</p>` : `<p class="note">Result file not found.</p>`;
+  const sum = d.summary, D = d.data;
+  const routingRows = (D.routing || []).filter(r => r.measure !== "unaccounted").map(r => `<tr><td>${esc(r.stream)}</td><td>${esc(r.period)}<br><span class="small muted">${esc(r.version)}</span></td><td>${esc(r.measure)}</td>
+      <td class="n">${t(r.printed_t)}</td><td class="n">${t(r.normal_median_t)}<br><span class="small muted">[${t(r.normal_lo_t)}, ${t(r.normal_hi_t)}]</span></td>
+      <td class="n">${p(r.normal_pct_error)}</td><td>${yn(r.normal_inside)}</td><td class="n">${t(r.naive_t)}</td><td class="n">${p(r.naive_pct_error)}</td></tr>`).join("");
+  const genRows = (D.production || []).filter(r => r.measure === "generated" && String(r.variant).includes("10.80")).map(r => `<tr><td>${esc(r.stream)}</td><td>${esc(r.period)}<br><span class="small muted">${esc(r.version)}</span></td>
+      <td class="n">${t(r.production_t)}</td><td class="n">${t(r.printed_t)}</td><td class="n">${t(r.normal_median_t)}<br><span class="small muted">[${t(r.normal_lo_t)}, ${t(r.normal_hi_t)}]</span></td>
+      <td class="n">${p(r.normal_pct_error)}</td><td>${yn(r.normal_inside)}</td><td class="n">${p(r.naive_pct_error)}</td><td class="n">${p(r.naive_intensity_pct_error)}</td></tr>`).join("");
+  return `<div class="stack">
+    <div class="card"><div class="ct"><span>About this page</span>${tag("DERIVED")}</div>
+      <p class="prose small" style="margin:0"><b>${esc(d.label)}</b> It runs on published annual Form V figures (slag) and production figures from Tata Steel's EC compliance reports, for Tata Steel Jamshedpur Main Works. Parameters were fitted on FY${d.calibration_years.join(", FY")} only. FY${d.validation_years.join(", FY")} were held out and never used to fit or choose anything. FY2023-24 is printed with different figures in two statements, so both are shown and neither is chosen.</p>
+      <p class="note">Not validated: ${d.not_validated.map(esc).join("; ")}.</p></div>
+    <div class="card"><div class="ct"><span>1. Routing: recycled and sold, from printed generation</span></div>
+      <p class="small" style="margin-top:0">MAPE over recycled and sold in the validation years (printed zeros left out). Baselines: FY2021-22 tonnes carried forward, and FY2021-22 shares applied to the year's generation.</p>
+      <div class="scroll"><table><tr><th>FY2023-24 taken from</th><th>Stream</th><th class="n">Model (normal)</th><th class="n">Lognormal</th><th class="n">Naive tonnes</th><th class="n">Naive shares</th><th>Inside 90% interval</th></tr>
+      ${sum.routing.map(s => `<tr><td>${esc(s.set.replace("FY2023-24 from the ", ""))}</td><td>${esc(s.stream)}</td><td class="n"><b>${p(s.normal_mape)}</b></td><td class="n">${p(s.lognormal_mape)}</td><td class="n">${p(s.naive_mape)}</td><td class="n">${p(s.naive_share_mape)}</td><td>${esc(s.coverage)}</td></tr>`).join("")}</table></div>
+      <details style="margin-top:10px"><summary class="small">All validation rows</summary><div class="scroll"><table><tr><th>Stream</th><th>FY</th><th>Measure</th><th class="n">Printed (t)</th><th class="n">Model median [90%]</th><th class="n">% err</th><th>Inside</th><th class="n">Naive (t)</th><th class="n">% err</th></tr>${routingRows}</table></div></details>
+      <p class="note">For LD the model is worse than the naive baselines: LD's recycled share fell from 21-44% in the calibration years to about 8-12% in the validation years, and the model assumes a stable share.</p>${src("routing")}</div>
+    <div class="card"><div class="ct"><span>2. Slag generated, from production</span></div>
+      <p class="small" style="margin-top:0">BF slag from hot metal, LD slag from crude steel; slag per tonne fitted on the calibration years. Only FY2022-23 and FY2023-24 have published production, so only they are validated. Rows show the FY2019-20 hot metal printing of 10.80 Mt; the 10.77 Mt printing gives MAPE within 0.1 point.</p>
+      <div class="scroll"><table><tr><th>Stream</th><th>FY</th><th class="n">Production (t)</th><th class="n">Printed slag (t)</th><th class="n">Model median [90%]</th><th class="n">% err</th><th>Inside</th><th class="n">Naive tonnes % err</th><th class="n">Naive intensity % err</th></tr>${genRows}</table></div>
+      <div class="scroll" style="margin-top:10px"><table><tr><th>FY2023-24 taken from</th><th>Stream</th><th class="n">Model: generated</th><th class="n">Naive: generated</th><th class="n">Naive intensity: generated</th><th class="n">Model: gen + rec + sold</th><th class="n">Naive: gen + rec + sold</th></tr>
+      ${sum.production.filter(s => String(s.variant).includes("10.80")).map(s => `<tr><td>${esc(s.set.replace("FY2023-24 from the ", ""))}</td><td>${esc(s.stream)}</td><td class="n"><b>${p(s.normal_generated)}</b></td><td class="n">${p(s.naive_generated)}</td><td class="n">${p(s.naive_intensity_generated)}</td><td class="n">${p(s.normal_all3)}</td><td class="n">${p(s.naive_all3)}</td></tr>`).join("")}</table></div>
+      <p class="note">Slag generation is predicted within 0.3-13.6% per year, but no better than carrying the last calibration year forward. Two years are too few to claim skill.</p>${src("production")}</div>
+    <div class="card"><div class="ct"><span>3. Plausibility: slag per tonne vs Indian Minerals Yearbook 2018</span>${tag("DERIVED")}</div>
+      <p class="small" style="margin-top:0">A plausibility check, not accuracy. Bands from IMYB 2018 (Part II), 'Slag - Iron and Steel', p. 16-2: BF 300-540 kg per t pig or crude iron (hot metal used, assumed equivalent); steel slag 150-200 kg per t liquid steel (crude steel used, assumed equivalent).</p>
+      <div class="scroll"><table><tr><th>FY</th><th>Stream</th><th>Slag version</th><th>Per</th><th class="n">kg/t</th><th>Within band</th></tr>
+      ${(D.plausibility || []).map(r => `<tr><td>${esc(r.fy)}</td><td>${esc(r.stream)}</td><td class="small">${esc(r.slag_version)}</td><td class="small">${esc(r.production_basis)} ${esc(r.production_t != null ? int(r.production_t) + " t" : "")}</td><td class="n">${num(r.kg_per_t, 1)}</td><td>${yn(r.within_band)}</td></tr>`).join("")}</table></div>${src("plausibility")}</div>
+    <div class="card"><div class="ct"><span>4. Energy forecast: held-out final 20% only</span></div>
+      <p class="small" style="margin-top:0">UCI Steel Industry Energy Consumption data (DAEWOO Steel, South Korea): a different plant from the slag data.</p>
+      <div class="scroll"><table><tr><th>Model</th><th class="n">MAE (kWh)</th><th class="n">RMSE (kWh)</th></tr>${(D.energy || []).map(r => `<tr><td>${esc(r.model)}</td><td class="n">${num(r.mae_kwh, 3)}</td><td class="n">${num(r.rmse_kwh, 3)}</td></tr>`).join("")}</table></div>${src("energy")}</div>
+    <div class="card" style="border:1px dashed var(--alert)"><div class="ct"><span>5. POST-HOC exercise, not a validation</span></div>
+      <p class="small" style="margin-top:0"><b>The trend model below was chosen after seeing the validation results, so it is not an independent test and is kept apart from sections 1-2.</b> Each year from FY2022-23 is predicted from earlier years only.</p>
+      <div class="scroll"><table><tr><th>History</th><th>Stream</th><th>Measure</th><th class="n">Linear trend</th><th class="n">Average share</th><th class="n">Last year's share</th></tr>
+      ${sum.posthoc.filter(s => s.measure !== "sold").map(s => `<tr><td>${esc(s.history)}</td><td>${esc(s.stream)}</td><td>${esc(s.measure === "both" ? "recycled + sold" : s.measure)}</td><td class="n">${p(s.trend_mape)}</td><td class="n">${p(s.stationary_mape)}</td><td class="n">${p(s.naive_mape)}</td></tr>`).join("")}</table></div>
+      <p class="note">For LD the trend overshoots below zero after its first year; last year's share is the best simple predictor here.</p>${src("posthoc")}</div></div>`;
+}
+
 async function renderView() {
   let html = "";
   try {
@@ -476,6 +521,7 @@ async function renderView() {
     else if (S.view === "decisions") html = viewDecisions();
     else if (S.view === "records") html = await viewRecords();
     else if (S.view === "consistency") html = await viewConsistency();
+    else if (S.view === "simval") html = await viewSimval();
     else html = await viewSection(S.view);
   } catch (e) { return fail(e); }
   const keep = window.scrollY, changed = S.lastView !== S.view;

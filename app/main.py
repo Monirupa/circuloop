@@ -390,7 +390,7 @@ def graph():
             "source_file": e.get("source_file"), "source_url": e.get("source_url"),
             "source_sha256": e.get("source_sha256"), "source_located": e.get("source_located"),
             "visual_check": e.get("visual_check"), "visual_check_by": e.get("visual_check_by"),
-            "visual_check_on": e.get("visual_check_on"),
+            "visual_check_on": e.get("visual_check_on"), "match_note": e.get("match_note"),
         })
     return {"nodes": [{"id": n, "type": a["type"], "name": a.get("name", n)} for n, a in G.nodes(data=True)],
             "facts": facts}

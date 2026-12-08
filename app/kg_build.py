@@ -25,11 +25,32 @@ node("Stream:LD_slag", "Stream", name="LD (steel) slag")
 node("Use:Recycled", "Use", name="Recycled in plant")
 node("Use:Sold", "Use", name="Sold / dispatched")
 
-edge("Plant:JSR", "Unit:BF", "HAS_UNIT")
-edge("Plant:JSR", "Unit:BOF", "HAS_UNIT")
-
 with open(FORM_V_CSV, newline="", encoding="utf-8") as f:
     FORM_V = list(csv.DictReader(f))
+
+
+# The plant's units are named in Form V PART-A (iii), "Major units are: RMM, Blast Furnaces, Coke ovens,
+# Sinter Plants, Pellet Plant, LD Shops, ...". Not part of the slag extraction, so the page is entered
+# here; file name, URL and SHA-256 are taken from the extracted rows of the same file.
+UNIT_FILE = "1-20230531_eccr_fy23h2_tsj-works.pdf"
+UNIT_PAGE, UNIT_PRINTED_PAGE = 99, "1"
+
+
+def unit_provenance(printed_text, match_note):
+    meta = {(r["source_file"], r["source_url"], r["sha256"], r["located"]) for r in FORM_V if r["source_file"] == UNIT_FILE}
+    if len(meta) != 1:
+        raise SystemExit(f"expected one set of file details for {UNIT_FILE}, found {len(meta)}")
+    file_, url, sha, located = meta.pop()
+    return dict(source_doc=SRC, basis="OBSERVED", fy=FY, source_file=file_, source_url=url, source_sha256=sha,
+                source_located=located, page=UNIT_PAGE, printed_page=UNIT_PRINTED_PAGE,
+                printed_text=printed_text, match_note=match_note,
+                visual_check="NO", visual_check_by="", visual_check_on="")
+
+
+edge("Plant:JSR", "Unit:BF", "HAS_UNIT", **unit_provenance(
+    "Blast Furnaces", "PART-A (iii) lists 'Blast Furnaces' (plural); the graph has one blast furnace node for all of them."))
+edge("Plant:JSR", "Unit:BOF", "HAS_UNIT", **unit_provenance(
+    "LD Shops", "PART-A (iii) lists 'LD Shops'; mapped to the node 'LD converter (BOF)' (LD = basic oxygen steelmaking)."))
 
 
 def provenance(item, measure, t):

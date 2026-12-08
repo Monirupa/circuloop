@@ -1501,6 +1501,32 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
 - **Files changed:** `validation/loader.py`, `validation/README.md` (both new).
 - **Rule violations:** none.
 - **UNVERIFIED items:** not yet run on any real plant data (none is available).
+- **Commit:** `75bbb0e` at 23:10.
+
+#### [2026-12-08 23:11] Phase 5, step 5.7 — Dashboard decision, regression, and summary for the paper
+- **Dashboard:** no "Simulation validation" page was added; the app is unchanged (optional per the user).
+  - `app/simulation.py` sits in `app/`, but `app/main.py` does not import it.
+  - `git diff 1054e3a HEAD` on `app/main.py`, `app/static/`, `app/consistency.py`, `app/kg_build.py`, `app/prep.py` and `app/chat.py` is empty.
+- **Regression:**
+  - The snapshot script (16 GET responses + 7 `POST /api/chat`) gives **23 of 23 byte-identical** to the end of Phase 3 (after step 3e).
+  - Dashboard FY2021-22: BF 0.74 / 1.06 % OK, LD −16.04 / +4.98 % REVIEW.
+  - `train.py`: GBR MAE **4.184**, RMSE 8.655. Model SHA-256 `cf45e8d1…e6ac67`, unchanged.
+- **Rule violations in Phase 5:** none.
+  - Validation years were never passed to `fit()`.
+  - The model form, distributions, interval, seed and baselines were fixed in step 5.2, before the first validation run.
+  - The fallback was chosen from data availability alone (step 5.1).
+  - One reporting-only addition was made after the first validation run (the per-measure MAPE table, step 5.3). It changes no model or number.
+- **Summary paragraph for the paper (all numbers from `results/simulation_validation.md`, `results/slag_plausibility.md`, `results/energy_holdout.md`):**
+
+  > We built a simulation-based digital model prototype (no live plant link) of slag routing at Tata Steel's Jamshedpur Main Works from its published Form V environmental statements. Crude steel production is printed only for FY2020-21 and FY2021-22 and never for the validation years, so the model takes the printed slag generation as input and simulates the recycled and sold shares by Monte Carlo (100,000 draws; normal share distributions fitted on FY2019-20 to FY2021-22 only). On four held-out years (FY2022-23 to FY2025-26, with FY2023-24 evaluated in both of its differing printed versions), it predicted BF slag sold with a mean absolute percentage error of 3.2 % or 1.0 % (depending on the FY2023-24 version), comparable to a naive carry-forward baseline (3.7 % or 3.2 %). It performed worse than that baseline for LD slag (MAPE over recycled and sold 148 % or 155 %, against 62 %), because LD's recycled share fell from 21–44 % in the calibration years to about 8–12 % in the validation years, a shift the stationary model cannot follow. As a plausibility check only, LD slag generation per tonne of crude steel (161 and 158 kg/t in FY2020-21 and FY2021-22) lies inside the 150–200 kg per tonne of liquid steel band of the Indian Minerals Yearbook 2018 (p. 16-2). On a different plant's data (UCI Steel Industry Energy Consumption, DAEWOO Steel), the energy forecaster's MAE on the held-out final 20 % block was 4.18 kWh, against 5.48 kWh for persistence and 10.59 kWh for a calendar-only baseline. Not validated: slag generation itself (an input, because production is missing for the validation years); BF slag per tonne of pig iron (pig iron is not printed); performance on any plant's internal records; stock changes; and any live operation. Six of the ten validation stream-years also rest on figures read from PDF text but not yet checked against the page images, and three calibration years are too few to estimate year-to-year spread reliably.
+
+  - Checks on the paragraph's numbers:
+    - BF sold MAPE normal 3.2 % (FY24-statement set) and 1.0 % (FY25-statement set); naive tonnes 3.7 % and 3.2 %.
+    - LD MAPE normal 148.0 % and 155.1 %; naive 61.8 % and 61.7 %.
+    - LD recycled share: calibration 21.02–44.41 %; validation 7.65–11.59 %.
+    - LD kg/t: 161.1 and 157.7.
+    - Energy MAE: 4.184 / 5.482 / 10.587.
+- **Files changed:** `RESEARCH_NOTES.md` only.
 
 ### Phase 6 — Dashboard / usability study
 
@@ -1564,7 +1590,8 @@ Novelty search log (queries run, dates, what was found): none run yet.
 - ~~All 6 Form V quantity facts have `page=None`; the source document string is also lost in `kg.json` (Phase 0 audit).~~ Resolved 2026-12-08 (commits `81e03e5`, `21d3c25`). The 2 `HAS_UNIT` facts still have no provenance, and the 6 visual checks await team confirmation.
 - The forecast MAE comes from a single 80/20 split, not walk-forward validation (Phase 0 audit).
 - `requirements.txt` has no pinned versions; results so far were produced with the versions listed in Phase 0.
-- Form V figures were extracted from PDF text. Only 6 of 96 values have a visual check against the rendered page so far, and that check still needs team confirmation.
+- Form V figures were extracted from PDF text. Only 6 of 96 values have a visual check against the rendered page so far, and that check still needs team confirmation. *(Updated 2026-12-08: 20 of 96 now VISUAL_MATCH, still pending team confirmation.)*
+- Simulation (Phase 5): crude steel production is printed for only 2 years and never for the validation years, so slag generation is an input and not validated. The routing model is worse than a naive baseline for LD (MAPE 148–155 % vs 62 %). There are only 3 calibration years.
 - In FY2020-21 and FY2021-22, recorded slag dispositions exceed generation for at least one stream. Form V does not report stockpiles, so the cause cannot be settled from the filings alone.
 
 ## 8. Open questions / to-do

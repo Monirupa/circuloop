@@ -118,6 +118,86 @@ def mape(rows, key, stream, version_filter=None, measures=MEASURES):
             "excluded_printed_zero": sum(1 for r in sel if r[key] is None)}
 
 
+# ----------------------------------------------------------------------------- report
+CSV_COLS = ["stream", "period", "version", "source", "measure", "generated_t", "printed_t",
+            "normal_median_t", "normal_lo_t", "normal_hi_t", "normal_pct_error", "normal_inside",
+            "lognormal_median_t", "lognormal_lo_t", "lognormal_hi_t", "lognormal_pct_error", "lognormal_inside",
+            "naive_t", "naive_pct_error", "naive_share_t", "naive_share_pct_error"]
+
+
+def _f(x, d=0):
+    if x is None:
+        return "n/a"
+    if isinstance(x, bool):
+        return "yes" if x else "no"
+    return f"{x:,.{d}f}"
+
+
+def summary(result, version_sets):
+    """MAPE and interval coverage per stream for each named set of validation rows."""
+    out = []
+    for name, keep in version_sets.items():
+        for s in sorted({r["stream"] for r in result["rows"]}):
+            sel = [r for r in result["rows"] if r["stream"] == s and keep(r)]
+            line = {"set": name, "stream": s, "rows": len({(r["period"], r["version"]) for r in sel})}
+            for k in [f"{d}_pct_error" for d in result["dists"]] + ["naive_pct_error", "naive_share_pct_error"]:
+                m = mape(sel, k, s)
+                line[k.replace("_pct_error", "_mape")] = m["mape"]
+                line["excluded_printed_zero"] = m["excluded_printed_zero"]
+                for meas in MEASURES:   # per-measure breakdown (reporting only; added after the first run)
+                    line[k.replace("_pct_error", f"_mape_{meas}")] = mape(sel, k, s, measures=(meas,))["mape"]
+            for d in result["dists"]:
+                rs = [r for r in sel if r["measure"] in MEASURES]
+                line[f"{d}_coverage"] = f"{sum(r[f'{d}_inside'] for r in rs)}/{len(rs)}"
+                ru = [r for r in sel if r["measure"] == "unaccounted"]
+                line[f"{d}_coverage_unaccounted"] = f"{sum(r[f'{d}_inside'] for r in ru)}/{len(ru)}"
+            out.append(line)
+    return out
+
+
+def render_markdown(result, summ, title, banner, context_lines):
+    L = [f"# {title}", "", f"**{banner}**", ""] + context_lines + [""]
+    L += ["## Fitted on calibration years", "", "| Stream | Share | Calibration values | mean | s.d. |", "|---|---|---|---|---|"]
+    for s, p in result["params"].items():
+        for m in MEASURES:
+            vals = ", ".join(f"{per}: {100 * v:.3f} %" for per, v in zip(p["periods"], p[m]["shares"]))
+            L.append(f"| {s} | {m} | {vals} | {100 * p[m]['mean']:.3f} % | {100 * p[m]['sd']:.3f} % |")
+    L += ["", "## Validation rows (printed vs simulated; tonnes)", "",
+          "Point = median of 100,000 draws; interval = 5th-95th percentile. % error = (simulated - printed) / printed. "
+          "'inside' = printed value within the 90 % interval. n/a = printed value 0 (% error undefined).", "",
+          "| Stream | Period | Version | Measure | Printed | Normal median [90 % interval] | % err | inside | Lognormal median [90 % interval] | % err | inside | Naive (carried forward) | % err |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for r in result["rows"]:
+        L.append(f"| {r['stream']} | {r['period']} | {r['version']} | {r['measure']} | {_f(r['printed_t'])} | "
+                 f"{_f(r['normal_median_t'])} [{_f(r['normal_lo_t'])}, {_f(r['normal_hi_t'])}] | {_f(r['normal_pct_error'], 1)} | {_f(r['normal_inside'])} | "
+                 f"{_f(r['lognormal_median_t'])} [{_f(r['lognormal_lo_t'])}, {_f(r['lognormal_hi_t'])}] | {_f(r['lognormal_pct_error'], 1)} | {_f(r['lognormal_inside'])} | "
+                 f"{_f(r['naive_t'])} | {_f(r['naive_pct_error'], 1)} |")
+    L += ["", "## Summary per stream (recycled and sold; unaccounted coverage shown separately)", "",
+          "| Row set | Stream | Years | MAPE normal | MAPE lognormal | MAPE naive | MAPE naive (shares) | Printed zeros excluded | Coverage normal | Coverage lognormal | Unaccounted coverage normal |",
+          "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for s in summ:
+        L.append(f"| {s['set']} | {s['stream']} | {s['rows']} | {_f(s['normal_mape'], 1)} % | {_f(s['lognormal_mape'], 1)} % | "
+                 f"{_f(s['naive_mape'], 1)} % | {_f(s['naive_share_mape'], 1)} % | {s['excluded_printed_zero']} | {s['normal_coverage']} | "
+                 f"{s['lognormal_coverage']} | {s['normal_coverage_unaccounted']} |")
+    L += ["", "## MAPE by measure", "",
+          "| Row set | Stream | Measure | Normal | Lognormal | Naive | Naive (shares) |", "|---|---|---|---|---|---|---|"]
+    for s in summ:
+        for meas in MEASURES:
+            L.append(f"| {s['set']} | {s['stream']} | {meas} | {_f(s[f'normal_mape_{meas}'], 1)} % | {_f(s[f'lognormal_mape_{meas}'], 1)} % | "
+                     f"{_f(s[f'naive_mape_{meas}'], 1)} % | {_f(s[f'naive_share_mape_{meas}'], 1)} % |")
+    L += ["", "Notes: the unaccounted remainder is not in the MAPE (it can be 0 or change sign, so % error is not meaningful); "
+          "its intervals are wide, so its coverage says little. Coverage counts recycled and sold rows inside the 90 % interval."]
+    return "\n".join(L) + "\n"
+
+
+def write_csv(result, path):
+    import csv
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=CSV_COLS, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(result["rows"])
+
+
 # ----------------------------------------------------------------------------- plausibility
 def slag_per_tonne(slag_t, production_t):
     """kg of slag per tonne of product (DERIVED)."""

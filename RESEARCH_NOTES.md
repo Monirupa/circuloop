@@ -1378,6 +1378,49 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
 - **Files changed:** `app/simulation.py` (new). No app endpoint or dashboard change.
 - **Rule violations:** none. Only calibration rows were passed to `fit()`, and the check printed the calibration periods.
 - **UNVERIFIED items:** whether three years are enough to represent year-to-year spread. This is almost certainly too few for reliable intervals and is a stated limitation.
+- **Commit:** `9a20547` at 23:03.
+
+#### [2026-12-08 23:04] Phase 5, step 5.3 — Validation report (results reported as they came out)
+- **Goal:** For each validation year and stream: simulated vs printed recycled, sold and unaccounted, with 90 % intervals, % error, whether the printed value is inside the interval, MAPE per stream, and a naive baseline.
+- **What was done:**
+  - `scripts/simulation_validation.py` builds calibration rows (FY2019-20 to FY2021-22) and validation rows (FY2022-23 to FY2025-26; FY2023-24 in both versions) from `consistency.balance`. An assertion checks that no validation period is among the calibration periods.
+  - It calls `simulation.validate()` and writes `results/simulation_validation.md` and `.csv`.
+  - Report rendering, summary and CSV writing were added to `app/simulation.py`, so the real-data loader (step 5.6) produces the same report.
+- **Commands run / output:**
+  ```
+  .\venv\Scripts\python.exe -I scripts\simulation_validation.py
+  ```
+  - Exit 0. CSV SHA-256 `58db060c…341d`; Markdown `6770e8b7…74be`.
+  - **After seeing the first run's output**, a per-measure MAPE table (recycled / sold) was added to the report summary. This is reporting only: the model, parameters and per-row results did not change, and the row CSV is byte-identical to the first run.
+- **Results** (MAPE over recycled and sold; printed zeros excluded: BF recycled FY2024-25 and FY2025-26 are printed 0 / "-"; coverage = recycled and sold rows inside the 90 % interval):
+
+  | Row set | Stream | MAPE normal (primary) | MAPE lognormal | MAPE naive (FY2021-22 tonnes) | MAPE naive (FY2021-22 shares) | Coverage normal | Coverage lognormal |
+  |---|---|---|---|---|---|---|---|
+  | FY2023-24 from the FY2023-24 statement | BF | 8.5 % | 23.5 % | 21.3 % | 19.1 % | 7/8 | 5/8 |
+  | FY2023-24 from the FY2023-24 statement | LD | **148.0 %** | 139.7 % | 61.8 % | 68.3 % | 3/8 | 3/8 |
+  | FY2023-24 from the FY2024-25 statement | BF | 16.2 % | 26.1 % | 15.5 % | 14.1 % | 7/8 | 6/8 |
+  | FY2023-24 from the FY2024-25 statement | LD | **155.1 %** | 146.4 % | 61.7 % | 71.9 % | 4/8 | 4/8 |
+
+  **By measure** (normal / naive tonnes / naive shares):
+
+  | Stream / measure | Row set: FY24 statement | Row set: FY25 statement |
+  |---|---|---|
+  | BF recycled (2 rows) | 18.9 / 56.6 / 49.8 % | 46.4 / 40.2 / 40.3 % |
+  | BF sold | 3.2 / 3.7 / 3.7 % | 1.0 / 3.2 / 1.1 % |
+  | LD recycled | **275.4** / 114.3 / 129.8 % | **292.7** / 114.0 / 140.4 % |
+  | LD sold | 20.6 / 9.2 / 6.7 % | 17.4 / 9.3 / 3.4 % |
+
+- **Reading the results:**
+  - **LD: the model is worse than both naive baselines.** LD's printed recycled share is 7.7–11.6 % in every validation year, against 21–44 % in the calibration years. The model, fitted to 34 % ± 12 %, over-predicts LD recycled by 196 % to 349 % in every validation row, and no LD recycled value falls inside its interval.
+    - The downward trend was visible in the calibration years (44 → 38 → 21 %) and noted in step 5.2 before validation. The model form (a stationary share) does not represent it.
+    - Changing the model now, after seeing validation results, would use validation data to choose the model, which the rules forbid. It is reported as is.
+  - **BF sold:** within about 1–3 % for every method. BF's sold share is close to 100 %, so the printed generation does most of the work. The naive "shares" baseline is as good as the model.
+  - **BF recycled:** tonnages are tiny (0 to 24,000 t), so % errors are large and unstable. Two of four years are printed 0 / "-" and excluded.
+  - **Unaccounted:** intervals are very wide (about ±270 kt for BF, ±520–630 kt for LD), so 3–4 of 4 printed values fall inside. That coverage carries little information; it reflects how uncertain the model is.
+  - **The two FY2023-24 versions** change the BF conclusion. With the FY24 statement, the normal model beats the naive baseline (8.5 % vs 21.3 %); with the FY25 statement it does not (16.2 % vs 15.5 %). Neither version is chosen.
+- **Files changed:** `scripts/simulation_validation.py` (new); `app/simulation.py` (report functions); `results/simulation_validation.md` and `.csv` (new).
+- **Rule violations:** none. Only calibration years were passed to `fit()`. The model form, distributions, interval and baselines were fixed in step 5.2, before this run. The per-measure table was added after the first run, but changes no model or number.
+- **UNVERIFIED items:** 6 of the 10 validation stream-rows rest on text-extraction-only figures: BF and LD for FY2022-23, FY2024-25 and FY2025-26. The 4 FY2023-24 rows (both versions) are visually checked, with team confirmation pending. The CSV `source` column says which.
 
 ### Phase 6 — Dashboard / usability study
 

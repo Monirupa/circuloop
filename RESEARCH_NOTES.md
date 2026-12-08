@@ -1303,6 +1303,20 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
 
 ### Phase 5 — Simulation
 (entities, distributions fitted, calibration targets, percentage error vs reference, runs/seeds)
+
+#### [2026-12-08 22:57] Phase 5, step 5.0 — Validation rules (written before anything was run)
+- **Model label:** "simulation-based digital model prototype". There is no live plant link; it runs on published annual figures only (CLAUDE.md rule 4, Kritzinger: digital model).
+- **Calibration years:** FY2019-20, FY2020-21, FY2021-22.
+- **Validation years:** FY2022-23, FY2023-24, FY2024-25, FY2025-26.
+- **Rule:** validation years must **never** be used to fit, tune or choose any parameter, including the model form, distributions, interval width, seeds and fallback choice. Any violation is recorded here under "Rule violations".
+- **FY2023-24:** both printed versions are reported, the FY2023-24 statement (current-year column) and the FY2024-25 statement (previous-year column). Neither is chosen.
+- **Which printed figure counts for a year:** the year's own statement (current-year column). The one exception is FY2019-20, which exists only as the previous-year column of the FY2020-21 statement. Fixed now, before results.
+- **Baseline:** naive carry-forward of the last calibration year (FY2021-22) to every validation year.
+- **Energy sub-model:** the last 20 % of the UCI data in time is the held-out block (the same 80/20 time split as `train.py`). It is used only for the final error report against persistence and calendar-only baselines.
+- **Decision, recorded before running:** plain Monte Carlo (numpy), not SimPy. The quantities are annual totals with no queueing or event timing for a discrete-event model to represent, and SimPy is not installed in the venv (`ModuleNotFoundError`). This departs from CLAUDE.md Phase 5, which names SimPy; the user's instruction allows "SimPy where useful, otherwise a plain Monte Carlo".
+- **Rule violations:** none so far.
+- **Files changed:** `RESEARCH_NOTES.md` only.
+
 ### Phase 6 — Dashboard / usability study
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)

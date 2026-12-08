@@ -20,8 +20,10 @@ node("Use:Sold", "Use", name="Sold / dispatched")
 edge("Plant:JSR", "Unit:BF", "HAS_UNIT")
 edge("Plant:JSR", "Unit:BOF", "HAS_UNIT")
 
+# The document a fact comes from is stored as "source_doc", not "source": networkx node-link JSON
+# uses "source"/"target" for the edge's end nodes, so an attribute named "source" was overwritten.
 def fact(a, b, rel, t):
-    edge(a, b, rel, quantity_t=t, source=SRC, page=None, basis="OBSERVED")
+    edge(a, b, rel, quantity_t=t, source_doc=SRC, page=None, basis="OBSERVED")
 
 fact("Unit:BF", "Stream:BF_slag", "PRODUCES", 4351309)
 fact("Stream:BF_slag", "Use:Recycled", "ROUTED_TO", 14018)

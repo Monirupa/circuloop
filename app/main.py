@@ -383,7 +383,7 @@ def graph():
     for u, v, e in G.edges(data=True):
         facts.append({
             "from": names[u], "relation": e["relation"], "to": names[v], "from_id": u, "to_id": v,
-            "quantity_t": e.get("quantity_t"), "source": e.get("source"),
+            "quantity_t": e.get("quantity_t"), "source": e.get("source_doc"),
             "page": e.get("page"), "basis": e.get("basis"),
         })
     return {"nodes": [{"id": n, "type": a["type"], "name": a.get("name", n)} for n, a in G.nodes(data=True)],

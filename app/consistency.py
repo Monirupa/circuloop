@@ -122,6 +122,27 @@ def status(pct, tolerance=TOLERANCE_PCT):
     return "OK" if abs(pct) <= tolerance else "REVIEW"
 
 
+def reading_interpretation(gen, rec, status_a, status_b, tolerance=TOLERANCE_PCT):
+    """Per-reading view of one row. Gap B = gap A + recycled share, so both readings can be within
+    tolerance only if the recycled share is at most 2 x tolerance. Above that, at least one reading is
+    outside tolerance whatever the records say ("forced"), and a single combined flag tells nothing."""
+    share = round(100 * rec / gen, 2) if gen else None
+    forced = share is not None and share > 2 * tolerance
+    a_ok, b_ok = status_a == "OK", status_b == "OK"
+    code = "both" if a_ok and b_ok else "A_only" if a_ok else "B_only" if b_ok else "neither"
+    text = {"both": "balanced under both readings",
+            "A_only": "balanced under Reading A only (recycled separate from sold)",
+            "B_only": "balanced under Reading B only (recycled inside sold)",
+            "neither": "balanced under neither reading"}[code]
+    if forced and code in ("A_only", "B_only"):
+        other = "B" if code == "A_only" else "A"
+        text += (f"; Reading {other} cannot balance by construction: recycled share {share:g} % exceeds "
+                 f"2 x tolerance ({2 * tolerance:g} %)")
+    return {"recycled_share_pct": share, "passes_reading_a": a_ok, "passes_reading_b": b_ok,
+            "interpretation": code, "interpretation_text": text,
+            "one_reading_forced_out": forced, "forced_threshold_pct": 2 * tolerance}
+
+
 def balance_row(G, stream, version, rows=None, tolerance=TOLERANCE_PCT):
     """Flow conservation for one stream group and one version; None if nothing was generated."""
     fids = stream_facts(G, stream, version)
@@ -134,10 +155,13 @@ def balance_row(G, stream, version, rows=None, tolerance=TOLERANCE_PCT):
     parts = len({get_fact(G, f)[1] for f in fids["generated"]})
     all_ids = fids["generated"] + fids["recycled"] + fids["sold"]
     fy, sfy, col = version
+    sa, sb = status(pa, tolerance), status(pb, tolerance)
     return dict(stream=stream, fy=fy, statement_fy=sfy, column=col,
                 generated_t=gen, recycled_t=rec, sold_t=sold, gap_a_t=ga, gap_b_t=gb,
-                gap_a_pct=pa, gap_b_pct=pb, status_a=status(pa, tolerance), status_b=status(pb, tolerance),
-                flagged=status(pa, tolerance) == "REVIEW" or status(pb, tolerance) == "REVIEW",
+                gap_a_pct=pa, gap_b_pct=pb, status_a=sa, status_b=sb,
+                # combined rule, as on the dashboard: flagged if either reading is outside tolerance
+                flagged=sa == "REVIEW" or sb == "REVIEW",
+                **reading_interpretation(gen, rec, sa, sb, tolerance),
                 basis="DERIVED (sum of %d printed rows per measure)" % parts if parts > 1 else "DERIVED",
                 evidence=evidence(G, all_ids), notes=form_v_notes(rows, stream, version),
                 fact_ids=fids, tolerance_pct=tolerance)

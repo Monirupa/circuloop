@@ -415,12 +415,15 @@ async function viewConsistency() {
   const key = r => `${r.stream}|${r.fy}|${r.statement_fy}|${r.column}`;
   const sel = d.results.find(r => key(r) === S.consSel) || d.results.find(r => r.flagged) || d.results[0];
   const pct = p => (p > 0 ? "+" : "") + num(p, 2) + "%";
+  const READ = {both:"Balanced under both readings", A_only:"Balanced under Reading A only", B_only:"Balanced under Reading B only", neither:"Balanced under neither reading"};
+  const forcedAt = d.results.length ? d.results[0].forced_threshold_pct : 2 * d.tolerance_pct;
   const v = d.validation, vs = v.summary, vb = vs.violations_by_validator;
   const rows = d.results.map(r => `<tr class="${key(r) === key(sel) ? "sel" : ""}">
       <td><b>${esc(r.stream)}</b></td><td>${esc(r.fy)}${r.fy === d.dashboard_fy && r.statement_fy === d.dashboard_fy ? '<br><span class="small"><b>dashboard year</b></span>' : ""}</td>
       <td>FY${esc(r.statement_fy)}<br><span class="small muted">${r.column === "previous" ? "previous-year column" : "own statement"}</span></td>
       <td class="n">${int(r.generated_t)}</td><td class="n">${int(r.recycled_t)}</td><td class="n">${int(r.sold_t)}</td>
       <td class="n">${pct(r.gap_a_pct)}<br>${tag(r.status_a)}</td><td class="n">${pct(r.gap_b_pct)}<br>${tag(r.status_b)}</td>
+      <td class="small">${esc(READ[r.interpretation])}<br><span class="muted">recycled ${num(r.recycled_share_pct, 2)}%${r.one_reading_forced_out ? " &middot; one reading out by construction" : ""}</span></td>
       <td class="small">${esc(r.evidence)}${r.notes.length ? `<br><span class="muted">${r.notes.length} note(s)</span>` : ""}</td>
       <td><button class="btn ${key(r) === key(sel) ? "sel" : "alt"}" data-cons="${esc(key(r))}">Details</button></td></tr>`).join("");
   // lineage for the selected row, fetched on demand
@@ -444,11 +447,13 @@ async function viewConsistency() {
   return `<div class="stack">
     <div class="card"><div class="ct"><span>Flow conservation by year and statement</span><span class="small muted">tolerance ${num(d.tolerance_pct, 1)}%</span></div>
       <p class="note" style="margin-top:0">Reading A: recycled is separate from sold (gap = generated - recycled - sold). Reading B: recycled is inside sold (gap = generated - sold). A negative gap means more is recorded as leaving than was generated. Each statement is checked on its own; a year printed differently in two statements appears twice.</p>
-      <div class="scroll"><table><tr><th>Stream</th><th>FY</th><th>Statement</th><th class="n">Generated (t)</th><th class="n">Recycled (t)</th><th class="n">Sold (t)</th><th class="n">Reading A</th><th class="n">Reading B</th><th>Evidence</th><th></th></tr>${rows}</table></div>
+      <div class="scroll"><table><tr><th>Stream</th><th>FY</th><th>Statement</th><th class="n">Generated (t)</th><th class="n">Recycled (t)</th><th class="n">Sold (t)</th><th class="n">Reading A</th><th class="n">Reading B</th><th>Readings</th><th>Evidence</th><th></th></tr>${rows}</table></div>
+      <p class="note">Gap B = gap A + recycled share, so both readings can be within tolerance only when recycled is at most ${num(forcedAt, 0)}% of generated. Above that, one reading is outside tolerance whatever the records say: look at which reading balances, not at the REVIEW tag alone. Which reading the filing follows is not stated in Form V.</p>
       ${d.same_as_own.length ? `<p class="note">Not repeated: ${d.same_as_own.map(s => `FY${esc(s.fy)} in the FY${esc(s.statement_fy)} statement (identical to its own statement)`).join("; ")}.</p>` : ""}
       <p class="note">${esc(d.note)}</p></div>
     <div class="card"><div class="ct"><span>${esc(sel.stream)} slag, FY${esc(sel.fy)}, FY${esc(sel.statement_fy)} statement (${esc(sel.column)}-year column)</span>${tag(sel.flagged ? "REVIEW" : "OK")}</div>
       <p class="small">Reading A gap ${int(sel.gap_a_t)} t (${pct(sel.gap_a_pct)}), Reading B gap ${int(sel.gap_b_t)} t (${pct(sel.gap_b_pct)}). ${tag("DERIVED")} ${esc(sel.basis)}.</p>
+      <p class="small"><b>${esc(sel.interpretation_text.charAt(0).toUpperCase() + sel.interpretation_text.slice(1))}.</b>${sel.interpretation_text.includes("recycled share") ? "" : ` Recycled is ${num(sel.recycled_share_pct, 2)}% of generated.`}</p>
       ${sel.notes.length ? `<ul class="small">${sel.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
       <div class="ct" style="margin-top:14px"><span>Lineage</span><span class="small muted">weakest basis: inputs ${esc(lin.weakest_basis_inputs)}, whole path ${esc(lin.weakest_basis_path)}</span></div>
       <div class="scroll"><table><tr><th>Role</th><th>Fact</th><th class="n">Tonnes</th><th>Basis</th><th>Source</th><th>Checked</th></tr>${lin.inputs.map(fact).join("")}${lin.path.map(fact).join("")}</table></div></div>

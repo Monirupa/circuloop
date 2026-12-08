@@ -1195,6 +1195,49 @@ Not counted above: `Plant:JSR → HAS_UNIT → Unit:BF` and `Plant:JSR → HAS_U
   - Parameters are ASSUMED.
 - **UNVERIFIED items:** how detection changes with realistic noise (stock change, rounding); which reading the Form V figures follow.
 - **Next step:** report to the user and wait for approval.
+- **Commit:** `816d562` at 22:42.
+
+#### [2026-12-08 22:45] Phase 3, step 3e — Report each reading separately (per-reading interpretation)
+- **Goal:** For streams that recycle more than the tolerance, show which reading each row balances under, instead of a single REVIEW that cannot be avoided. Change the presentation only, not the arithmetic. Keep the dashboard's own record check unchanged. User-approved.
+- **Correction to step 3d's wording:** step 3d says "any stream that recycles more than the tolerance is flagged by the dashboard rule whatever its records say". That holds for records **balanced exactly** under one reading (what the synthetic test built). **In general:**
+  - gap B = gap A + recycled share, so both readings can be within ±2 % only if the share is **at most 4 % (2 × tolerance)**. A numeric grid check gives a maximum of 4.0.
+  - Above 4 %, at least one reading is outside tolerance for any record.
+  - Between 2 % and 4 %, a record can pass both readings only if its Reading A gap is suitably negative.
+  - The real LD shares (7.65–44.41 %) are all above 4 %, so for LD the step 3d conclusion stands.
+- **What was done:**
+  - `app/consistency.py`: new `reading_interpretation()`, added to every balance result. It returns:
+    - `recycled_share_pct`, `passes_reading_a`, `passes_reading_b`;
+    - `interpretation` (`both` / `A_only` / `B_only` / `neither`) and `interpretation_text`;
+    - `one_reading_forced_out` (share > 2 × tolerance) and `forced_threshold_pct` (4).
+    - `flagged` keeps the combined rule, as on the dashboard, so evaluations and the dashboard are unaffected.
+  - The fields reach `/api/consistency` unchanged.
+  - Record consistency page:
+    - new "Readings" column: which reading balances, the recycled share, and "one reading out by construction" where it applies;
+    - a note under the table explaining the 4 % limit and that Form V does not state which reading it follows;
+    - an interpretation sentence on the detail card.
+- **Files changed:** `app/consistency.py`, `app/static/app.js`. The dashboard's `stream_stats()` and all other endpoints are untouched.
+- **Numbers (and how produced):** `consistency.balance` on `data/kg.json`.
+
+  | Interpretation | Rows |
+  |---|---|
+  | both readings within tolerance | 5 (all BF: FY2021-22, FY2022-23, FY2023-24 in the FY25 statement, FY2024-25, FY2025-26) |
+  | **Reading A only** | **2**: LD FY2023-24 in the FY25 statement (share 7.65 %; A −1.41 %, B +6.24 %); LD FY2025-26 (8.28 %; A −1.82 %, B +6.47 %) |
+  | **Reading B only** | **1**: LD FY2022-23 (11.59 %; A −11.05 %, B +0.54 %) |
+  | neither | 8: BF FY2019-20, FY2020-21, FY2023-24 (FY24 statement); LD FY2019-20, FY2020-21, FY2021-22, FY2023-24 (FY24 statement), FY2024-25 |
+
+  - "One reading out by construction" applies to all 8 LD rows and no BF row (BF shares 0.00–0.55 %).
+  - The two FY2023-24 LD versions differ: the FY24 statement's figures balance under neither reading, the FY25 statement's under Reading A only.
+- **Commands run / output:**
+  - Browser (in-app):
+    - the table shows the Readings column for all 16 rows;
+    - the detail card for LD FY2025-26 reads "Balanced under Reading A only (recycled separate from sold); Reading B cannot balance by construction: recycled share 8.28 % exceeds 2 x tolerance (4 %)";
+    - no horizontal overflow.
+    - A repeated share sentence on that card was removed before commit.
+  - Regression against the pre-Phase-3 code (`245f86b`) with the snapshot script: 21 of 23 responses byte-identical (all data endpoints and 7 chat answers). `/` differs only in line endings; `/static/style.css` by line endings plus the earlier `tr.sel` rule (not changed in this step).
+  - Dashboard FY2021-22: BF 0.74 / 1.06 % OK, LD −16.04 / +4.98 % REVIEW; MAE 4.18.
+  - Re-ran `evaluate_consistency.py` and `evaluate_synthetic.py`: every result is identical, and only `generated_at` and `engine_commit` changed. The committed result files were restored, since their contents still hold.
+- **UNVERIFIED items:** which reading Form V follows (explanation (b)); phone-width layout.
+- **Next step:** commit locally; wait for the user's approval.
 
 Baseline output (2026-12-08, Phase 0 audit): from `/api/overview` of the running app (`stream_stats` in `main.py`), `TOLERANCE_PCT = 2.0`.
 

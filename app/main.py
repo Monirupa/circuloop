@@ -14,6 +14,8 @@ Pages and API
   /api/scenario/{id}  what-if on one slag stream
   /api/graph          the knowledge graph as facts and nodes
   /api/chat           question answering (POST)
+  /api/consistency    record-consistency check for every stream, year and statement, with validators
+  /api/lineage/{stream}/{fy}   source facts behind one stream-year (optional ?statement_fy=&column=)
 
 Everything here is ADVISORY. Nothing connects to plant equipment.
 """
@@ -37,6 +39,7 @@ from prep import load, FEATURES, TARGET  # noqa: E402
 from narrate import narrate  # noqa: E402
 from content import SECTIONS, STEPS, FLOW_NODES, FLOW_EDGES, FLOW_DETAIL  # noqa: E402
 import chat as chatbot  # noqa: E402
+import consistency  # noqa: E402
 
 app = FastAPI(title="CircuLoop")
 app.mount("/static", StaticFiles(directory=BASE / "app" / "static"), name="static")
@@ -406,6 +409,31 @@ def graph():
         })
     return {"nodes": [{"id": n, "type": a["type"], "name": a.get("name", n)} for n, a in G.nodes(data=True)],
             "facts": facts}
+
+
+FORM_V_ROWS = consistency.load_form_v_rows(BASE / "data" / "form_v_slag_extracted.csv")
+
+
+@app.get("/api/consistency")
+def consistency_check():
+    """Flow conservation per stream, year and statement (all years in the graph), the competing
+    explanations for flagged rows (never a verdict), and the validators. Separate from the dashboard's
+    FY2021-22 record check above, which it reproduces for that year."""
+    out = consistency.balance(G, FORM_V_ROWS)
+    return {"tolerance_pct": consistency.TOLERANCE_PCT, "results": out["results"], "same_as_own": out["same_as_own"],
+            "validation": consistency.validate(G, FORM_V_ROWS), "dashboard_fy": APP_FY,
+            "note": "Advisory. A flag asks a person to check the records; it does not say which explanation is right."}
+
+
+@app.get("/api/lineage/{stream}/{fy}")
+def lineage(stream: str, fy: str, statement_fy: str | None = None, column: str | None = None):
+    try:
+        out = consistency.lineage(G, stream, fy, statement_fy, column, FORM_V_ROWS)
+    except KeyError as e:
+        raise HTTPException(404, str(e))
+    if not out:
+        raise HTTPException(404, f"no {stream} figures for FY{fy}" + (f" in the FY{statement_fy} statement" if statement_fy else ""))
+    return {"stream": stream, "fy": fy, "versions": out}
 
 
 class ChatIn(BaseModel):

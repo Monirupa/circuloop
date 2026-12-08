@@ -19,9 +19,10 @@ const ICON = {
   lab:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
   decisions:'<path d="M5 12.5l4 4 10-10"/>',
   records:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
+  consistency:'<path d="M12 4v16M5 8h14M5 8l-2.5 6h5zM19 8l-2.5 6h5zM8 20h8"/>',
 };
 const NAV = [["overview","Overview"],["flow","Circular flow"],["bf","Blast furnace"],["bof","LD converter"],
-             ["energy","Plant energy"],["lab","Scenario lab"],["decisions","Decisions"],["records","Records & sources"]];
+             ["energy","Plant energy"],["lab","Scenario lab"],["decisions","Decisions"],["consistency","Record consistency"],["records","Records & sources"]];
 const TITLES = {
   overview:["Plant overview","How the plant is running and where its by-products are going."],
   flow:["Circular flow","Follow material through the plant and see where it loops back. Select any stage."],
@@ -30,11 +31,13 @@ const TITLES = {
   energy:["Plant energy","Electricity use, the forecast and the reason behind it."],
   lab:["Scenario lab","Change an assumption and see how the circularity figures respond."],
   decisions:["Decisions","Recommended actions and what has been decided."],
+  consistency:["Record consistency","Do the slag records add up, year by year and statement by statement?"],
   records:["Records & sources","Where every number comes from."],
 };
 
 const S = {view:"overview", idx:1000, max:0, playing:true, timer:null, busy:false, ov:null, exp:null, ser:null, hourly:null,
-           flow:null, graph:null, cache:{}, decisions:{}, log:[], flowSel:"ldslag", lab:{sid:"bof", gen:0, buy:0, rec:0}, chat:[], lastView:null};
+           flow:null, graph:null, cache:{}, decisions:{}, log:[], flowSel:"ldslag", lab:{sid:"bof", gen:0, buy:0, rec:0}, chat:[], lastView:null,
+           cons:null, consSel:null, lin:{}};
 const ACTS = {};   // action id -> action
 
 async function api(path, body) {
@@ -407,6 +410,57 @@ async function viewRecords() {
       <p class="note">${tag("OBSERVED")} read from a document &nbsp; ${tag("DERIVED")} calculated from other facts &nbsp; ${tag("ASSUMED")} an assumption, not a measurement.</p></div></div>`;
 }
 
+async function viewConsistency() {
+  const d = S.cons || (S.cons = await api("/api/consistency"));
+  const key = r => `${r.stream}|${r.fy}|${r.statement_fy}|${r.column}`;
+  const sel = d.results.find(r => key(r) === S.consSel) || d.results.find(r => r.flagged) || d.results[0];
+  const pct = p => (p > 0 ? "+" : "") + num(p, 2) + "%";
+  const v = d.validation, vs = v.summary, vb = vs.violations_by_validator;
+  const rows = d.results.map(r => `<tr class="${key(r) === key(sel) ? "sel" : ""}">
+      <td><b>${esc(r.stream)}</b></td><td>${esc(r.fy)}${r.fy === d.dashboard_fy && r.statement_fy === d.dashboard_fy ? '<br><span class="small"><b>dashboard year</b></span>' : ""}</td>
+      <td>FY${esc(r.statement_fy)}<br><span class="small muted">${r.column === "previous" ? "previous-year column" : "own statement"}</span></td>
+      <td class="n">${int(r.generated_t)}</td><td class="n">${int(r.recycled_t)}</td><td class="n">${int(r.sold_t)}</td>
+      <td class="n">${pct(r.gap_a_pct)}<br>${tag(r.status_a)}</td><td class="n">${pct(r.gap_b_pct)}<br>${tag(r.status_b)}</td>
+      <td class="small">${esc(r.evidence)}${r.notes.length ? `<br><span class="muted">${r.notes.length} note(s)</span>` : ""}</td>
+      <td><button class="btn ${key(r) === key(sel) ? "sel" : "alt"}" data-cons="${esc(key(r))}">Details</button></td></tr>`).join("");
+  // lineage for the selected row, fetched on demand
+  const lk = `${sel.stream}/${sel.fy}?statement_fy=${sel.statement_fy}&column=${sel.column}`;
+  const lin = S.lin[lk] || (S.lin[lk] = (await api(`/api/lineage/${lk}`)).versions[0]);
+  const fact = f => `<tr><td class="small">${esc(f.role)}</td><td>${esc(f.from)} <span class="muted">${esc(f.relation)}</span> ${esc(f.to)}</td>
+      <td class="n">${f.quantity_t == null ? "-" : int(f.quantity_t)}</td><td>${tag(f.basis)}</td>
+      <td class="small">${f.source_url ? `<a href="${esc(f.source_url)}" target="_blank" rel="noopener">${esc(f.source_file)}</a>` : esc(f.source_file)}<br>
+        PDF p.${esc(f.page)} (printed p.${esc(f.printed_page)}) &middot; printed "${esc(f.printed_text)}"${f.match_note ? `<br><span class="muted">${esc(f.match_note)}</span>` : ""}</td>
+      <td>${f.visual_check === "VISUAL_MATCH" ? tag("VISUAL_MATCH") : '<span class="small muted">not checked</span>'}</td></tr>`;
+  const ex = x => {
+    let body = "";
+    if (x.id === "a") body = x.readings.map(r => `Reading ${esc(r.reading)} ${pct(r.gap_pct)}: ${esc(r.direction)}`).join("; ");
+    if (x.id === "b") body = `Arithmetic only: Reading B gap ${pct(x.arithmetic.gap_b_pct)}, ${x.arithmetic.within_tolerance ? "within" : "outside"} tolerance. ${esc(x.arithmetic.note)}.`;
+    if (x.id === "c") body = x.other_versions.length ? x.other_versions.map(o => `FY${esc(o.statement_fy)} statement (${esc(o.column)} column): ` +
+        (o.identical_figures ? "identical figures" : `different figures: ${int(o.generated_t)} / ${int(o.recycled_t)} / ${int(o.sold_t)} t, gaps ${pct(o.gap_a_pct)} / ${pct(o.gap_b_pct)}`)).join("<br>") : "No other statement for this year in the graph.";
+    return `<div class="card"><div class="ct"><span>(${esc(x.id)}) ${esc(x.name)}</span><span class="small muted">${esc(x.status)}</span></div>
+      <p class="prose small">${esc(x.meaning)}</p><p class="small">${body}</p>
+      <p class="note">Would be separated by: ${esc(x.separating_fact)}</p></div>`;
+  };
+  return `<div class="stack">
+    <div class="card"><div class="ct"><span>Flow conservation by year and statement</span><span class="small muted">tolerance ${num(d.tolerance_pct, 1)}%</span></div>
+      <p class="note" style="margin-top:0">Reading A: recycled is separate from sold (gap = generated - recycled - sold). Reading B: recycled is inside sold (gap = generated - sold). A negative gap means more is recorded as leaving than was generated. Each statement is checked on its own; a year printed differently in two statements appears twice.</p>
+      <div class="scroll"><table><tr><th>Stream</th><th>FY</th><th>Statement</th><th class="n">Generated (t)</th><th class="n">Recycled (t)</th><th class="n">Sold (t)</th><th class="n">Reading A</th><th class="n">Reading B</th><th>Evidence</th><th></th></tr>${rows}</table></div>
+      ${d.same_as_own.length ? `<p class="note">Not repeated: ${d.same_as_own.map(s => `FY${esc(s.fy)} in the FY${esc(s.statement_fy)} statement (identical to its own statement)`).join("; ")}.</p>` : ""}
+      <p class="note">${esc(d.note)}</p></div>
+    <div class="card"><div class="ct"><span>${esc(sel.stream)} slag, FY${esc(sel.fy)}, FY${esc(sel.statement_fy)} statement (${esc(sel.column)}-year column)</span>${tag(sel.flagged ? "REVIEW" : "OK")}</div>
+      <p class="small">Reading A gap ${int(sel.gap_a_t)} t (${pct(sel.gap_a_pct)}), Reading B gap ${int(sel.gap_b_t)} t (${pct(sel.gap_b_pct)}). ${tag("DERIVED")} ${esc(sel.basis)}.</p>
+      ${sel.notes.length ? `<ul class="small">${sel.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+      <div class="ct" style="margin-top:14px"><span>Lineage</span><span class="small muted">weakest basis: inputs ${esc(lin.weakest_basis_inputs)}, whole path ${esc(lin.weakest_basis_path)}</span></div>
+      <div class="scroll"><table><tr><th>Role</th><th>Fact</th><th class="n">Tonnes</th><th>Basis</th><th>Source</th><th>Checked</th></tr>${lin.inputs.map(fact).join("")}${lin.path.map(fact).join("")}</table></div></div>
+    ${sel.flagged ? `<div class="card"><div class="ct"><span>Competing explanations</span></div>
+      <p class="small" style="margin:0">No verdict. Each explanation stays open until the fact that separates it from the others is found.</p></div>
+      <div class="grid2">${sel.explanations.map(ex).join("")}</div>` : `<div class="card"><p class="small" style="margin:0">Both readings are within tolerance for this row, so there is nothing to explain.</p></div>`}
+    <div class="card"><div class="ct"><span>Validators</span>${tag(v.violations.length ? "REVIEW" : "OK")}</div>
+      <p class="small">${int(vs.facts)} facts, ${int(vs.stream_years_evaluated)} stream-years evaluated: ${int(vs.balanced_within_tolerance)} within tolerance, ${int(vs.flagged)} flagged. Violations: provenance ${vb.provenance}, non-negative ${vb.non_negative}, unit ${vb.unit}, unit plausibility ${vb.unit_plausibility} (threshold ${num(vs.unit_ratio_threshold, 0)}x, assumed), balance ${vb.balance}.</p>
+      ${v.violations.length ? `<ul class="small">${v.violations.map(x => `<li><b>${esc(x.validator)}</b>: ${esc(x.message)}</li>`).join("")}</ul>` : ""}
+      <p class="note">A flagged row is the check working, not a violation. A violation means a fact or a year the check cannot be trusted on.</p></div></div>`;
+}
+
 async function renderView() {
   let html = "";
   try {
@@ -416,6 +470,7 @@ async function renderView() {
     else if (S.view === "lab") html = viewLab();
     else if (S.view === "decisions") html = viewDecisions();
     else if (S.view === "records") html = await viewRecords();
+    else if (S.view === "consistency") html = await viewConsistency();
     else html = await viewSection(S.view);
   } catch (e) { return fail(e); }
   const keep = window.scrollY, changed = S.lastView !== S.view;
@@ -445,7 +500,8 @@ function bindLab() {
 }
 
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-view],[data-flow],[data-lab],[data-act],#clearLog,.node"); if (!t) return;
+  const t = ev.target.closest("[data-view],[data-flow],[data-lab],[data-act],[data-cons],#clearLog,.node"); if (!t) return;
+  if (t.dataset.cons) { S.consSel = t.dataset.cons; renderView(); return; }
   if (t.dataset.act) {
     const a = ACTS[t.dataset.act]; if (!a) return;
     S.decisions[a.id] = t.dataset.dec;

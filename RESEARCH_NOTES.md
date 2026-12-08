@@ -1020,6 +1020,39 @@ Not counted above: `Plant:JSR → HAS_UNIT → Unit:BF` and `Plant:JSR → HAS_U
   - Units are checked for consistency only. No conversion is done.
 - **UNVERIFIED items:** none new. The tonnes headers were read from PDF text, not visually checked.
 - **Next step:** sub-step 5, API endpoints and dashboard page.
+- **Commit:** `ffc2953` at 22:33.
+
+#### [2026-12-08 22:35] Phase 3, step 3c.5 — API endpoints and "Record consistency" dashboard page
+- **Goal:** Expose the engine through the API and a dashboard page. Keep the existing pages and their results unchanged.
+- **What was done:**
+  - **API (`app/main.py`):**
+    - `GET /api/consistency`: every balance result, with explanations and `verdict: null`; the identical previous-year copies; the validators' violations and summary; the dashboard year; and an advisory note.
+    - `GET /api/lineage/{stream}/{fy}` (optional `?statement_fy=&column=`): the lineage versions. Returns 404 with a message for an unknown stream or year.
+    - Both are computed from the graph on each request. The Form V CSV is loaded once at startup, for the notes.
+    - No existing endpoint changed.
+  - **Page (`app/static/app.js`, `style.css`):** new nav item "Record consistency".
+    1. Year-by-year table for every stream, FY and statement: generated, recycled, sold, Reading A and B gap % with status tags, evidence label, note count, and a "Details" button. The dashboard year is marked.
+    2. Detail card for the selected row: gaps, notes, and a lineage table of inputs and path facts, each with role, basis, file link, PDF/printed page, printed text, match note and check status, plus the weakest basis.
+    3. Competing explanations (a), (b), (c), each with its separating fact. A "No verdict" line is shown; nothing is presented as the answer.
+    4. Validators summary and any violations.
+    - One CSS rule added: selected-row highlight.
+- **Files changed:** `app/main.py`, `app/static/app.js`, `app/static/style.css`.
+- **Commands run / output:**
+  - `/api/consistency`: 16 results, 11 flagged, every verdict `None`, 0 violations. FY2021-22: BF 0.74 / 1.06, LD −16.04 / +4.98.
+  - `/api/lineage`:
+    - `BF/2021-22` → 200, two versions (own statement, and the FY2022-23 statement's identical copy).
+    - `LD/2023-24` → 200, two versions.
+    - `LD/2023-24?statement_fy=2024-25&column=previous` → 200, one version.
+    - `XX/2021-22` → 404 "unknown stream".
+    - `BF/1999-00` → 404 "no BF figures for FY1999-00".
+  - Browser (in-app, desktop width):
+    - The page renders with 16 table rows.
+    - "Details" on LD FY2023-24 (FY2023-24 statement) switches the detail card, the lineage (4 facts) and the explanations. (c) shows the FY2024-25 statement's different figures.
+    - No horizontal page overflow; no new console errors (the only errors are from earlier page loads while the server was stopped).
+    - The "no verdict" line first rendered as an oversized uppercase heading and was moved into a plain sentence.
+  - Regression (snapshot script, port 8001): `/api/overview`, `/api/view/bf`, `/api/view/bof`, `/api/view/energy`, `/api/flow` and `/api/scenario/bf?…` are **identical** to the pre-2a baseline. `/api/graph` is identical to its state after step 3b (the `unit` field is not exposed by `/api/graph`).
+- **UNVERIFIED items:** phone-width layout of the new page (only overflow checked at the current pane width); no usability check with plant staff.
+- **Next step:** sub-step 6, injected-error evaluation.
 
 Baseline output (2026-12-08, Phase 0 audit): from `/api/overview` of the running app (`stream_stats` in `main.py`), `TOLERANCE_PCT = 2.0`.
 

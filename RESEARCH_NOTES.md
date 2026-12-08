@@ -1809,6 +1809,27 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
     - `train.py`: MAE 4.184. Model SHA-256 `cf45e8d1…` unchanged.
 - **Files changed:** `app/main.py` (+76 lines), `app/static/app.js` (+50 / −2).
 - **UNVERIFIED items:** no usability check with plant staff (CLAUDE.md Phase 6).
+- **Commit:** `d594d31` at 23:47.
+
+#### [2026-12-08 23:48] Push of `phase2-kg-provenance` (second push)
+- **Decision:** the user asked "Push the branch". The repository was already known to be PUBLIC (pre-push check at 22:23).
+- **Pre-push scan** of the 28 new commits (39 files, +42,297 / −145 lines):
+  - No email addresses, local user paths, keys, tokens or private-key headers in any added line (the Co-Authored-By trailer was excluded from the scan).
+  - Largest file: `results/consistency_evaluation_synthetic.json`, 980,175 B (labelled synthetic data).
+  - Data files contain only figures extracted from public Tata Steel filings, with their URLs.
+  - `docs/drafts/form_v_query_draft.md` (the unsent query) becomes publicly visible; it holds placeholders and public figures only.
+  - The source PDFs in `data/sources/` stay untracked and were not pushed.
+- **Command / output:**
+  ```
+  $ git push origin phase2-kg-provenance
+  To https://github.com/Monirupa/circuloop.git
+     7d61418..d594d31  phase2-kg-provenance -> phase2-kg-provenance
+  ```
+  Exit 0.
+- **Verified after the push:**
+  - `git ls-remote --heads origin`: `main` is still `e9077a4` (unchanged); `phase2-kg-provenance` is `d594d31`.
+  - Open pull requests: 0. Nothing was merged.
+- **Not pushed:** the commit that adds this entry (local only, like last time).
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

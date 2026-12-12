@@ -2152,6 +2152,26 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
   - Stream level: OK 27, REVIEW 23 (unrouted remainder 0–4 % by design); 0 two-reading rows.
 - **Files changed:** `app/graph/balance.py` (new), `RESEARCH_NOTES.md`.
 - **UNVERIFIED items:** the loss keyword rule (word "loss" / "losses" in the material name) is a convention chosen by Claude, not a standard.
+- **Commit:** `c5ba10d` at 16:23.
+
+#### [2026-12-12 16:24] Phase 7, step 2e — Lineage (`app/graph/lineage.py`)
+- **What was done:**
+  - **`flow_lineage(G, flow)`:** from a flow (printed fact `r<row>` or a DERIVED key), it walks back:
+    - DERIVED edges → their `derived_from` facts;
+    - any edge → the printed quantity facts entering its start node in the same period and source document, recursively, without revisiting.
+
+    It returns the path (fact id, relation, from, to, material, quantity, unit, period, basis, source, page, row, depth, how it was reached), the source facts, and the weakest basis on the path and among the source facts. The weakest basis uses **`consistency.weakest_basis`** (imported; OBSERVED > DERIVED > ASSUMED).
+  - **`dependents(G, flow)`:** the reverse. DERIVED edges built from the flow, and quantity edges downstream in the same period and source. Used by competency question 2g.
+  - An unknown flow raises KeyError (a 404 in 2f).
+- **Bug found and fixed in this step:** the first version also followed DERIVED gap edges "upstream". So the printed LD "sold" receipt (r23) got the DERIVED excess edge in its path, and its weakest basis read DERIVED. That gap is computed *from* r23's group, so this was circular. Upstream steps now follow printed facts only; DERIVED edges are reached only via `derived_from`.
+- **Checks (Tata sample, FY2021-22, FY2021-22 statement):**
+  - r23 (LD slag sold 1,533,948 t) → path r23, r24 (LD slag produced 1,614,344 t) → weakest **OBSERVED**.
+  - The DERIVED excess edge (258,912 t = 339,308 + 1,533,948 − 1,614,344) → path: itself, r24, r22, r23 → weakest on the path **DERIVED**, among source facts **OBSERVED**.
+  - Mixed basis: in a copy with r24 set to ASSUMED, r23's weakest becomes **ASSUMED**.
+  - `dependents(r24)` → the DERIVED excess, r22, r23.
+  - Synthetic: weakest ASSUMED. Unknown flow → KeyError.
+- **Files changed:** `app/graph/lineage.py` (new), `RESEARCH_NOTES.md`.
+- **UNVERIFIED items:** none new.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

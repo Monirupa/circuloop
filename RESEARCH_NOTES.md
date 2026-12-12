@@ -3222,6 +3222,15 @@ These rules were committed before `app/insights/` existed.
   - audience roles are ASSUMED.
 - **Not exercised on real data:** R8 (no upload carries 15-minute anomaly flags) and R6 (no Tata interval lies wholly away from the last value). R8 is tested on a crafted case (5f).
 - **Files changed:** `scripts/insights_report.py`, the six `results/insights_*` files (new), `app/insights/engine.py` (number format), `RESEARCH_NOTES.md`.
+- **Commit:** `4f75380` at 22:34.
+
+#### [2026-12-12 22:34] 5e — Traceability and architecture documents
+- **`docs/DESIGN_TRACEABILITY.md`:** 7 rows added.
+  - forecast walk-forward (Diaconu 2025), SHAP and plausibility (Pistorius 2024/25), the generic forecast rule (team rule), the simulation engine (Shao et al. 2024);
+  - insight rules R2 / R3 (Tamhane & Mah 1985: flow-conservation checks with tolerance), the other insight rules (team heuristics), and insights as related work (Özkurt 2026).
+  - All rows say "intended use only" and full text read **NO**. No source was added that the table did not already list. DOIs keep their UNVERIFIED status: the notes have verified none of them.
+- **`docs/ARCHITECTURE.md`:** a section "Implementation status (Phase 7 parts 3, 5 and 6)" on the simulation, forecast and insight modules, in intended-use wording.
+- **Files changed:** `docs/DESIGN_TRACEABILITY.md`, `docs/ARCHITECTURE.md`, `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

@@ -107,6 +107,22 @@ Each upload gets an id. All derived artefacts for an upload live under `uploads/
 | **Endpoints** | None of its own; it only reads `/api/sim/state`. |
 | **Rule** | The viewer computes nothing. All numbers come from the state endpoint. |
 
+## Implementation status (Phase 7 parts 3, 5 and 6, added 2026-12-12)
+
+Intended use only; papers named here are design references whose full text the team has not read (see
+`docs/DESIGN_TRACEABILITY.md`; every DOI UNVERIFIED unless the notes verified it).
+
+- **Simulation** (`app/sim/engine.py`, `scenarios.py`, `validate.py`, `state.py`, `routes.py`): simulation-based digital
+  model prototype on any upload (no live plant link). Calibration / held-out validation with fixed rules; scenarios
+  are ASSUMED differences against a paired baseline; couplings without a sourced coefficient give direction only;
+  series are summed only through a declared catalogue `part_of`.
+- **Forecast** (`app/forecast/explain.py`, `generic.py`, `routes.py`; `scripts/energy_walkforward.py`,
+  `energy_physical_checks.py`): walk-forward evaluation of the UCI energy model (fold models in `models/walkforward/`,
+  not used by the app); SHAP for the last fold; forecasts for upload series by a length rule, every output ASSUMED.
+- **Insights** (`app/insights/rules.yaml`, `engine.py`, `routes.py`): declarative rules over the platform outputs;
+  every number in an insight is traced to a source value; severity capped at review for ASSUMED or unconfirmed
+  evidence; no savings, cost or price figures; audience roles are ASSUMED labels.
+
 ## Relation to the existing single-plant app
 
 The existing dashboard (Form V slag records, UCI energy data) keeps running unchanged while the platform is built.

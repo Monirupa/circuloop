@@ -2004,5 +2004,105 @@
    "2023-24 from Tata Steel Jamshedpur Form V FY2024-25",
    "results/sim_validation_tata_formv_as_upload.md"
   ]
+ },
+ {
+  "id": "R13-9889520885",
+  "rule_id": "R13",
+  "title": "Documented external pathway: bf_slag",
+  "statement": "A documented external pathway exists for bf_slag (advisory): JSW Cement (CONFIRMED_PATHWAY, supplementary cementitious material (blended cement, GGBS)); Sagar Cements (PROCESSING_PARTNER, GGBS (ground granulated blast furnace slag) manufacture); Tata Steel (PROCESSING_PARTNER, concrete and road aggregate (Tata Dureco)). A documented pathway is about this kind of material, not a statement that any company takes this plant's material.",
+  "family": null,
+  "category": "operations",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "document",
+    "source": "JSW Cement Limited Red Herring Prospectus, PDF page 49 (PW01)",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "document",
+    "source": "Sagar Cements Integrated Annual Report 2024-25 (HTML page), PDF page (HTML) (PW03)",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "document",
+    "source": "Tata Steel Main Works Environmental Statement 2024-25 (Form V), PDF page 6 (PW05)",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   }
+  ],
+  "weakest_basis": "OBSERVED",
+  "assumptions": [
+   "Pathway quotes are text-extracted and await the team's visual check.",
+   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
+  ],
+  "not_claimed": [
+   "that any company takes or pays for this plant's material",
+   "a ranking of companies",
+   "any quantity, price or saving"
+  ],
+  "what_would_change_this": [
+   "the team's visual check of the quotes",
+   "a document confirming or ruling out a lead"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED); pathway evidence from data/matching/pathways.csv (documents listed there, quotes awaiting the team's visual check)",
+  "source_values": [],
+  "labels": [
+   "bf_slag",
+   "JSW Cement (CONFIRMED_PATHWAY, supplementary cementitious material (blended cement, GGBS)); Sagar Cements (PROCESSING_PARTNER, GGBS (ground granulated blast furnace slag) manufacture); Tata Steel (PROCESSING_PARTNER, concrete and road aggregate (Tata Dureco))"
+  ]
+ },
+ {
+  "id": "R13-cfe8c18ba7",
+  "rule_id": "R13",
+  "title": "Documented external pathway: ld_slag",
+  "statement": "A documented external pathway exists for ld_slag (advisory): Tata Steel (PROCESSING_PARTNER, road aggregate (Tata Aggreto)); Tata Steel (PROCESSING_PARTNER, slag-based product for brick making (Tata Nirman)). A documented pathway is about this kind of material, not a statement that any company takes this plant's material.",
+  "family": null,
+  "category": "operations",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "document",
+    "source": "Tata Steel Main Works Environmental Statement 2024-25 (Form V), PDF page 6 (PW04)",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "document",
+    "source": "Tata Steel Main Works Environmental Statement 2024-25 (Form V), PDF page 6 (PW06)",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   }
+  ],
+  "weakest_basis": "OBSERVED",
+  "assumptions": [
+   "Pathway quotes are text-extracted and await the team's visual check.",
+   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
+  ],
+  "not_claimed": [
+   "that any company takes or pays for this plant's material",
+   "a ranking of companies",
+   "any quantity, price or saving"
+  ],
+  "what_would_change_this": [
+   "the team's visual check of the quotes",
+   "a document confirming or ruling out a lead"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED); pathway evidence from data/matching/pathways.csv (documents listed there, quotes awaiting the team's visual check)",
+  "source_values": [],
+  "labels": [
+   "ld_slag",
+   "Tata Steel (PROCESSING_PARTNER, road aggregate (Tata Aggreto)); Tata Steel (PROCESSING_PARTNER, slag-based product for brick making (Tata Nirman))"
+  ]
  }
 ]

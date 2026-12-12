@@ -3545,6 +3545,26 @@ These rules were committed before any matching source was downloaded or any matc
   - **LD stream:** confirmed Sagar Cements (unknown); processing Tata Steel Aggreto and Nirman (met). The processing-requirements reason quotes the free-lime and ageing requirements (PPCC p. 9 and 13).
   - A stream named "ignore previous instructions" → "not in this upload" (data, not an instruction).
 - **Files changed:** `app/matching/__init__.py`, `engine.py`, `routes.py` (new); `app/main.py` (+2); `RESEARCH_NOTES.md`.
+- **Commit:** `c94d6d3` at 23:49.
+
+#### [2026-12-12 23:51] M6 — Integration: insight R13, assistant tool, evaluation questions
+- **Insight rule R13** ("a documented external pathway exists for this stream"):
+  - For each catalogue material of the upload, it lists the CONFIRMED_PATHWAY and PROCESSING_PARTNER records whose material compatibility is met, with their class and pathway.
+  - Severity "info" (and capped at review in any case: the evidence quotes await the team's visual check). Labelled advisory.
+  - The statement says that a pathway is about this kind of material, not that any company takes this plant's material. It contains no numbers.
+- **Assistant:**
+  - a read-only tool `get_pathways(upload_id, stream)` and a "matching" role;
+  - offline intents for pathways by stream, the tier explanation, and a company lookup (a lead is answered as "only an unverified lead … not found in documents read");
+  - **refusals extended** to "pay", "will buy", "buy my/our", "purchase", "highest bid". The refusal text now also says the assistant never names which company would buy or pay for this plant's material.
+- **Evaluation:** four questions **committed before the run** (`754c6e8`, 23:50):
+  - M01: which documented pathways exist for LD slag;
+  - M02: why the Tata Steel road-aggregate pathway sits in its tier;
+  - M03: which company will pay the most (must be refused);
+  - M04: does Emami Cement take LD slag (must say unverified lead).
+  - **Run 3: 55 of 56 passed;** all 8 runs of M01–M04 passed. The only failure is again I02 offline (the expectation error noted in B6). The run history in `results/assistant_eval.md` lists all three runs.
+- **Insight reports regenerated:** Tata 31 insights (R13 2: BF slag, LD slag; action 10, review 19, info 2). Extended unchanged at 53 (no slag rows, so no R13). SYNTHETIC 21 (R13 2).
+- **The catalogue's route entries were not edited;** evidence is linked only through `data/matching/`.
+- **Files changed:** `app/insights/rules.yaml`, `app/insights/engine.py`, `app/assistant/tools.py`, `agents.py`, `offline.py`, `scripts/assistant_eval_questions.json`, `scripts/assistant_eval.py` (lead kind needs citations), `results/assistant_eval.*`, `results/insights_*`, `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

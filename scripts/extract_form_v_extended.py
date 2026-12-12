@@ -35,6 +35,9 @@ from ingest.schema import COLUMNS  # noqa: E402
 
 # statement FY -> (file, url, PDF pages holding PART-D and PART-E)  [the files and URLs used in Phase 1]
 STATEMENTS = {
+    # added 2026-12-12 with approval (candidate #6); the file sits in its own download folder
+    "2019-20": ("../form_v_fy2019-20/environmental-statement-form-5-tata-steel-limited-main-works-jamshedpur-yearly-april-2019-to-march-2020.pdf",
+                "https://www.tatasteel.com/media/12685/environmental-statement-form-5-tata-steel-limited-main-works-jamshedpur-yearly-april-2019-to-march-2020.pdf", [8, 9]),
     "2020-21": ("ec-compliance-main-works-tata-steel-jamshedpur-half-yearly-april-2021-to-september-2021.pdf",
                 "https://www.tatasteel.com/media/14761/ec-compliance-main-works-tata-steel-jamshedpur-half-yearly-april-2021-to-september-2021.pdf", [90, 91]),
     "2021-22": ("1-20230531_eccr_fy23h2_tsj-works.pdf", "https://www.tatasteel.com/media/18383/1-20230531_eccr_fy23h2_tsj-works.pdf", [103, 104]),
@@ -52,7 +55,9 @@ COPIES = {   # second copies: compared only
 # approved items (printed names, compared after removing numbering, "*" and extra spaces, case-insensitive)
 TABLES = {
     "T1 mill scale": ["mill scale"],
+    "T1+T2 mill scale and mill sludge printed together": ["mill scale & mill sludge"],
     "T2 dust and sludge": ["kiln dust", "gcp sludge", "mill sludge", "zinc dust ash", "apce dust", "bod sludge",
+                           "bot sludge", "dolo & kiln dust", "process dust", "flue dust",
                            "zinc fines or dust or ash or skimming in dispersible form", "exhaust air or gas cleaning residue"],
     "T3 spent chemicals and residues": ["waste oil", "used oil", "used or spent oil", "wastes or residues containing oil",
                                         "waste grease", "tar sludge", "decanter tank tar sludge", "chrome sludge",
@@ -160,8 +165,9 @@ def parse(path, pages):
 def main():
     facts, checks, cross = [], [], []
     for fy, (fname, url, pages) in STATEMENTS.items():
-        path = SRC / fname
+        path = (SRC / fname).resolve()
         h = sha256(path)
+        fname = path.relative_to(SRC.parent).as_posix()          # e.g. form_v/<file> or form_v_fy2019-20/<file>
         src = f"Tata Steel Jamshedpur Form V FY{fy}"
         rows = parse(path, pages)
         for r in rows:
@@ -175,6 +181,10 @@ def main():
                 flags.append(f"column headers print {r['years']}, but this is the FY{fy} statement")
             if r["years"] and r["years"][0] == r["years"][1]:
                 flags.append("both column headers print the same year")
+            if key(r["item"]) == "bot sludge":
+                flags.append("printed 'BOT Sludge'; later statements print 'BOD Sludge' (kept as printed, not merged)")
+            if key(r["item"]) == "mill scale & mill sludge":
+                flags.append("mill scale and mill sludge printed as one generation row; recycling is printed separately")
             if len(r["lines"]) > 1:
                 flags.append("item spans several text lines")
             if r["unit"] == "Tons":

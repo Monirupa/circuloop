@@ -2799,6 +2799,50 @@ Order of work: the part 4 request arrived while step 3g was running. Part 3 was 
 - **Observation on the existing slag data (no result changed):** this statement's PART-E "Sold" table has **no LD slag row**. The existing 2019-20 LD sold figure comes from the FY2020-21 statement's previous-year column. To be checked on the rendered page.
 - **Status:** waiting for approval to extract the T1–T3 items from this statement.
 - **Files changed:** `data/sources_files.csv`, `data/sources_inventory.csv`, `docs/extraction_plan_A2.md` (addendum), `RESEARCH_NOTES.md`. The PDF itself is not committed (`data/sources/` is still undecided).
+- **Commit:** `ac00509` at 17:08.
+
+#### [2026-12-12 17:10] Extraction of T1–T3 from the FY2019-20 statement
+- **Approval (user, in chat):** "Yes, extract them".
+- **What was done:**
+  - **Script changes** (`scripts/extract_form_v_extended.py`):
+    - added the FY2019-20 statement: its own download folder, PDF pp. 8–9, URL as downloaded;
+    - added the older printed names: T2 "BOT Sludge", "Dolo & Kiln Dust", "Process Dust", "Flue Dust"; and a separate table "T1+T2 mill scale and mill sludge printed together" for the combined row;
+    - two flags: "BOT" kept as printed; generation of mill scale and mill sludge printed as one row;
+    - the `file` label in the outputs is now the path relative to `data/sources/` (e.g. `form_v/<file>`), because the statements now sit in two folders.
+  - Rerun: `venv\Scripts\python.exe -I scripts\extract_form_v_extended.py`.
+- **Outputs:**
+  - `data/samples/tata_formv_extended.csv`: **205 facts** (was 169; +36 from FY2019-20, all OBSERVED, text extraction only). SHA-256 `2701ed1b…`.
+  - **The 169 earlier facts are unchanged** in every column except the note, whose file label gained the `form_v/` folder (checked against `git show HEAD`).
+  - `data/form_v_visual_checks_extended.csv`: 212 rows (`3e836f9d…`).
+  - `data/form_v_extended_crosscheck.csv` (`1513ad65…`): copy checks unchanged; all identical.
+- **FY2019-20 rows (PDF p. 8 printed 6, p. 9 printed 7; columns 2018-19 and 2019-20):**
+  - PART-D generated: Waste Oil, Tar Sludge, Zinc dust Ash, Iron Oxide, Iron Hydroxide Sludge, Chrome Sludge, Waste Grease, GCP Sludge, BOT Sludge.
+  - PART-E generated: Mill Scale & Mill Sludge (combined), Dolo & Kiln Dust, Process Dust.
+  - Recycled: Mill Scale, Dolo & Kiln Dust, Flue Dust, GCP Sludge, Mill Sludge.
+  - Sold: GCP Sludge.
+  - 18 items × 2 columns, every value read; no "-" among the approved items.
+- **Cross-checks (text only):**
+  - **Combined row:** FY2019-20 "Mill Scale & Mill Sludge" 2019-20 = 1,04,081. The FY2020-21 statement's separate 2019-20 figures add to the same (1,01,599 + 2,482 = 1,04,081). This is arithmetic (DERIVED); nothing was merged.
+  - **Renamed items:** "Process Dust" = "APCE Dust" (1,76,079), "BOT Sludge" = "BOD Sludge" (288), "Dolo & Kiln Dust" = "Kiln Dust" (18,364): the same 2019-20 figures in the FY2020-21 statement under the other name. The names are kept apart, as printed.
+  - **Same item and period printed in two statements:** 63 identical, 3 differing (the same three 2023-24 values as before).
+  - **Slag on these pages vs Phase 1:** BF generated 41,55,373, LD generated 17,04,502, BF recycled 8,019, LD recycled 7,56,932 and BF sold 40,16,057 equal the Phase 1 2019-20 facts. **LD sold is not printed in this statement** (Phase 1's 11,64,258 comes from the FY2020-21 statement). Disposed BF 96,800 / LD 93,687 (2019-20) and LD 5,47,363 (2018-19) are printed. No existing fact was changed.
+- **Upload check** (`POST /api/upload` + mapping + network, port 8001, upload deleted afterwards):
+  - HTTP 200. 205 rows, **172 accepted** (OBSERVED), 33 rejected ("Tons").
+  - Warnings: 2 unit-plausibility (Chrome Sludge 2020-21) and 6 balance warnings. The balance warnings are mill scale, mill sludge and flue dust in FY2019-20, "received but nothing produced", because their generation is printed combined or not at all.
+  - **Coverage:** dust_sludge complete 2018-19 … 2023-24 (6 periods); spent_chemicals complete 2018-19 … 2023-24 (6); mill_scale complete 2019-20 … 2025-26 (7). All OBSERVED.
+  - Still none in this upload: byproduct_gases, waste_heat, internal_scrap, refractory, process_water (and the slags, which are in the other sample).
+  - **Unmatched materials:** BOD Sludge, BOT Sludge, Chrome Sludge, Dolo & Kiln Dust, Iron Hydroxide Sludge, Iron Oxide, Kiln Dust, Mill Scale & Mill Sludge, Mill Sludge, Process Dust, Waste Grease, Zinc dust Ash.
+  - **Stream balance, FY2019-20 statement:**
+    - GCP sludge 2018-19: reading A 10.47 %, B 81.58 %, REVIEW;
+    - GCP sludge 2019-20: reading A 18.05 %, B 96.38 %, REVIEW (generated 5,35,499; recycled 4,19,444; sold 19,390);
+    - Dolo & Kiln Dust: −0.63 % and −0.23 %, OK.
+- **Final checks:** 37 tests OK; regression snapshot (`reg_p7e`) 23 / 23 identical; `data/kg.json` unchanged; `uploads/` empty.
+- **Files changed:** `scripts/extract_form_v_extended.py`, `data/samples/tata_formv_extended.csv`, `data/form_v_visual_checks_extended.csv`, `data/form_v_extended_crosscheck.csv`, `RESEARCH_NOTES.md`.
+- **UNVERIFIED:**
+  - all 36 new values (visual check pending with the team);
+  - whether "BOT" is a misprint of "BOD";
+  - whether "Process Dust" is the same category as "APCE Dust";
+  - why the FY2019-20 statement has no LD slag sold row.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

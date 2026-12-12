@@ -3041,6 +3041,20 @@ These rules were committed before `scripts/energy_walkforward.py`, `energy_physi
 - **Anomaly rule** (|error| > 2 × inner-validation MAE): flag rate **12.4 % to 22.1 % per fold** (A). That means the rule fires on roughly one reading in six. **It is too loose to be a useful alarm.** No labels exist, so no detection rate is claimed.
 - **Rule violations:** none. Every hyperparameter was chosen on inner validation inside the fold's training rows (an assertion checks that training precedes testing), and the grid was the one logged in B1.
 - **Files changed:** `scripts/energy_walkforward.py`, `results/energy_walkforward.md`, `.csv`, `results/energy_walkforward_folds.json` (new); `RESEARCH_NOTES.md`.
+- **Commit:** `14f57b1` at 21:13.
+
+#### [2026-12-12 21:13] B4 — Plausibility checks on the held-out folds
+- **Command:** `venv\Scripts\python.exe -I scripts\energy_physical_checks.py` → `results/energy_physical_checks.md` (`f760f1af…`) and `.json` (`e248ba2d…`). Only relationships the data's own columns support were checked.
+- **Forecasts:**
+  - **Negative forecasts:** A 3 of 20,965 (fold 1: 2, minimum −2.20; fold 5: 1, minimum −4.43); B 2 (folds 2 and 5). **This is a violation, reported and not clipped:** the boosting model has no floor at 0.
+  - **Above the training maximum:** 0 in every fold.
+  - **Below the training minimum:** A 50 / 146 / 17 / 3 / 1 per fold; B 8 / 4 / 23 / 25 / 1.
+  - **Daily profile** (mean per hour over all test blocks): correlation actual vs forecast 1.000 (A weekday) and 0.998 (weekend); largest gap 2.74 kWh at hour 17 (A weekday). B is similar.
+- **Column relationships tested on the data (not on forecasts, which predict kWh only):**
+  - Power factor = 100 × kWh / √(kWh² + kVarh²) holds on **35,039 of 35,039** rows within 0.5 points, for both the lagging and the leading columns (largest difference 0.00). The dataset's power-factor columns are therefore computed from its kWh and kVarh columns. This fits the leakage reason for excluding them.
+  - CO2 / kWh is not constant: 414 distinct values (6 d.p.), and CO2 = 0 on 59.9 % of rows with kWh > 0.
+  - NSM equals the seconds since the printed midnight on all 35,040 rows, including the 365 00:00 rows (NSM = 0). **NSM follows the label and does not settle the 00:00 question.**
+- **Files changed:** `scripts/energy_physical_checks.py`, `results/energy_physical_checks.md`, `.json` (new); `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

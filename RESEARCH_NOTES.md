@@ -2859,6 +2859,32 @@ Order of work: the part 4 request arrived while step 3g was running. Part 3 was 
   - `README.md` gains a section "Source PDFs (not in git)": PowerShell commands to re-download each file from `data/sources_files.csv` and compare its SHA-256; what a mismatch means; the duplicate file; the Galudih file.
   - The README hash check run here gives **13 / 13 OK**.
 - **Files changed:** `.gitignore`, `scripts/inventory_sources.py`, `data/sources_inventory.csv`, `data/sources_files.csv`, `README.md`, `RESEARCH_NOTES.md`.
+- **Commit:** `5c9cbb1`. Git dated it 20:38 because of a pause between these two steps.
+
+#### [2026-12-12 20:40] Item 2: unit-override option in the mapping step ("Tons" is never tonnes by default)
+- **What was done:**
+  - **Request format:** `POST /api/upload/{id}/mapping` accepts an optional `"unit_overrides": {"<unit as printed>": {"to", "assumption", "confirmed_by"}}`.
+  - **Checks** (`ingest.mapping.check_unit_overrides`; HTTP 400 otherwise): all three texts are required and non-empty (**confirmed_by required**); `to` must itself be an accepted, unambiguous unit; no unknown keys; no duplicate units.
+  - **Without an override:** behaviour is unchanged, and the "Tons" rows are rejected as before.
+  - **With an override:**
+    - matching rows (by the normalised printed unit) are read in the stated unit;
+    - **basis stays as printed**;
+    - the row note gains "unit assumed (UNVERIFIED): printed 'Tons' read as 't' (<assumption>); confirmed by <name>".
+  - **Stored with the upload:** the override is saved in `uploads/<id>/mapping.json`.
+  - **Quality report:** a new `unit_overrides` section (printed unit, target, assumption, confirmed_by, rows affected, status "unit assumed (UNVERIFIED)") and one `unit_assumed` warning per override. `violations_by_validator` gains a `unit_assumed` count; it is 0 for every upload without overrides.
+  - **Short-ton statement in the report:** "If 'Tons' meant US short tons (1 short ton = 0.90718474 t, exact by definition), every affected value would be 9.28 % lower (about 10 %)." The factor is the legal definition (2000 lb × 0.45359237 kg/lb); 1 − 0.90718474 = 0.09281526.
+- **Tests:** `tests/test_unit_override.py` (5 tests):
+  - rejected without an override;
+  - accepted with one (quantity unchanged, unit t, basis OBSERVED kept), with the note present;
+  - confirmed_by required (missing or blank → error; an unaccepted target unit → error);
+  - the report shows the override, the rows affected and the 9.28 % short-ton effect;
+  - the override is stored in `mapping.json`, and an override without confirmed_by fails at the store level.
+- **Endpoint check** (port 8001, extended sample; the upload was deleted afterwards):
+  - no override → 200, 172 accepted / 33 rejected (as before);
+  - override without confirmed_by → **400** "'confirmed_by' is required";
+  - override confirmed (with the label "TEST RUN (not a team confirmation)") → 200, **205 accepted / 0 rejected**, `unit_assumed` 1, 33 rows affected, and 33 canonical rows carrying "unit assumed (UNVERIFIED)".
+- **No override was committed or applied to any stored data.** Whether "Tons" means metric tonnes remains a decision for a named person.
+- **Files changed:** `app/ingest/mapping.py`, `app/ingest/quality.py`, `app/ingest/store.py`, `app/ingest/api.py` (docstring), `tests/test_unit_override.py` (new), `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

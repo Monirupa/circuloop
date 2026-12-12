@@ -25,13 +25,21 @@ from consistency import TOLERANCE_PCT, UNIT_RATIO   # same thresholds as the exi
 from .mapping import USER_UPLOAD
 
 
+def unit_key_lower(u):
+    return "".join(str(u).split()).lower()
+
+
 def _median(v):
     v = sorted(v)
     n = len(v)
     return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2
 
 
-def quality_report(facts, rejected, assumed, rows_total, tolerance=TOLERANCE_PCT, unit_ratio=UNIT_RATIO):
+SHORT_TON_T = 0.90718474   # 1 US short ton = 2000 lb x 0.45359237 kg/lb, exact by definition
+
+
+def quality_report(facts, rejected, assumed, rows_total, tolerance=TOLERANCE_PCT, unit_ratio=UNIT_RATIO,
+                   unit_overrides=None, override_log=None):
     rows = [f.model_dump() for f in facts]
     viol = []
     # provenance: every fact has source_doc and basis (guaranteed by the schema); list user-upload / ASSUMED rows,
@@ -85,6 +93,18 @@ def quality_report(facts, rejected, assumed, rows_total, tolerance=TOLERANCE_PCT
         balance.append({"source_doc": src, "period": period, "material": material, "unit": unit, "produced": f["out"],
                         "received": f["in"], "stock": f["stock"], "gap": gap, "gap_pct": pct,
                         "status": "OK" if abs(pct) <= tolerance else "REVIEW"})
+    # unit overrides confirmed by a person: shown, never hidden
+    ov_rows = []
+    for o in (unit_overrides or {}).values():
+        n = sum(1 for x in (override_log or []) if x["printed"] == o["printed"])
+        item = {**o, "rows_affected": n, "status": "unit assumed (UNVERIFIED)"}
+        if unit_key_lower(o["printed"]) in ("ton", "tons") and o["to"].strip().lower() in ("t", "tonne", "tonnes"):
+            item["if_short_tons"] = (f"If '{o['printed']}' meant US short tons (1 short ton = {SHORT_TON_T} t, exact by definition), "
+                                     f"every affected value would be {100 * (1 - SHORT_TON_T):.2f} % lower (about 10 %).")
+        ov_rows.append(item)
+        viol.append({"validator": "unit_assumed", "severity": "warning",
+                     "message": f"unit '{o['printed']}' read as '{o['to']}' on {n} rows ({o['assumption']}; confirmed by "
+                                f"{o['confirmed_by']}): unit assumed (UNVERIFIED)" + (f". {item['if_short_tons']}" if 'if_short_tons' in item else "")})
     by = defaultdict(int)
     for v in viol:
         by[v["validator"]] += 1
@@ -94,8 +114,9 @@ def quality_report(facts, rejected, assumed, rows_total, tolerance=TOLERANCE_PCT
         "basis_counts": {b: sum(r["basis"] == b for r in rows) for b in ("OBSERVED", "DERIVED", "ASSUMED")},
         "user_upload_source_rows": sum(r["source_doc"] == USER_UPLOAD for r in rows),
         "violations": viol,
-        "violations_by_validator": {k: by.get(k, 0) for k in ("provenance", "non_negative", "unit", "unit_plausibility", "balance", "parse")},
+        "violations_by_validator": {k: by.get(k, 0) for k in ("provenance", "non_negative", "unit", "unit_plausibility", "balance", "parse", "unit_assumed")},
         "balance": balance, "balance_flagged": sum(b["status"] == "REVIEW" for b in balance),
+        "unit_overrides": ov_rows,
         "thresholds": {"tolerance_pct": tolerance, "unit_ratio": unit_ratio},
         "notes": ["Balance is checked per source document, period, material and unit: produced (direction out) vs received (in) and stock. "
                   "A flagged row asks for a records review; it is not a violation.",

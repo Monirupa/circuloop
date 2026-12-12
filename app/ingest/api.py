@@ -1,8 +1,9 @@
 """Upload endpoints (added to the app with include_router; existing endpoints are untouched).
 
 POST /api/upload                 multipart file (CSV or XLSX) -> id, columns, preview, suggested mapping
-POST /api/upload/{id}/mapping    JSON mapping {"fields": {field: {"column": ..., "constant": ...}}}
-                                 -> canonical facts count and quality report
+POST /api/upload/{id}/mapping    JSON mapping {"fields": {field: {"column": ..., "constant": ...}},
+                                 optional "unit_overrides": {printed unit: {to, assumption, confirmed_by}}}
+                                 -> canonical facts count and quality report (400 if an override lacks confirmed_by)
 """
 from fastapi import APIRouter, Body, File, HTTPException, UploadFile
 

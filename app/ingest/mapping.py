@@ -6,12 +6,17 @@ A mapping has one entry per canonical field: {"column": <upload column or null>,
 Missing provenance: if no source_doc is given for a row, it becomes source_doc="user upload" and basis="ASSUMED",
 and the row is listed in the quality report. A row claiming OBSERVED or DERIVED without a source_doc is
 downgraded to ASSUMED and listed as such.
+
+Unit overrides (optional, decided by a person): {"unit_overrides": {"<unit as printed>": {"to": "<accepted unit>",
+"assumption": "<why>", "confirmed_by": "<name>"}}}. Without an override an ambiguous unit (e.g. "Tons") is rejected as
+before. With one, the matching rows are read in the stated unit, their basis stays as printed, and their note says
+"unit assumed (UNVERIFIED)". confirmed_by is required. The override is stored with the upload and shown in the report.
 """
 import re
 
 from pydantic import ValidationError
 
-from .schema import COLUMNS, RawFact, UnitError, unit_key, UNIT_TABLE
+from .schema import COLUMNS, RawFact, UnitError, normalise, unit_key, UNIT_TABLE
 
 USER_UPLOAD = "user upload"
 
@@ -91,11 +96,40 @@ def _quantity(v):
     return float(s)
 
 
-def apply_mapping(rows, mapping):
+def check_unit_overrides(ov):
+    """Validate unit overrides; returns {unit_key(printed): {printed, to, assumption, confirmed_by}}. ValueError if bad."""
+    if ov in (None, {}):
+        return {}
+    if not isinstance(ov, dict):
+        raise ValueError("unit_overrides must be an object {printed unit: {to, assumption, confirmed_by}}")
+    out = {}
+    for printed, spec in ov.items():
+        if not isinstance(spec, dict):
+            raise ValueError(f"unit override for {printed!r} must be an object {{to, assumption, confirmed_by}}")
+        extra = set(spec) - {"to", "assumption", "confirmed_by"}
+        if extra:
+            raise ValueError(f"unit override for {printed!r}: unknown keys {sorted(extra)}")
+        for k in ("to", "assumption", "confirmed_by"):
+            if not isinstance(spec.get(k), str) or not spec[k].strip():
+                raise ValueError(f"unit override for {printed!r}: '{k}' is required (a non-empty text)")
+        try:
+            normalise(1.0, spec["to"])
+        except UnitError as e:
+            raise ValueError(f"unit override for {printed!r}: target {e}")
+        key = unit_key(printed)
+        if key in out:
+            raise ValueError(f"unit override for {printed!r} given twice")
+        out[key] = {"printed": printed, "to": spec["to"].strip(), "assumption": spec["assumption"].strip(),
+                    "confirmed_by": spec["confirmed_by"].strip()}
+    return out
+
+
+def apply_mapping(rows, mapping, override_log=None):
     """rows: list of dicts (upload rows). mapping: {"fields": {...}} or {field: spec}.
     Returns (facts, rejected, assumed): canonical facts; rejected rows with reasons; rows given basis ASSUMED
     because provenance was missing."""
-    fields = mapping.get("fields", mapping)
+    overrides = check_unit_overrides(mapping.get("unit_overrides"))
+    fields = {k: v for k, v in mapping.get("fields", mapping).items() if k != "unit_overrides"}
     missing = [f for f in ("period", "process_id", "material", "direction", "quantity", "unit")
                if not fields.get(f) or (fields[f].get("column") is None and fields[f].get("constant") in (None, ""))]
     if missing:
@@ -119,6 +153,14 @@ def apply_mapping(rows, mapping):
         elif rec["source_doc"] == USER_UPLOAD and str(rec["basis"]).upper() != "ASSUMED":
             why = f"basis {rec['basis']} without a source document"
             rec["basis"] = "ASSUMED"
+        ov = overrides.get(unit_key(rec["unit"])) if rec.get("unit") not in (None, "") else None
+        if ov:
+            msg = (f"unit assumed (UNVERIFIED): printed '{rec['unit']}' read as '{ov['to']}' ({ov['assumption']}); "
+                   f"confirmed by {ov['confirmed_by']}")
+            rec["unit"] = ov["to"]
+            rec["note"] = f"{rec['note']}; {msg}" if rec.get("note") else msg
+            if override_log is not None:
+                override_log.append({"line": i, "printed": ov["printed"]})
         try:
             fact = RawFact(**rec).to_fact()
         except UnitError as e:

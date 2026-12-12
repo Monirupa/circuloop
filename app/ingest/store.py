@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .mapping import apply_mapping, suggest_mapping
+from .mapping import apply_mapping, check_unit_overrides, suggest_mapping
 from .quality import quality_report
 from .schema import COLUMNS
 
@@ -73,8 +73,10 @@ def apply_upload_mapping(upload_id, mapping):
     d = _dir(upload_id)
     meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
     rows, _ = read_table(d / meta["saved_as"])
-    facts, rejected, assumed = apply_mapping(rows, mapping)
-    report = quality_report(facts, rejected, assumed, len(rows))
+    log = []
+    facts, rejected, assumed = apply_mapping(rows, mapping, override_log=log)
+    report = quality_report(facts, rejected, assumed, len(rows),
+                            unit_overrides=check_unit_overrides(mapping.get("unit_overrides")), override_log=log)
     (d / "mapping.json").write_text(json.dumps(mapping, indent=1), encoding="utf-8")
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=COLUMNS)

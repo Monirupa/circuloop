@@ -3490,6 +3490,40 @@ These rules were committed before any matching source was downloaded or any matc
 
   **Waiting for the user's approval before any download.**
 - **Files changed:** `scripts/inventory_sources.py`, `data/sources_files.csv`, `data/sources_inventory.csv`, `docs/candidate_sources.md`, `RESEARCH_NOTES.md`.
+- **Commit:** `394fc53` at 23:42.
+
+#### [2026-12-12 23:48] M3 — Passages, pathway records, quote verifier
+- **`scripts/matching_build.py`:** reads the named page ±2 of each PDF in full, plus a keyword search (the lead names; slag, GGBS, cement, sinter, mill scale, aggregate, free lime, ageing / weathering, granulated) over each document. The Sagar HTML is read as visible text.
+  - Output: `data/matching/candidate_passages.csv`, 900 passages (JSW RHP 659, PPCC 225, Tata 8, Sagar 8).
+  - **Extraction mode:** first `-layout`, then switched to `pdftotext -raw`, because `-layout` split the Tata PART-F sentences across columns and no quote could be matched. Printed page numbers come from the `-layout` footer.
+  - **This file is git-ignored:** it holds long passages (up to 600 characters) of the documents, and the repository is public. It is regenerable. Only short quotes are committed.
+- **Pathway records** (`data/matching/pathways.csv`, 18 rows), written by Claude from the passages; SHA-256 values computed from the files.
+
+  | Id | Company | Material | Pathway | Class | Source (PDF / printed page) |
+  |---|---|---|---|---|---|
+  | PW01 | JSW Cement | BF slag | blended cement, GGBS | CONFIRMED_PATHWAY | JSW Cement RHP p. 49 / 45 |
+  | PW02 | Sagar Cements | slag (type not stated) | industrial waste used in cement making | CONFIRMED_PATHWAY | Sagar IR 2024-25 HTML |
+  | PW03 | Sagar Cements | granulated BF slag | GGBS manufacture | PROCESSING_PARTNER | Sagar IR 2024-25 HTML ("contract manufacturing" reading UNVERIFIED) |
+  | PW04 | Tata Steel | LD (BOF) slag | road aggregate (Tata Aggreto) | PROCESSING_PARTNER | Tata ES FY2024-25 p. 6 / 5 |
+  | PW05 | Tata Steel | BF slag | concrete and road aggregate (Tata Dureco) | PROCESSING_PARTNER | Tata ES FY2024-25 p. 6 / 5 |
+  | PW06 | Tata Steel | LD (BOF) slag | brick-making product (Tata Nirman) | PROCESSING_PARTNER | Tata ES FY2024-25 p. 6 / 5 |
+  | PW07–PW10 | UltraTech Cement, Dalmia Bharat, Nuvoco Vistas, ACC | BF slag | cement making | POTENTIAL_RECIPIENT | RHP p. 236 / 232 (capacity table); ACC p. 217 / 213 (sales-volume note) |
+  | LD-… | JSW Bengal, Emami Cement, FSNL, L&T, IRB Infrastructure, SAIL, RINL, JSW Steel | — | — | UNVERIFIED_LEAD | "not found in documents read". SAIL, RINL and JSW Steel are found only as slag generators / suppliers (PPCC p. 20 and 22; RHP p. 49–50, 252), not as recipients. |
+
+  Sagar Cements is not in the lead list; it was found in an approved document. JSW Cement's own record notes that its slag is sourced mostly from JSW Group plants under contracts. **That is not evidence that it takes any other plant's slag.**
+- **`data/matching/specs.csv`** (2 rows, only from a document):
+  - LD (SMS) slag: use limited by "High Free lime content" (PPCC p. 9; no numeric limit stated);
+  - BOF slag: "stabilized through natural ageing or weathering" (PPCC p. 13; no duration stated).
+- **`data/matching/material_pathway_rules.csv`** (5 rows):
+  - BF slag → cement making, and → aggregate (PPCC p. 9);
+  - BF slag → railway ballast / cement industries (Tata ES p. 6);
+  - LD (BOF) slag → road aggregate (Tata ES p. 6);
+  - granulated BF slag → GGBS / blended cement (RHP p. 49).
+  - **Fix:** a first draft attached an ageing condition from another document to the Tata road-aggregate rule. It was removed, because a condition must come from the quoted source.
+- **`scripts/verify_pathway_quotes.py`:** every quote appears in its cited page text (whitespace normalised) and has ≤ 25 words; the required fields are present (PDF pages blank only for the HTML source); each SHA-256 equals the file; every lead carries "not found in documents read". It exits 1 on failure. **Result: verified.**
+- **`data/matching/pathway_visual_checks.csv`:** the 10 evidence records (all except the leads), with visual_check "pending (team)". **Claude has checked none.**
+- **No price, cost, purchase or volume-purchase language** is used in any quote or note. Passages about JSW Cement's supply contracts were deliberately not quoted.
+- **Files changed:** `scripts/matching_build.py`, `scripts/verify_pathway_quotes.py`, `data/matching/pathways.csv`, `specs.csv`, `material_pathway_rules.csv`, `pathway_visual_checks.csv` (new); `.gitignore`; `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

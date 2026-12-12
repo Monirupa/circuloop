@@ -10,3 +10,5 @@ uploads/
 # Public source PDFs (Tata Steel filings): re-download them and check the SHA-256 in data/sources_files.csv (README)
 data/sources/
 models/walkforward/
+# long document passages (regenerable with scripts/matching_build.py); only short quotes are committed
+data/matching/candidate_passages.csv

@@ -3460,6 +3460,36 @@ These rules were committed before any matching source was downloaded or any matc
 - **Downloads:** the user approved four sources (the FY2024-25 statement already on disk; JSW Cement RHP; Sagar Cements Integrated Report 2024-25; the Puducherry PCC guidelines on iron and steel slag). Only these are fetched. For each: size from the server headers first; its own folder under `data/sources/` (git-ignored); PDF header check; URL, size and SHA-256 recorded. Only the named page ±2 and a keyword search are read. Other leads are listed with size and URL only, and the user is asked before any download.
 - **The catalogue's existing route entries and their ASSUMED basis are not edited;** evidence is linked through new files only.
 - **Rule violations:** none (no data work yet).
+- **Commit:** `a5c8010` at 23:39.
+
+#### [2026-12-12 23:42] M2 — Sources downloaded (user-approved) and inventoried
+- **Headers first:**
+  - **JSW Cement RHP:** 200, PDF, 12,353,149 bytes, Last-Modified 24 Aug 2026.
+  - **Sagar Cements Integrated Report 2024-25 page:** 200, **HTML**, 288,822 bytes.
+  - **Puducherry PCC slag guidelines:** the header-only request returned **404**. A 1 KB ranged GET returned 206 `application/pdf`, and a full GET (headers kept) returned 200 PDF, 958,937 bytes. The server refuses header-only requests.
+  - The first header attempt was interrupted; it was rerun one URL at a time.
+- **Downloads,** each into a new folder under `data/sources/` (git-ignored, checked):
+
+  | Source | Folder | Bytes | Start of file | SHA-256 |
+  |---|---|---|---|---|
+  | JSW Cement RHP | `jsw_cement_rhp/` | 12,353,149 | `%PDF-1.7`; 774 pages | `50844b88dd3481d495d7c50d03785dcbdeddcc3cc82b1aa6633ecc729a34ca4a` |
+  | Puducherry PCC guidelines | `ppcc_slag_guidelines/` | 958,937 | **`<html>`**: the server prepends a 129-byte HTML wrapper; `%PDF-1.5` starts at byte 129; 27 pages; pdftotext reads it. Kept exactly as served. | `291dff306114d7fdd564e898da7d829eeb4bce311a3df638031879ff8e34f269` |
+  | Sagar Cements IR 2024-25 | `sagar_ir_2024_25/index.html` | 288,822 | `<!DOCTYPE` (HTML) | `e093231b8f9ce344efb30291004cb7293374dc67ce0646875a58f48b66573dee` |
+
+- **Sagar Cements: HTML, not PDF.** It was read as visible text (scripts and styles removed; 4,769 words), and only the approved page was read. It mentions "Slag consumed" and "Contract Manufacturing (GGBS)", and names no steel company. The full report (`assets/pdf/SCL-Integrated-Report-FY-2024-25.pdf`) and 31 other section PDFs are linked; **none was downloaded**.
+- **Tata FY2024-25 statement:** the copy already on disk is used (`form_v/es_fy25_tsj-main-works_s.pdf`, `c8cb73d8…`).
+- **Inventory:** the three URLs were added to `scripts/inventory_sources.py` (the Puducherry URL is stored decoded, so that its last segment equals the file name), and the script was rerun.
+  - `data/sources_files.csv` gains the 3 files; `data/sources_inventory.csv` gains 415 heading-match rows (numbers masked).
+  - **The inventory's keyword scan reads the text of every page** of each PDF, including all 774 pages of the RHP, to match its topic keywords. Values are masked, and no passage was used from it. This goes beyond "the named page ±2 plus a keyword search" only in that the scan covers all pages. It is recorded here as a deviation.
+- **Visible restrictions:** none noticed on the downloaded files. Site terms were not checked (as instructed).
+- **Other leads:** none is on disk. Each was listed in `docs/candidate_sources.md` with its URL and size from server headers (nothing downloaded):
+  - Ministry of Steel page (HTML, 123,430 bytes);
+  - Tata Steel IR 2022-23 (PDF, 14,850,049 bytes);
+  - JSW Steel AR 2024-25 waste page (HTML, 17,259 bytes);
+  - Tata Steel EC report Apr–Sep 2020 and JSW Raigarh EC report Oct 2024 – Mar 2025: no direct file URL found, only listing pages.
+
+  **Waiting for the user's approval before any download.**
+- **Files changed:** `scripts/inventory_sources.py`, `data/sources_files.csv`, `data/sources_inventory.csv`, `docs/candidate_sources.md`, `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

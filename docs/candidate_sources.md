@@ -41,3 +41,19 @@ labelled by its source and level in every table, and must never be merged with M
 1. #6 (same plant, same format: extends A3 one year back; lowest risk).
 2. #1 and #3 (company-level water, waste, gas and WHR figures; labelled company-level, never mixed with Main Works).
 3. #11 / #13 only for literature bands, each with a page reference before any band is added to the catalogue.
+
+## Matching leads (Phase 7 part 8, M2) - none downloaded; approval needed before any download
+
+These came from another assistant's text; they are leads only. None is on disk (checked 2026-12-12). Sizes from
+server headers only; nothing was downloaded or read.
+
+| Lead | URL found | Size (server header) | Note |
+|---|---|---|---|
+| Ministry of Steel, "Energy and Environment Management in Iron & Steel sector" | https://steel.gov.in/energy-and-environment-management-iron-steel-sector | 123,430 bytes (HTML) | Web page |
+| Tata Steel EC compliance report, Works Jamshedpur, April to September 2020 (lead says page 41) | No direct PDF URL found; listed on https://www.origin.tatasteel.com/corporate/our-organisation/environment/environment-compliance-reports/ | unknown (no file URL) | The listing page shows the report dated November 30, 2020 (search snippet) |
+| Tata Steel Integrated Report & Annual Accounts 2022-23 (lead says page 137) | https://www.tatasteel.com/investors/integrated-report-2022-23/tata-steel-ir-2022-23.pdf | 14,850,049 bytes (PDF) | |
+| JSW Steel Raigarh six-monthly EC compliance report, Oct 2024 to Mar 2025 (lead says page 16) | No direct PDF URL found; listed on https://www.jswsteel.in/investors/environmental-clearances | unknown (no file URL) | |
+| JSW Steel Annual Report 2024-25, waste page | https://www.jswsteel.in/jsw-steel-annual-report-2024-25/waste.html | 17,259 bytes (HTML) | Also listed as candidate #10 above |
+
+The Sagar Cements Integrated Report 2024-25 page links its full report as a PDF
+(`assets/pdf/SCL-Integrated-Report-FY-2024-25.pdf`); only the approved HTML page was read.

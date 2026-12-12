@@ -19,6 +19,8 @@ processes:
     name: Blast furnace slag
     producing_unit: blast furnace
     production_driver: hot_metal
+    # declared part-of (summed into one series): the later Form V split of BF slag (user decision 2026-12-12)
+    part_of: {granulated bf slag: bf slag, air cooled bf slag: bf slag, gbf slag: bf slag, acbf slag: bf slag}
     inputs: [iron ore, sinter, pellets, coke, fluxes]
     outputs: [hot metal, BF slag]
     match:

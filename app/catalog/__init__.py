@@ -71,6 +71,9 @@ class Process(BaseModel):
     # key, so they never satisfy a data field, are never merged with another name into one series, and say nothing
     # about two names being the same item.
     family_aliases: List[str] = []
+    # declared part-of relations (user decision 2026-12-12): {child printed name: parent printed name}, both in one match
+    # list of this family. Only these are summed into one series; every other printed name is its own series.
+    part_of: Dict[str, str] = {}
 
     @model_validator(mode="after")
     def _rules(self):
@@ -81,6 +84,12 @@ class Process(BaseModel):
         for f in self.data_fields_needed:
             if f.material not in self.match:
                 raise ValueError(f"{self.id}: data field material {f.material!r} has no match list")
+        names = {k: {" ".join(re.sub(r"[^a-z0-9]+", " ", n.lower()).split()) for n in v} for k, v in self.match.items()}
+        for child, parent in self.part_of.items():
+            c = " ".join(re.sub(r"[^a-z0-9]+", " ", child.lower()).split())
+            q = " ".join(re.sub(r"[^a-z0-9]+", " ", parent.lower()).split())
+            if not any(c in v and q in v for v in names.values()):
+                raise ValueError(f"{self.id}: part_of {child!r} -> {parent!r} must name two match names of one material")
         if self.production_driver is not None and self.production_driver not in self.match:
             raise ValueError(f"{self.id}: production_driver {self.production_driver!r} has no match list")
         return self

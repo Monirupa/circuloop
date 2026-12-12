@@ -2948,7 +2948,7 @@ Order of work: the part 4 request arrived while step 3g was running. Part 3 was 
 
 ### Phase 7 (part 5) — Answers on names and series; forecasting upgrade
 
-#### [2026-12-12 20:46] A1 — Unclear names stay unmatched, shown as an "unclassified" group
+#### [2026-12-12 21:07] A1 — Unclear names stay unmatched, shown as an "unclassified" group
 - **User decision:** no aliases for Mill Sludge, BOD Sludge, BOT Sludge, Chrome Sludge, Iron Hydroxide Sludge, Iron Oxide, Mill Scale & Mill Sludge, Zinc dust Ash and the zinc fines item.
 - **What was done:** in `app/graph/builder.py`, every unmatched material is linked to one node `group:unclassified` ("unclassified (no catalogue family; needs a domain expert)") by an IN_GROUP edge.
   - It stays in `unmatched["materials"]`, keeps its facts, and gets no family. `graph["unclassified"]` lists the names.
@@ -2957,6 +2957,26 @@ Order of work: the part 4 request arrived while step 3g was running. Part 3 was 
   - `scripts/network_competency_questions.py` rerun: `results/` unchanged. 46 tests OK.
 - **To do (domain expert):** classify these names into catalogue families. Until then they are "unclassified".
 - **Files changed:** `app/graph/builder.py`, `app/graph/routes.py`, `RESEARCH_NOTES.md`.
+- **Correction:** this heading first said 20:46, a time Claude wrote without reading the clock (a breach of the logging rule). It is now set to the commit time, 21:07 (`b0cb16c`). From here on, every heading time is read with `date` before the entry is written.
+
+#### [2026-12-12 21:09] A2 — Series are summed only through a declared catalogue `part_of`
+- **User decision:** differently named items form one series only where the catalogue declares a part_of relation. Otherwise every printed name is its own series. Family-level totals may be shown only as "sum of listed items", never as a fitted series.
+- **What was done:**
+  - **Catalogue:** new field `part_of: {child printed name: parent printed name}`. The loader checks that both names are match names of the same material. It is set only for bf_slag: granulated / air cooled / gbf / acbf slag are parts of "bf slag" (the later Form V split).
+  - **Engine** (`app/sim/engine.py`):
+    - each material's series root = its declared parent, else itself;
+    - the stream id stays `<family>:<key>` when that key has one series in the upload; otherwise it becomes `<family>:<key>:<printed name>`.
+    - Family-only aliases and unmatched names were already their own series.
+  - No family total is computed or fitted anywhere.
+- **Reproduction (required; must be exact):** Tata routing validation, normal / lognormal / baseline 1 / baseline 2:
+  - BF sold 3.2 / 3.3 / 3.7 / 3.7 and 1.0 / 1.0 / 3.2 / 1.1;
+  - LD all routes 148.0 / 139.7 / 61.8 / 68.3 and 155.1 / 146.4 / 61.7 / 71.9;
+  - BF all routes 8.5 and 16.2; BF recycled 18.9 / 46.4; LD recycled 275.4 / 292.7; LD sold 20.6 / 17.4.
+
+  **All equal to `results/simulation_validation.md`. No revert was needed.** The BF series still holds BF slag + Granulated + Air-cooled (2024-25 generated = 40,46,649 + 2,70,519).
+- **Effect on the extended sample:** GCP Sludge, APCE Dust and Flue Dust are now 3 series (`dust_sludge:dust_sludge:<name>`), and Waste Oil, Used Oil and Tar Sludge are 3. The synthetic sample's ids are unchanged (one name per key).
+- **Tests:** `tests/test_series_grouping.py` (3 tests): the BF split sums; three dust series and three oil series; a single series keeps its id. The Tata reproduction test in `tests/test_sim.py` still passes. **49 tests OK.** `results/` unchanged.
+- **Files changed:** `app/catalog/__init__.py`, `app/catalog/processes.yaml`, `app/sim/engine.py`, `tests/test_series_grouping.py` (new), `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

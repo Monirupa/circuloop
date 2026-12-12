@@ -4,7 +4,8 @@ Not a digital twin: there is no live plant link. Rules fixed before this code: R
 
   split       first max(3, ceil(0.4 n)) periods = calibration, the rest = validation (time order, natural sort);
               fewer than 2 validation periods -> "not validated" (scenario runs allowed, marked UNVALIDATED)
-  streams     all materials matching one catalogue material key form one stream (unmatched material = own stream);
+  streams     one stream per printed name, except names joined by a declared catalogue part_of (e.g. the BF slag
+              split); the id is <family>:<key> when the key has one series in the upload, else <family>:<key>:<name>;
               generated = printed PRODUCES tonnes; routes = receiving process_ids (RECEIVES / EXPORTS)
   versions    a stream-period printed differently in two source documents has two versions; every version is run,
               none is chosen; results are grouped into version sets (one consistent time series each)
@@ -64,10 +65,32 @@ def assert_calibration_only(periods_used, split):
 
 
 # ----------------------------------------------------------------------------- streams from the network
-def _stream_base(G, material):
+def _series_roots(G, cat):
+    """A material's series root: its declared part_of parent, else itself (user decision 2026-12-12: no grouping
+    without a declared part_of). Returns {material: (root norm, root label)} and {(family, key): set of root norms}."""
+    from graph.builder import norm
+    part = {(p.id, norm(c)): par for p in cat.processes for c, par in p.part_of.items()}
+    roots, per_key = {}, defaultdict(set)
+    for _, a in G.nodes(data=True):
+        if a.get("kind") == "stream" and a.get("family") and a.get("material_key"):
+            m = a["label"]
+            parent = part.get((a["family"], norm(m)))
+            r = norm(parent) if parent else norm(m)
+            roots[m] = (r, m if norm(m) == r else parent)
+            per_key[(a["family"], a["material_key"])].add(r)
+    return roots, per_key
+
+
+def _stream_base(G, material, roots=None, per_key=None):
     a = G.nodes[f"mat:{material}"]
     if a.get("family") and a.get("material_key"):
-        return f"{a['family']}:{a['material_key']}", a["family"], a["material_key"]
+        base = f"{a['family']}:{a['material_key']}"
+        if roots is None or len(per_key[(a["family"], a["material_key"])]) <= 1:
+            return base, a["family"], a["material_key"]     # one series for this key in the upload: id unchanged
+        r = roots[material][0]
+        label = next((m for m, (rr, _) in roots.items() if rr == r and G.nodes[f"mat:{m}"].get("material_key") == a["material_key"]
+                      and G.nodes[f"mat:{m}"].get("family") == a["family"] and m == roots[m][1]), roots[material][1])
+        return f"{base}:{label}", a["family"], a["material_key"]
     if a.get("family"):                  # family-only alias: its own series, never merged with another printed name
         return f"{a['family']}:{material}", a["family"], None
     return f"unmatched:{material}", None, None
@@ -77,11 +100,12 @@ def collect_streams(G, catalog=None):
     """Per stream: family, key, unit, materials, producers, routes, and the printed versions per period."""
     cat = catalog or load_catalog()
     drivers = {p.id: p.production_driver for p in cat.processes if p.production_driver}
+    roots, per_key = _series_roots(G, cat)
     units = defaultdict(set)
     rows = []
     for u, v, e in G.edges(data=True):
         if e.get("printed") and e["relation"] in ("PRODUCES", "RECEIVES", "EXPORTS"):
-            base, fam, key = _stream_base(G, e["material"])
+            base, fam, key = _stream_base(G, e["material"], roots, per_key)
             units[base].add(e["unit"])
             rows.append((base, fam, key, e))
     sid = lambda base, unit: base if len(units[base]) == 1 else f"{base}|{unit}"

@@ -1831,6 +1831,21 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
   - Open pull requests: 0. Nothing was merged.
 - **Not pushed:** the commit that adds this entry (local only, like last time).
 
+### Phase 7 — Platform (upload-driven modules; design, ingestion, 3D twin hook)
+
+#### [2026-12-12 15:53] Phase 7, step 1a — `docs/ARCHITECTURE.md`
+- **Goal:** Turn CircuLoop into a platform where a user uploads a factory dataset and every later module is built from that upload. This prompt covers design documents, ingestion and the 3D-twin hook only.
+- **Setup:**
+  - New local branch `phase7-platform` from `6c8a911` (the tip of `phase2-kg-provenance`, including its one unpushed log commit).
+  - **Package check:** PyYAML, openpyxl, python-multipart, pytest and httpx are **not installed** in the venv.
+    - YAML (1d), XLSX and file upload (1e) need the first three; installing them needs the user's approval (download from PyPI).
+    - Tests will use the standard library `unittest` and call functions directly, so pytest and httpx are not needed.
+- **What was done:** wrote `docs/ARCHITECTURE.md`. It covers the module chain ingest → knowledge graph + process catalogue → simulation → forecast → insights → agents/chat → dashboard → 3D twin viewer. For each module it lists inputs, outputs, files and endpoints.
+  - **Cross-cutting rules written into it:** nothing plant-specific hard-coded in new code; provenance on every fact (missing provenance only as ASSUMED / "user upload"); advisory only; `data_available` computed, never stored; drawing positions never feed a model; the twin computes nothing.
+  - The document says it is a design and claims nothing about what exists. Files and endpoints not yet written are marked "to be written" where they are not part of this prompt.
+- **Files changed:** `docs/ARCHITECTURE.md` (new), `RESEARCH_NOTES.md`.
+- **UNVERIFIED items:** none (design document).
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

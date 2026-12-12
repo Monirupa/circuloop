@@ -2507,6 +2507,34 @@ These rules were written and committed **before** any of `app/sim/engine.py`, `s
   - Boundary supply flows (make-up water) are not drawn; only modelled streams are.
   - The forecast is drawn as medians.
   - The fallback positions and the stock positions are drawing hints made up by the code (they feed no calculation).
+- **Commit:** `d597857` at 16:43.
+
+#### [2026-12-12 16:44] Phase 7, step 3f — Simulation endpoints (`app/sim/routes.py`)
+- **What was done:**
+  - **Endpoints:**
+    - `GET /api/sim/scenarios?upload_id=`: baseline and saved scenarios, the enabled and disabled levers with reasons, and the couplings.
+    - `POST /api/sim/run {upload_id, scenario}`: checks, saves `uploads/<id>/scenarios/<name>.json` (git-ignored; "baseline" with levers is refused), and returns the ASSUMED differences.
+    - `GET /api/sim/model-parts?upload_id=`: the manifest, plus the required and missing parts.
+    - `GET /api/sim/validation?upload_id=`: the step 3d result, with "reading" lines.
+  - **`GET /api/sim/state`:** extended in `app/sim/api.py`. With `upload_id` (and optional `scenario`, `version_set`, `distribution`) it returns `build_state`. **With no parameters the old fixture code path runs unchanged.**
+  - **Wiring:** `app/main.py` gains **2 lines**. The network loading reuses step 2f's `_load`, so the 404 / 409 behaviour is the same.
+  - **Errors:**
+    - 404: unknown or malformed upload id, unknown saved scenario, unknown version set;
+    - 409: mapping not applied;
+    - 400: bad scenario, distribution not normal / lognormal, `scenario` without `upload_id`;
+    - 422: lever disabled.
+- **Check (uvicorn on port 8001, test uploads of both samples, deleted afterwards):**
+  - `GET /api/sim/state` with no parameters is **byte-identical** to the response saved before step 3e.
+  - State before mapping → 409.
+  - Tata scenarios: only the baseline; levers production and route shift enabled, the 3 family levers disabled.
+  - Tata errors: gas lever → **422**; production 99 % → **400**; unknown upload → **404**.
+  - **Tata LD 10 pp sold → recycled:** 200, saved, label "ASSUMED scenario output", 4 runs (2 version sets × 2 distributions), 50 difference rows per run.
+  - **SYNTHETIC water 90 % with a user coefficient on `c_water_recycle`:** 200. Only `c_water_recycle` fired, quantified and recorded as `{basis: ASSUMED, source: "user scenario"}`. In the state, the water flow's evidence is **ASSUMED**.
+  - More errors: unknown scenario 404; `scenario` without `upload_id` 400; unknown version set 404; validation for an unknown id 404.
+  - `/api/sim/model-parts`: 18 parts; the Tata state needs blast_furnace, bof_converter, two stock parts, use_recycled and use_sold.
+  - `/api/sim/validation` (Tata): BF sold 3.2 % / 1.0 %, LD all routes 148.0 % / 155.1 %, the same as step 3d.
+  - `data/kg.json` unchanged.
+- **Files changed:** `app/sim/routes.py` (new); `app/sim/api.py` (optional query parameters, delegation), `app/main.py` (+2 lines), `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

@@ -6,7 +6,7 @@ app/sim/state_schema.py on every request. A simulation engine will replace the f
 import json
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 
 from .state_schema import SimState
 
@@ -15,7 +15,13 @@ FIXTURE = Path(__file__).resolve().parent.parent.parent / "data" / "samples" / "
 
 
 @router.get("/api/sim/state")
-def sim_state():
+def sim_state(upload_id: str = Query(None), scenario: str = Query(None), version_set: str = Query(None),
+              distribution: str = Query("normal")):
+    if upload_id or scenario or version_set:
+        if not upload_id:
+            raise HTTPException(400, "scenario and version_set need upload_id")
+        from .routes import state_for_upload          # Phase 7 step 3f: state from a simulation run on an upload
+        return state_for_upload(upload_id, scenario, version_set, distribution)
     try:
         state = SimState.model_validate(json.loads(FIXTURE.read_text(encoding="utf-8")))
     except Exception as e:

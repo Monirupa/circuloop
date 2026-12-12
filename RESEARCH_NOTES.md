@@ -1845,6 +1845,26 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in Â
   - The document says it is a design and claims nothing about what exists. Files and endpoints not yet written are marked "to be written" where they are not part of this prompt.
 - **Files changed:** `docs/ARCHITECTURE.md` (new), `RESEARCH_NOTES.md`.
 - **UNVERIFIED items:** none (design document).
+- **Commit:** `508a27a` at 15:53.
+
+#### [2026-12-12 15:55] Phase 7, step 1b â€” `docs/DESIGN_TRACEABILITY.md`
+- **What was done:** a table of module | design decision | source | intended use | full text read by team | status.
+  - **Sources:** the 8 papers in section 6, plus Tamhane & Mah 1985, Ozyurt & Pike 2004, Kopec et al., Kritzinger et al., W3C PROV and SHACL (user's instruction).
+- **Rules applied:**
+  - Title, authors, year, venue and DOI are given only as logged in section 6 or CLAUDE.md "Papers"; otherwise "not logged". **Nothing was filled in from memory.**
+  - No titles are logged for any source.
+  - For the six added sources, only the names (and years for Tamhane & Mah and Ozyurt & Pike) are known. **Kopec et al. has no recorded intended use**, so the table says so.
+  - Every DOI is UNVERIFIED.
+  - "Full text read by team" = NO for all.
+  - The intended-use column says what the team plans to use a source for, never what it shows.
+- **Files changed:** `docs/DESIGN_TRACEABILITY.md` (new), `RESEARCH_NOTES.md`.
+- **UNVERIFIED items:**
+  - All DOIs.
+  - All titles, plus the missing authors, years and venues.
+  - Kopec et al.'s identity and purpose.
+  - The exact W3C PROV and SHACL documents.
+
+  The document lists these as five to-do items before citation.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

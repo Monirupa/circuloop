@@ -101,7 +101,7 @@ def criteria(rec, classes, props):
 
 def explanation(rec, crit):
     if rec["evidence_class"] == "UNVERIFIED_LEAD":
-        return f"{rec['company']} ({rec['evidence_class']}): {rec['note']}."
+        return f"{rec['company']} ({rec['evidence_class']}): {rec['note'].rstrip('.')}."
     where = f"{rec['document']}" + (f", PDF page {rec['pdf_page']} (printed {rec['printed_page']})" if rec["pdf_page"] else " (HTML page)")
     return (f"{rec['company']} ({rec['evidence_class']}) for {rec['pathway']}: {where} says \"{rec['quote']}\". "
             f"Material compatibility: {crit[0]['status']}.")

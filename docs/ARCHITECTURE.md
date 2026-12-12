@@ -123,6 +123,13 @@ Intended use only; papers named here are design references whose full text the t
   every number in an insight is traced to a source value; severity capped at review for ASSUMED or unconfirmed
   evidence; no savings, cost or price figures; audience roles are ASSUMED labels.
 
+- **By-product matching** (`app/matching/engine.py`, `routes.py`; data in `data/matching/`): for a stream of an upload,
+  documented external pathways grouped by evidence class (confirmed pathway, processing partner, potential recipient,
+  unverified lead), then alphabetically; four criteria shown as met / not met / unknown with reasons; no score, no
+  weights, no prices, no ranking of companies, and no claim that a company takes a particular plant's material. Quotes
+  are verified against the cited page text by `scripts/verify_pathway_quotes.py` and await the team's visual check.
+  Feeds insight rule R13 and the assistant's read-only `get_pathways` tool.
+
 ## Relation to the existing single-plant app
 
 The existing dashboard (Form V slag records, UCI energy data) keeps running unchanged while the platform is built.

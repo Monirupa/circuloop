@@ -1924,6 +1924,40 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
   - The IMYB wording (text extraction only).
   - All 15 reuse routes (ASSUMED, unsourced).
   - The material-name match lists (chosen by Claude, not checked against any plant's naming).
+- **Commit:** `ac566d0` at 16:00.
+
+#### [2026-12-12 16:03] Phase 7, step 1e — Ingestion: upload, column mapping, quality report
+- **What was done** (all in `app/ingest/`):
+  - **`store.py`:** saves an upload under `uploads/<16-hex id>/original.csv|xlsx` and writes `meta.json` and `suggested_mapping.json`.
+    - CSV or XLSX only (openpyxl), max 20 MB, empty files rejected; ids are validated against `^[a-f0-9]{16}$`.
+    - All cells are read as text; numbers are parsed later.
+    - After a mapping is applied it writes `mapping.json`, `canonical.csv` and `report.json`.
+  - **`mapping.py`:**
+    - **Rule-based suggestion** from header names (no LLM): exact field name → synonym list → whole-word partial match. A unit in brackets in the quantity header (e.g. "Total Quantity (kt)") becomes a constant unit when no unit column exists.
+    - **`apply_mapping`:** a column or constant per field. It accepts Indian digit grouping (43,51,309) and treats "-" or empty as missing. Rows that fail are rejected with their line number and reason.
+    - **Missing provenance:** no `source_doc` → `source_doc = "user upload"`, `basis = ASSUMED`, and the row is listed. No basis → ASSUMED, listed. OBSERVED or DERIVED claimed with "user upload" → downgraded to ASSUMED, listed.
+  - **`quality.py`:** the five validators applied generically to canonical facts, with the **same thresholds** as `app/consistency.py` (imported: `TOLERANCE_PCT = 2.0`, `UNIT_RATIO = 100`):
+    - provenance: warning for an OBSERVED fact without a page; the ASSUMED / user-upload rows are listed;
+    - non-negative and unit: rejected rows are reported as errors;
+    - unit consistency: warning if one process / material uses several units;
+    - unit plausibility: a period total over 100× from the median;
+    - balance: per period, material and unit, produced (out) vs received (in) plus stock, within 2 %, else REVIEW. Received-but-never-produced is a balance violation.
+    - **Why not reuse `consistency.validate()` directly:** it is tied to the Tata graph's node names (e.g. `Stream:BF_slag`), i.e. plant-specific, which new code must not be. The two-reading (recycled-inside-sold) check is not applied to uploads, because it needs to know which receiving process is which; the report says so.
+  - **`api.py`:** `POST /api/upload` (multipart file) and `POST /api/upload/{id}/mapping` (JSON). Wired into `app/main.py` with 2 added lines (import + `include_router`). No existing endpoint changed.
+  - **`.gitignore`:** added `uploads/`. `git check-ignore -v uploads/ uploads/probe.csv` → `.gitignore:8:uploads/` for both.
+- **End-to-end checks** (app on port 8001; test files in the scratchpad, all labelled TEST):
+  - **Messy CSV:** headers Financial Year, Plant Unit, Name of Waste, In/Out, Total Quantity (kt), Reference, Pg, Remarks.
+    - All mapped by synonym; unit "kt" read from the header.
+    - Applied with basis OBSERVED: 3 facts; 2 rejected (line 5 negative, line 6 "abc"); 1 assumed (line 4, no source).
+    - Balance for BF slag: 4,351,309 vs 4,319,207 t → **0.74 % OK**, the same as the dashboard's FY2021-22 BF Reading A. The values were the Form V figures in kt, labelled TEST.
+  - **XLSX** with canonical headers: all 10 matched exactly. A "tons" row was rejected as ambiguous; steam 120 TJ out vs 100,000 GJ in → 16.67 % REVIEW.
+  - **Errors:** a .txt upload → 400; unknown id → 404; a path-traversal id → 404; incomplete mapping → 400 naming the missing fields.
+  - **Bug found and fixed:** the conversion note rounded to 6 significant figures ("converted from 4351.31 kt" for an uploaded 4351.309). It now keeps full precision ("4351.309 kt"), so the note quotes the upload exactly.
+  - The three test uploads were confirmed to be TEST files and deleted from `uploads/`.
+- **Files changed:** `app/ingest/{mapping,quality,store,api}.py` (new); `app/ingest/schema.py` (note precision); `app/main.py` (+2 lines); `.gitignore` (+1 line); `RESEARCH_NOTES.md`.
+- **UNVERIFIED items:**
+  - The synonym lists (chosen by Claude; not tested on any real plant export).
+  - The regression of existing endpoints is run at the end of this prompt (step 1h / final).
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

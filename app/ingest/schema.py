@@ -108,7 +108,7 @@ class RawFact(BaseModel):
         q, canon, factor = normalise(self.quantity, self.unit)
         note = self.note
         if factor != 1.0:                      # a spelling change alone ("tonnes" -> "t") is not noted
-            conv = f"converted from {self.quantity:g} {self.unit} (x{factor:g})"
+            conv = f"converted from {self.quantity:.15g} {self.unit} (x{factor:g})"   # full precision: the note quotes the upload
             note = f"{note}; {conv}" if note else conv
         return Fact(period=self.period, process_id=self.process_id, material=self.material, direction=self.direction,
                     quantity=q, unit=canon, basis=self.basis, source_doc=self.source_doc, page=self.page, note=note)

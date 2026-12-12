@@ -2304,6 +2304,52 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
   - Coupling effects have direction only, no magnitude.
   - The network is rebuilt on every request.
   - The evaluation uses one synthetic sample from our own generator.
+- **Commit:** `b920d1b` at 16:29.
+
+### Phase 7 (part 3) — Simulation-based digital model prototype on any upload
+
+Naming: always "simulation-based digital model prototype". Never "digital twin": there is no live plant link, and the 3D viewer only replays the state file.
+
+#### [2026-12-12 16:33] Phase 7, step 3a — Rules fixed before any engine code
+These rules were written and committed **before** any of `app/sim/engine.py`, `scenarios.py` or `validate.py` existed. They extend the Phase 5 rules (step 5.2) to any upload.
+
+- **Split rule (fixed):**
+  - The upload's periods are sorted in time order by a natural sort: digit runs compared as numbers, so "2019-20" < "2020-21" and "SYN-Y2" < "SYN-Y10".
+  - With n periods, calibration = the first **max(3, ceil(0.4 × n))** periods and validation = the rest.
+  - **Fewer than 2 validation periods → "not validated".** Scenario runs are still allowed, and every result is marked UNVALIDATED.
+  - The Tata sample (n = 7) gives 3 calibration / 4 validation (2019-20, 2020-21, 2021-22 | 2022-23 … 2025-26), the same as Phase 5. The SYNTHETIC sample (n = 5) gives 3 / 2.
+- **Validation periods are never used to fit or tune anything:** model form, distributions, interval width, seed or fallback. The fit function receives only calibration facts, and **an assertion in the engine fails if any fact from a validation period reaches it**. Any violation goes under "Rule violations" in the step entry.
+- **Baselines (fixed):**
+  1. Naive carry-forward of the last calibration period's printed tonnes per route.
+  2. Naive carry-forward of the last calibration period's routing shares × the period's printed generated tonnes.
+  3. Last-period share: the previous period's printed share × the period's printed generated tonnes, updated each period.
+
+  **Baseline (3) was suggested by the post-hoc Tata results (Phase 5 step 5.12, walk-forward), so on the Tata data it is not an independent baseline.** Within a version set (below), baseline (3) uses the previous period's version from that set.
+- **Monte Carlo (unchanged from Phase 5):** 100,000 draws, seed 20261208, point = median, interval = 5th–95th percentile (90 %).
+  - Shares are fitted with two distributions: a normal truncated at 0 (primary), from the mean and sample s.d. (ddof=1); and a lognormal (secondary), from log shares. **Both are reported; neither is chosen.**
+  - Routes are drawn independently, in alphabetical order of the receiving process_id, from one generator per stream and period. On the Tata sample "Use:Recycled" < "Use:Sold", which is the Phase 5 draw order (recycled, then sold).
+- **Two differing printed versions of a period** (any period whose figures for a stream differ between source documents; today only FY2023-24 LD/BF): run every version and choose none.
+  - Versions with identical figures are one version.
+  - Results are summarised per **version set**, one per combination of versions, so each set is one consistent time series.
+  - If a *calibration* period had differing versions, the fit would run once per version set. This does not happen in either sample.
+- **Output metrics:** % error = (simulated − printed) / printed; inside-interval (printed value within the 90 % interval); MAPE per stream and per measure (route). **Printed zeros are excluded and counted.**
+  - A route with **no fact** in a period is "not reported", never treated as 0. It is excluded and counted separately.
+  - Phase 5 read the two missing BF "recycled" facts (FY2024-25, FY2025-26) as 0 and excluded them from the MAPE as printed zeros. The MAPE is therefore the same either way, but the coverage counts in the new report are out of the reported rows only. This is a known reporting difference, written here before any run.
+- **Scenario outputs are ASSUMED.** No rupee, tonne-saved or percent-saved headline figure is produced anywhere: no total, no "savings" field, no ranking of scenarios. A scenario result is a set of differences against the baseline run, with 90 % intervals, per flow and period.
+- **Model form (fixed now, generic):**
+  - **Streams.** A stream = all materials matching one catalogue material key, so the BF single row and the later granulated / air-cooled split are one "bf_slag" stream, as Phase 5's BF stream was. An unmatched material is its own stream. Nothing plant-specific is in the code.
+  - **Generation is an input** (the printed generated tonnes).
+  - **Production-driven variant:** where the catalogue names a production driver for the family and the upload has that driver in every period, generated = production × intensity, with intensity fitted on calibration only, as in step 5.9. Both variants are reported. The driver is a new optional catalogue field `production_driver`: hot_metal for bf_slag, crude_steel for bof_slag; it is not plant data.
+  - **Stocks:** unrouted material accumulates in a stock node: stock change = generated − routed.
+    - The canonical schema does not say whether a "stock" fact is a level or a change (step 2d treats it as a change). So the opening level is taken from a stock fact of the stream's producing process in the last calibration period if one exists (interpretation UNVERIFIED); otherwise it is 0, marked ASSUMED.
+    - The canonical schema has no capacity field, so stock-overflow alerts can only fire when a capacity is uploaded. Neither sample has one.
+  - **Forecast horizon** (viewer and scenarios): 5 periods after the last uploaded period, labelled "+1" … "+5" after the last period label. Generated tonnes are the last period's carried forward; this is ASSUMED.
+- **`validated` in the viewer state:**
+  - true = the model was checked against ≥ 2 held-out periods. It means checked, **not passed**: the per-stream MAPE travels with it.
+  - "unvalidated" = fewer than 2 validation periods.
+  - false = validation periods exist, but no modelled stream has data in them.
+- **Rule violations:** none (no engine code exists yet).
+- **Files changed:** `RESEARCH_NOTES.md` only.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

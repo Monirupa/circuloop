@@ -2048,6 +2048,35 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
   - The generic balance cannot apply the two-reading (recycled inside sold) check to uploads.
   - External inputs such as make-up water appear as "received but nothing produced" violations.
   - Gas and heat in Nm3 are rejected and must be converted to GJ before upload.
+- **Commit:** `19af0d1` at 16:09.
+
+### Phase 7 (part 2) — Process flow network from any upload
+
+#### [2026-12-12 16:19] Phase 7, step 2a — Couplings in the catalogue
+- **Goal:** Declare how the process families depend on each other, as relationships rather than numbers, so the network and the later simulation can use them.
+- **Baseline recorded before starting:** `data/kg.json` SHA-256 `e5a2a3cf…bf4b`; branch `phase7-platform` at `19af0d1`.
+- **What was done:**
+  - Added a top-level `couplings` list (14 entries) to `app/catalog/processes.yaml`. Each has `id, from_process, to_process, material, effect` (one plain sentence), `direction_of_effect` (decreases / increases), `affects` (the quantity affected; an added field), `coefficient: null`, `basis: ASSUMED`, `source: null`.
+  - `to_process` is a catalogue process, a catalogue reuse-route id, or `boundary:<name>`.
+  - **Links covered:**
+    - BF slag → granulation for cement and → aggregate for roads; LD slag → road aggregate and → sinter (as flux, reducing limestone demand);
+    - dust and sludge → sinter; mill scale → sinter and → steelmaking (BOF family); internal scrap → BOF charge;
+    - BF gas → power; coke oven gas → reheating; waste heat → power;
+    - effluent → water recycling (less make-up water); refractory reuse; spent acid regeneration.
+  - **All 10 families have at least one coupling. No coefficient is given:** no source for one is logged in these notes.
+- **Loader (`app/catalog/__init__.py`):** new `Coupling` model; `Catalog.couplings` (default empty, so older files still load). Checks:
+  - a coefficient or a non-ASSUMED basis needs a source;
+  - `from_process` must be a family; `to_process` a family, route or `boundary:<name>`;
+  - `material` must be a material key of `from_process`;
+  - coupling ids are unique; `direction_of_effect` is restricted.
+- **Tests:** `tests/test_catalog.py` (6 tests):
+  - the catalogue loads with ≥ 10 couplings; every family has a coupling; the 13 required links are present;
+  - no coefficient or source, all ASSUMED, and a coefficient without a source is rejected;
+  - 7 broken copies rejected: unknown family, unknown target, empty boundary name, foreign material, OBSERVED without a source, bad direction, duplicate id;
+  - a `boundary:` target is accepted.
+- **Command / output:** `.\venv\Scripts\python.exe -m unittest discover -s tests` → `Ran 18 tests … OK` (12 existing + 6 new).
+- **Files changed:** `app/catalog/processes.yaml` (+50 lines), `app/catalog/__init__.py` (+36), `tests/test_catalog.py` (new), `RESEARCH_NOTES.md`.
+- **UNVERIFIED items:** all 14 couplings (ASSUMED, unsourced typical practice); the effect sentences were written by Claude.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

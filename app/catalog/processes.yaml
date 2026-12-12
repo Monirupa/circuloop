@@ -206,3 +206,53 @@ processes:
     bands: null
     bands_basis: ASSUMED
     viz: {x: 92, y: 60, z: 0, model_part: chemical_store}
+
+# Couplings: declared relationships between process families, NOT numbers.
+# - coefficient is null unless a source for it is logged in RESEARCH_NOTES.md; none is logged yet, so all are null.
+# - basis ASSUMED and source null for every coupling (typical practice, no cited source).
+# - to_process is a catalogue process id, a reuse-route id of the catalogue, or "boundary:<name>" for a destination
+#   outside the plant. material is a material key of from_process (its "match" list).
+# - direction_of_effect says whether the coupling decreases or increases the quantity named in "affects".
+couplings:
+  - {id: c_bf_slag_cement, from_process: bf_slag, to_process: bf_slag_granulation, material: bf_slag,
+     effect: "Granulated BF slag goes to cement makers, who use it in place of part of their clinker.",
+     direction_of_effect: decreases, affects: clinker demand at cement plants, coefficient: null, basis: ASSUMED, source: null}
+  - {id: c_bf_slag_roads, from_process: bf_slag, to_process: bf_slag_aggregate, material: bf_slag,
+     effect: "Air-cooled BF slag is used as aggregate in road and construction work.",
+     direction_of_effect: decreases, affects: natural aggregate demand, coefficient: null, basis: ASSUMED, source: null}
+  - {id: c_ld_slag_roads, from_process: bof_slag, to_process: ld_slag_aggregate, material: ld_slag,
+     effect: "Processed LD slag is used as road and construction aggregate.",
+     direction_of_effect: decreases, affects: natural aggregate demand, coefficient: null, basis: ASSUMED, source: null}
+  - {id: c_ld_slag_sinter, from_process: bof_slag, to_process: ld_slag_metal_recovery, material: ld_slag,
+     effect: "Sinter plant uses recycled LD slag as flux, which reduces limestone demand.",
+     direction_of_effect: decreases, affects: limestone demand at the sinter plant, coefficient: null, basis: ASSUMED, source: null}
+  - {id: c_dust_sinter, from_process: dust_sludge, to_process: dust_to_sinter, material: dust_sludge,
+     effect: "Iron-bearing dust and sludge are fed back to the sinter plant.",
+     direction_of_effect: decreases, affects: iron ore fines demand at the sinter plant, coefficient: null, basis: ASSUMED, source: null}
+  - {id: c_scale_sinter, from_process: mill_scale, to_process: scale_to_sinter, material: mill_scale,
+     effect: "Mill scale is fed to the sinter plant as an iron-rich input.",
+     direction_of_effect: decreases, affects: iron ore fines demand at the sinter plant, coefficient: null, basis: ASSUMED, source: null}
+  - {id: c_scale_steelmaking, from_process: mill_scale, to_process: bof_slag, material: mill_scale,
+     effect: "Mill scale can be charged in steelmaking as a coolant and iron source.",
+     direction_of_effect: decreases, affects: purchased coolant demand in the converter, coefficient: null, basis: ASSUMED, source: null}
+  - {id: c_scrap_bof, from_process: internal_scrap, to_process: scrap_to_bof, material: internal_scrap,
+     effect: "Internal scrap is charged back into the BOF / LD converter.",
+     direction_of_effect: decreases, affects: purchased scrap and hot metal demand per tonne of steel, coefficient: null, basis: ASSUMED, source: null}
+  - {id: c_gas_power, from_process: byproduct_gases, to_process: gas_to_power, material: bf_gas,
+     effect: "By-product gases fuel the captive power plant.",
+     direction_of_effect: decreases, affects: purchased fuel and grid electricity demand, coefficient: null, basis: ASSUMED, source: null}
+  - {id: c_gas_heat, from_process: byproduct_gases, to_process: gas_to_reheating, material: coke_oven_gas,
+     effect: "Coke oven gas fuels reheating furnaces and stoves.",
+     direction_of_effect: decreases, affects: purchased fuel demand for heating, coefficient: null, basis: ASSUMED, source: null}
+  - {id: c_heat_power, from_process: waste_heat, to_process: heat_to_power, material: waste_heat,
+     effect: "Recovered waste heat is turned into steam or electricity for the plant.",
+     direction_of_effect: decreases, affects: purchased energy demand, coefficient: null, basis: ASSUMED, source: null}
+  - {id: c_water_recycle, from_process: process_water, to_process: water_recycle, material: effluent,
+     effect: "Treated effluent is reused in cooling circuits, so less make-up water is drawn from outside.",
+     direction_of_effect: decreases, affects: make-up water drawn from outside the plant, coefficient: null, basis: ASSUMED, source: null}
+  - {id: c_refractory_reuse, from_process: refractory, to_process: refractory_reuse, material: spent_refractory,
+     effect: "Crushed spent refractory is reused as refractory raw material or slag conditioner.",
+     direction_of_effect: decreases, affects: fresh refractory raw material demand, coefficient: null, basis: ASSUMED, source: null}
+  - {id: c_acid_regen, from_process: spent_chemicals, to_process: acid_regeneration, material: spent_chemicals,
+     effect: "Spent pickle liquor is regenerated into acid for reuse in pickling.",
+     direction_of_effect: decreases, affects: fresh acid demand, coefficient: null, basis: ASSUMED, source: null}

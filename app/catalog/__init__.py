@@ -74,15 +74,51 @@ class Process(BaseModel):
         return self
 
 
+class Coupling(BaseModel):
+    """A declared relationship between process families. Not a number: coefficient stays null without a source."""
+    id: str
+    from_process: str
+    to_process: str
+    material: str
+    effect: str = Field(min_length=10)
+    direction_of_effect: Literal["decreases", "increases"]
+    affects: str = Field(min_length=3)
+    coefficient: Optional[float] = None
+    basis: Literal["OBSERVED", "DERIVED", "ASSUMED"]
+    source: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _sourced(self):
+        if self.coefficient is not None and not self.source:
+            raise ValueError(f"coupling {self.id}: a coefficient needs a logged source")
+        if self.basis != "ASSUMED" and not self.source:
+            raise ValueError(f"coupling {self.id}: basis {self.basis} needs a source")
+        return self
+
+
 class Catalog(BaseModel):
     version: int
     processes: List[Process]
+    couplings: List[Coupling] = []
 
     @model_validator(mode="after")
     def _unique(self):
         ids = [p.id for p in self.processes]
         if len(ids) != len(set(ids)):
             raise ValueError("duplicate process id")
+        routes = {r.id for p in self.processes for r in p.reuse_routes}
+        by_id = {p.id: p for p in self.processes}
+        cids = [c.id for c in self.couplings]
+        if len(cids) != len(set(cids)):
+            raise ValueError("duplicate coupling id")
+        for c in self.couplings:
+            if c.from_process not in by_id:
+                raise ValueError(f"coupling {c.id}: from_process {c.from_process!r} is not a catalogue process")
+            if not (c.to_process in by_id or c.to_process in routes or
+                    (c.to_process.startswith("boundary:") and len(c.to_process) > len("boundary:"))):
+                raise ValueError(f"coupling {c.id}: to_process {c.to_process!r} is not a process, route or boundary:<name>")
+            if c.material not in by_id[c.from_process].match:
+                raise ValueError(f"coupling {c.id}: material {c.material!r} is not a material of {c.from_process}")
         return self
 
 

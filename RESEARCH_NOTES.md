@@ -3055,6 +3055,40 @@ These rules were committed before `scripts/energy_walkforward.py`, `energy_physi
   - CO2 / kWh is not constant: 414 distinct values (6 d.p.), and CO2 = 0 on 59.9 % of rows with kWh > 0.
   - NSM equals the seconds since the printed midnight on all 35,040 rows, including the 365 00:00 rows (NSM = 0). **NSM follows the label and does not settle the 00:00 question.**
 - **Files changed:** `scripts/energy_physical_checks.py`, `results/energy_physical_checks.md`, `.json` (new); `RESEARCH_NOTES.md`.
+- **Commit:** `71cab52` at 21:13.
+
+#### [2026-12-12 21:14] B5 — SHAP explanations of the walk-forward model
+- **What was done:**
+  - **`app/forecast/explain.py`:** shap.TreeExplainer on `models/walkforward/A_fold5.joblib` over all 4,193 rows of the fold-5 test block. Functions: `global_importance()`, `explain_index(row)` (row position in `app.prep.load()`, which must lie in that block), `flagged_indices()`.
+  - **Endpoint:** `GET /api/forecast/explain?index=` returns the base value, prediction, actual, error, flag, threshold, and the contributions sorted by size. 404 outside the block; 400 without `index`.
+  - **Report:** `scripts/energy_shap_report.py` → `results/energy_shap.md` (`357f8e56…`; runtime 9 s).
+- **Results:**
+  - **Global mean |SHAP|** (kWh per 15 min): lag1 26.353, hour 1.867, roll4 1.758, lag96 1.253, lag4 1.081, dow 0.693, weekend 0.000. The model leans almost entirely on the previous reading. `weekend` adds nothing beyond `dow`.
+  - **Flagged readings in fold 5:** 599. For the five largest errors (e.g. 2018-12-19 11:15, actual 140.80 vs forecast 83.08), lag1 carries most of the contribution.
+  - **Additivity check:** base + sum of SHAP = prediction on every flagged row (largest difference 6.25e-13 kWh).
+- **Stated in the report:** SHAP shows what the model uses, not what causes energy use. A flag is not a confirmed anomaly (no labels).
+
+#### [2026-12-12 21:14] B6 — Forecasting for any uploaded series
+- **What was done:** `app/forecast/generic.py`, following the rule fixed in B1.
+  - **Series per upload** (from the network; per printed version set, suffix `@vN` when there are several): `<stream>|generated`, `<stream>|<route>`, `<stream>|<route>|share`.
+  - **n < 30:** simple methods:
+    - last value (for share series: "last-period share", the same calculation under its Phase 5 name);
+    - mean of earlier points;
+    - linear trend with an OLS prediction interval (t distribution).
+
+    The method with the lowest rolling-origin one-step MAE on the earlier points is chosen. Ties go to the first in that order.
+  - **30–200:** the simple methods plus linear regression with month terms, only if the periods parse as dates.
+  - **> 200:** HistGradientBoosting with lags 1–3 (+ calendar if the periods are dates).
+  - **90 % interval:** the OLS interval for the trend; otherwise the 90th percentile of the absolute rolling-origin errors (≥ 5 errors) or ±1.645 s.d. (2–4 errors). The lower end is cut at 0.
+  - **Every output:** evidence ASSUMED; `too_short_to_trust` when n < 5.
+  - **Endpoints:** `GET /api/forecast/{upload_id}/series` and `GET /api/forecast/{upload_id}?series=`. 404 / 409 as in step 2f; 400 without `series`.
+  - `app/main.py` gains 2 lines (the forecast router).
+  - **Fix during the step:** in the first run, "last value" won the tie against "last-period share" on share series (they compute the same thing), so share series now offer "last-period share" only.
+- **Checks:**
+  - **Tata:** 20 series (2 version sets). LD sold share (v1, 7 points) → method last-period share, forecast 0.9353 (= the 2025-26 share), 90 % [0.694, 1.176].
+  - **Phase 5 agreement:** with data up to 2021-22, the last-period share of LD sold is 0.95020, i.e. 95.020 %: the FY2021-22 share that Phase 5 baseline (2) carried forward (`results/simulation_validation.md`).
+  - SYNTHETIC: method chosen for bf_slag generated = last value. Extended sample: 312 series.
+- **Files changed:** `app/forecast/__init__.py`, `explain.py`, `generic.py`, `routes.py` (new), `scripts/energy_shap_report.py` (new), `results/energy_shap.md` (new), `app/main.py` (+2 lines), `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

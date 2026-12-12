@@ -2172,6 +2172,31 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
   - Synthetic: weakest ASSUMED. Unknown flow → KeyError.
 - **Files changed:** `app/graph/lineage.py` (new), `RESEARCH_NOTES.md`.
 - **UNVERIFIED items:** none new.
+- **Commit:** `5daf97a` at 16:24.
+
+#### [2026-12-12 16:25] Phase 7, step 2f — Network endpoints (`app/graph/routes.py`)
+- **What was done:** five GET endpoints in a new router. `app/main.py` gains **2 lines** (one import, one `include_router`); no existing endpoint changed.
+  - `/api/network/{upload_id}`: nodes, edges, unmatched, roles, unexplained inputs.
+  - `/coverage`, `/balance` (process and stream level).
+  - `/lineage?flow=<fact id>`: path, source facts, weakest basis, dependents.
+  - `/sankey`: `{nodes, links}`. Each link has value, unit, material, period, basis, flow id and printed flag. Optional `?unit=` and `?period=` filters, with the note that mixed units cannot share one Sankey.
+  - Every call rebuilds the network from `uploads/<id>/canonical.csv` and saves `uploads/<id>/network.json` (git-ignored).
+  - **Errors:**
+    - 404 for an unknown or malformed id (reuses `ingest.store._dir`'s id check) or an unknown flow;
+    - 409 when the mapping is not yet applied;
+    - 400 when `flow` is missing.
+  - **`sold_includes_recycled`:** when the original upload has this column, `/balance` reads it from the original file through the stored mapping. Keys are (source_doc, period, material); values true/yes/1/y or false/no/0/n; anything else is ignored.
+- **Check:** uvicorn on port 8001. Uploaded a TEST copy of the Tata sample (in the scratchpad) with `sold_includes_recycled = true` on the two FY2021-22 LD slag rows.
+  - Before mapping: 409. Mapped: 77 facts.
+  - Network: 20 nodes, 109 edges, same unmatched list as 2b.
+  - Coverage: bf_slag and bof_slag partial, others none.
+  - Balance: flags read = 2 (the two LD rows in the FY2021-22 and FY2022-23 statements). BF FY2021-22 0.74 / 1.06 OK ("both readings reported"); LD −16.04 / 4.98 REVIEW, "upload column sold_includes_recycled = true".
+  - Lineage r23: source facts r23, r24, OBSERVED.
+  - Sankey (t, 2021-22): 8 nodes, 16 links.
+  - Errors: unknown id 404; `..%2Fdata` 404; lineage without flow 400; `flow=r9999` 404.
+  - `network.json` written and `git check-ignore` confirms it is ignored. The test upload folder was deleted afterwards. `data/kg.json` SHA-256 unchanged.
+- **Files changed:** `app/graph/routes.py` (new), `app/main.py` (+2 lines), `RESEARCH_NOTES.md`.
+- **Known limitation:** the network is rebuilt on every request (simple, and fast at these sizes); `network.json` is a saved copy, not a cache.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

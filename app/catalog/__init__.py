@@ -47,6 +47,9 @@ class DataField(BaseModel):
     material: str
     direction: Literal["in", "out", "stock"]
     unit_kind: Literal["mass", "electricity", "heat", "volume"]
+    # declared plant-boundary flow: "source" = drawn from outside the plant, "sink" = leaves the plant.
+    boundary: Optional[Literal["source", "sink"]] = None
+    boundary_name: Optional[str] = None
 
 
 class Process(BaseModel):

@@ -46,7 +46,7 @@ processes:
     inputs: [hot metal, scrap, lime, dolomite, oxygen]
     outputs: [liquid steel, LD slag]
     match:
-      ld_slag: [ld slag, bof slag, bof ld slag, steel slag, converter slag]
+      ld_slag: [ld slag, ld (steel) slag, bof slag, bof ld slag, steel slag, converter slag]
       crude_steel: [crude steel, liquid steel]
     data_fields_needed:
       - {material: ld_slag, direction: out, unit_kind: mass}
@@ -164,7 +164,7 @@ processes:
       process_water: [process water, cooling water, make-up water, water]
       effluent: [effluent, wastewater]
     data_fields_needed:
-      - {material: process_water, direction: in, unit_kind: volume}
+      - {material: process_water, direction: in, unit_kind: volume, boundary: source, boundary_name: make_up_water}
       - {material: effluent, direction: out, unit_kind: volume}
     reuse_routes:
       - {id: water_recycle, name: Treatment and reuse in cooling circuits, destination: water treatment plant, basis: ASSUMED, source: null,

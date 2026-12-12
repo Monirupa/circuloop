@@ -2077,6 +2077,40 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
 - **Command / output:** `.\venv\Scripts\python.exe -m unittest discover -s tests` → `Ran 18 tests … OK` (12 existing + 6 new).
 - **Files changed:** `app/catalog/processes.yaml` (+50 lines), `app/catalog/__init__.py` (+36), `tests/test_catalog.py` (new), `RESEARCH_NOTES.md`.
 - **UNVERIFIED items:** all 14 couplings (ASSUMED, unsourced typical practice); the effect sentences were written by Claude.
+- **Commit:** `aded411` at 16:19.
+
+#### [2026-12-12 16:21] Phase 7, step 2b — Network builder (`app/graph/builder.py`)
+- **What was done:** `build_network(facts)` returns a networkx `MultiDiGraph` from any canonical facts. Nothing plant-specific is in the code.
+  - **Nodes:**
+    - `proc:<process_id>`: kind "process", or "route" when it equals a catalogue reuse-route id;
+    - `mat:<material>`: stream;
+    - `boundary:<name>`: explicit source or sink;
+    - `stock:<process_id>`;
+    - `family:<id>`: all 10 catalogue families are always present, so families without data stay visible (used in 2c).
+  - **Edges, one per fact** (printed=True), carrying quantity, unit, period, basis, source_doc, page, note, process_id, `row` (1-based row in the canonical facts) and `fact_id` (`r<row>`). Relation by direction:
+    - out → PRODUCES (process → stream);
+    - in → RECEIVES (stream → process);
+    - stock → STOCK_CHANGE;
+    - declared boundary inputs → SUPPLIES (boundary → process);
+    - `process_id = "boundary:<name>"`: out → SUPPLIES (boundary → stream), in → EXPORTS (stream → boundary).
+  - **DERIVED edges (separate, printed=False):** per source, period, material and unit, when a stream has both producers and receivers. Produced > received gives `mat → boundary:unaccounted` (UNACCOUNTED); produced < received gives `boundary:unexplained_excess → mat` (UNEXPLAINED_EXCESS). Each carries `derived_from` = the fact ids, and the rule.
+  - **Boundary declarations, never inferred:** a new optional `boundary: source|sink` (+ `boundary_name`) on catalogue data fields. Set only for make-up water (`process_water` in → `boundary:make_up_water`). Or the upload writes `process_id` as `boundary:<name>`.
+    - Any "in" fact with no producer in that period and no declaration is listed in `graph["unexplained_inputs"]`, not assigned.
+  - **Entity matching:** exact on normalised names only. Materials match a catalogue `match` list; a process_id matches a catalogue process or route id. **Everything else is in `graph["unmatched"]`.**
+  - **Roles for the slag two-reading check:** "recycled" or "sold" from explicit whole-word keyword rules (`ROLE_RULES`). Each assignment and its rule are in `graph["roles"]`.
+  - `to_json`, `from_json`, `save_network` (node-link JSON). The builder never writes `data/kg.json`; saving per upload is wired in 2f.
+- **Catalogue edits in this step:**
+  - `boundary` fields added to `DataField` (optional, default none).
+  - The make-up water field marked `boundary: source`.
+  - **Alias "ld (steel) slag" added to the LD slag match list.** The first build listed the Tata sample's "LD (steel) slag" as unmatched; rather than loosen the matcher, the spelling was added explicitly. Logged as a decision.
+- **Checks:**
+  - Tata sample: 77 facts → 77 printed edges, plus 28 DERIVED gap edges (10 UNACCOUNTED, 18 UNEXPLAINED_EXCESS). Unmatched process_ids: `Unit:BF`, `Unit:BOF`, `Use:Recycled`, `Use:Sold` (not catalogue ids; listed, not guessed). Unmatched materials: none after the alias. Roles: `Use:Recycled` → recycled ("contains 'recycled'"), `Use:Sold` → sold. Unexplained inputs: 0.
+  - Synthetic sample: 155 → 155 printed edges; **5 SUPPLIES edges from `boundary:make_up_water`**, which removes the 5 false "received but nothing produced" violations of step 1f. Unmatched: none. Unexplained inputs: 0.
+    - Roles: `water_recycle`, `refractory_reuse` → recycled (no sold receivers there, so no two-reading).
+  - The JSON round trip keeps node and edge counts. `data/kg.json` SHA-256 unchanged (`e5a2a3cf…`).
+  - Existing tests: 18 OK.
+- **Files changed:** `app/graph/__init__.py`, `app/graph/builder.py` (new); `app/catalog/__init__.py` (DataField boundary fields); `app/catalog/processes.yaml` (make-up water boundary; LD alias); `RESEARCH_NOTES.md`.
+- **UNVERIFIED items:** the role keyword lists (chosen by Claude); the LD alias choice.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

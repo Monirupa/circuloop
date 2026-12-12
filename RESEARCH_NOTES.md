@@ -2268,6 +2268,42 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
   - **False alarms: 0** in all 620 trials. Each balance is per source, period and material, so an error cannot spill into another row.
 - **Limitations:** a synthetic sample from our own generator, invented data, one plant layout, one seed. The rates describe the checks on this sample only and are not a claim about real plant records.
 - **Files changed:** `scripts/evaluate_network.py`, `results/network_evaluation.json`, `results/network_evaluation.csv` (new); `RESEARCH_NOTES.md`.
+- **Commit:** `82c4498` at 16:28.
+
+#### [2026-12-12 16:29] Phase 7, step 2i — Network tests, and the final checks for part 2
+- **What was done:** `tests/test_network.py` adds 8 tests (built-in `unittest`):
+  - both samples build, with one printed edge per fact, and DERIVED edges carry `derived_from`;
+  - unmatched names are listed, not guessed (the near-miss "slagg" stays unmatched);
+  - boundary flows balance (catalogue make-up water; an upload-declared `boundary:grid` feeding a kiln that balances with a declared "calcination losses" output; an undeclared input is reported);
+  - a family with no data is "none" / "data needed";
+  - lineage returns the weakest basis (ASSUMED among source facts; KeyError for an unknown flow);
+  - **Tata FY2021-22 slag:** BF 0.74 / 1.06 OK, LD −16.04 / 4.98 REVIEW, and the `sold_includes_recycled` flag selects one reading;
+  - disagreeing readings give no verdict;
+  - `data/kg.json` SHA-256 unchanged before and after (also asserted in `tearDownClass`).
+- **Final checks (commands and results):**
+  - `venv\Scripts\python.exe -m unittest discover -s tests` → **Ran 26 tests, OK**: the 12 ingest tests, 6 catalogue tests and 8 network tests.
+  - Regression snapshot: uvicorn on port 8003, `snap2.py` → `reg_p7b`, compared byte-for-byte with `reg_p5b` → **23 / 23 identical** (16 GET + 7 chat).
+  - `data/kg.json` SHA-256 `e5a2a3cf…` unchanged throughout part 2.
+  - `uploads/` is empty; `venv/` is ignored.
+  - `data/sources/` is untracked (pre-existing downloads, not added).
+- **Files added or changed in part 2:**
+  - **New:** `app/graph/__init__.py`, `builder.py`, `coverage.py`, `balance.py`, `lineage.py`, `routes.py`; `scripts/network_competency_questions.py`, `scripts/evaluate_network.py`; `results/network_cq.md`, `.json`, `results/network_evaluation.json`, `.csv`; `tests/test_catalog.py`, `tests/test_network.py`.
+  - **Changed:** `app/catalog/processes.yaml` (couplings; make-up water boundary; LD alias), `app/catalog/__init__.py` (Coupling model; DataField boundary fields), `app/main.py` (+2 lines), `RESEARCH_NOTES.md`.
+  - **Not changed:** `app/consistency.py`, `data/kg.json`, every existing endpoint and result.
+- **UNVERIFIED items (part 2):**
+  - all 14 couplings (ASSUMED, unsourced, coefficient null);
+  - the role keyword lists (`ROLE_RULES`) and the loss keyword rule;
+  - the "ld (steel) slag" alias choice;
+  - the 10 competency questions (Claude-written, not team-reviewed);
+  - the 15 reuse routes (ASSUMED, from part 1).
+- **Known limitations:**
+  - Entity matching is exact. The Tata names "Unit:BF", "Use:Sold" etc. stay unmatched, so routes and couplings are NOT_ANSWERABLE for that sample until a user maps them.
+  - Recycled/sold roles come only from keywords.
+  - Process-level balance needs both inputs and outputs at one process, which Form V never gives.
+  - Streams with no destination (and deleting a stream's only destination) are invisible to the checks.
+  - Coupling effects have direction only, no magnitude.
+  - The network is rebuilt on every request.
+  - The evaluation uses one synthetic sample from our own generator.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

@@ -3089,6 +3089,43 @@ These rules were committed before `scripts/energy_walkforward.py`, `energy_physi
   - **Phase 5 agreement:** with data up to 2021-22, the last-period share of LD sold is 0.95020, i.e. 95.020 %: the FY2021-22 share that Phase 5 baseline (2) carried forward (`results/simulation_validation.md`).
   - SYNTHETIC: method chosen for bf_slag generated = last value. Extended sample: 312 series.
 - **Files changed:** `app/forecast/__init__.py`, `explain.py`, `generic.py`, `routes.py` (new), `scripts/energy_shap_report.py` (new), `results/energy_shap.md` (new), `app/main.py` (+2 lines), `RESEARCH_NOTES.md`.
+- **Commit:** `9ffc0af` at 21:15.
+
+#### [2026-12-12 21:16] B7 — Forecast tests and the final checks for part 5
+- **What was done:** `tests/test_forecast.py`, 7 tests:
+  - **folds:** 5 equal blocks after 40 %; inner validation inside the training rows; the chosen point equals the inner-validation minimum in every fold of the saved run;
+  - **method rule** by length (7, 29, 30, 200, 201);
+  - the annual Tata series never use boosting and are all ASSUMED, and the last-period share to 2021-22 is 95.020 % (the Phase 5 baseline);
+  - **no negative forecasts** or interval ends from the generic forecaster on both samples;
+  - **short-series flag** (3 points flagged; 5 not);
+  - **explain endpoint shape:** all 7 features present, the additivity check holds, and 400 / 404 are raised for a missing or out-of-block index. This test is skipped with a reason if the git-ignored fold models are absent;
+  - **saved model and `app/prep.py` unchanged** (`cf45e8d1…`, `927f2ff4…`).
+- **Problem and fix:** the first draft of the short-series test expected the 5-point synthetic series to be flagged. The rule is n < 5, so the test was wrong; it now uses a 3-point series and checks that 5 points are not flagged.
+- **Final checks:**
+  - **Ran 56 tests, OK** (49 + 7).
+  - Regression snapshot (`reg_p7g`) → **23 / 23 identical**; `GET /api/sim/state` (fixture) byte-identical.
+  - New endpoints: `/api/forecast/explain?index=33741` → 200; `index=5` → 404; no index → 400; `/api/forecast/<unknown id>/series` → 404.
+  - **Unchanged:** `data/kg.json` `e5a2a3cf…`, `models/energy_model.joblib` `cf45e8d1…`, `app/prep.py` `927f2ff4…`, and `app/consistency.py` (no commit since Phase 3).
+- **Files added in part 5:**
+  - `tests/test_series_grouping.py`, `tests/test_forecast.py`;
+  - `scripts/energy_walkforward.py`, `scripts/energy_physical_checks.py`, `scripts/energy_shap_report.py`;
+  - `app/forecast/__init__.py`, `explain.py`, `generic.py`, `routes.py`;
+  - `results/energy_walkforward.md`, `.csv`, `results/energy_walkforward_folds.json`, `results/energy_physical_checks.md`, `.json`, `results/energy_shap.md`;
+  - models in `models/walkforward/` (git-ignored).
+
+  **Changed:** `app/graph/builder.py`, `app/graph/routes.py`, `app/catalog/__init__.py`, `app/catalog/processes.yaml`, `app/sim/engine.py`, `app/main.py` (+2), `.gitignore`, `RESEARCH_NOTES.md`.
+- **UNVERIFIED:**
+  - the meaning of the 00:00 rows (two readings, numbers nearly equal);
+  - the "too short to trust" threshold (5 points, chosen by Claude);
+  - the classification of the 9 unclassified names (domain expert needed);
+  - the hyperparameter grid's coverage (8 points only).
+- **Known limitations:**
+  - one year of one plant's data, replayed offline, with no live link;
+  - the anomaly rule fires on 12–22 % of readings and has no labels;
+  - the boosting model can forecast negative kWh (3 of 20,965 in A);
+  - SHAP is dominated by lag1, so the model is close to a smoothed persistence;
+  - the generic forecasts of annual series rest on ≤ 7 points;
+  - the fold models are git-ignored, so the SHAP test is skipped on a fresh checkout until `scripts/energy_walkforward.py` is rerun.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

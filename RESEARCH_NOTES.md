@@ -3231,6 +3231,43 @@ These rules were committed before `app/insights/` existed.
   - All rows say "intended use only" and full text read **NO**. No source was added that the table did not already list. DOIs keep their UNVERIFIED status: the notes have verified none of them.
 - **`docs/ARCHITECTURE.md`:** a section "Implementation status (Phase 7 parts 3, 5 and 6)" on the simulation, forecast and insight modules, in intended-use wording.
 - **Files changed:** `docs/DESIGN_TRACEABILITY.md`, `docs/ARCHITECTURE.md`, `RESEARCH_NOTES.md`.
+- **Commit:** `b728a75` at 22:34.
+
+#### [2026-12-12 22:38] 5f — Insight tests, and the final checks for part 6
+- **Fix before the tests:** the R5 and R6 templates printed "90 %" as fixed text, which no source value traced. The interval level is now a traced value: `thresholds.interval_pct` = 95 − 5 = 90, from the simulation's interval setting. The text is unchanged. Only `results/insights_synthetic_factory.json` changed (one more source value); the `.md` files are byte-identical.
+- **`tests/test_insights.py`** (16 tests):
+  - **number tracing on all three samples:** after removing the inserted names and periods, every number in a statement must equal the formatted text of one of the insight's source values, and every source value must resolve to the same value at its path in the outputs;
+  - **no money or savings words** (saving, saved, rupee, ₹, Rs, INR, cost, $, price) in title, statement, assumptions, what_would_change_this, audience or family; `not_claimed` is the disclaimer and is not checked;
+  - **severity cap:** nothing with ASSUMED or unconfirmed evidence is "action";
+  - **deterministic order** over two runs;
+  - **R1 to R12:** each fires on a crafted case and not on its control. R5 uses a real SYNTHETIC scenario run, and checks that a production-only scenario does not fire it;
+  - **R8:** alternating single flags give nothing; four in a row give one insight, quoting the flag rate;
+  - **negative forecast:** raw value kept, shown as 0, note present;
+  - **protected files unchanged:** `data/kg.json`, `models/energy_model.joblib`, `app/consistency.py`.
+- **Final checks:**
+  - `venv\Scripts\python.exe -m unittest discover -s tests` → **Ran 72 tests, OK** (56 + 16).
+  - Regression snapshot (`reg_p7h`) → **23 / 23 identical**; `GET /api/sim/state` (fixture) byte-identical.
+  - **Unchanged:** `data/kg.json` `e5a2a3cf…`, `models/energy_model.joblib` `cf45e8d1…`, `app/consistency.py` `d740ec32…`, `app/prep.py` `927f2ff4…`. `uploads/` empty.
+- **Files added in part 6:**
+  - `app/insights/__init__.py`, `rules.yaml`, `engine.py`, `routes.py`;
+  - `scripts/insights_report.py`;
+  - `results/insights_tata_formv_as_upload.md`, `.json`, `results/insights_tata_formv_extended.md`, `.json`, `results/insights_synthetic_factory.md`, `.json`;
+  - `tests/test_insights.py`.
+
+  **Changed:** `app/forecast/generic.py` (additive fields), `app/main.py` (+2), `docs/DESIGN_TRACEABILITY.md`, `docs/ARCHITECTURE.md`, `RESEARCH_NOTES.md`.
+- **UNVERIFIED:**
+  - the audience roles (ASSUMED labels; a plant's real roles are unknown);
+  - N = 4 for persistent anomalies (design choice, not tuned);
+  - every rule marked "team heuristic (ASSUMED)";
+  - the Tamhane & Mah basis (full text not read);
+  - all DOIs in the traceability table.
+- **Known limitations:**
+  - R2 repeats for previous-year copies of a stream-year;
+  - R4 cannot tell a filling yard from unreported routing (the opening stock is unknown);
+  - R8 has no real input yet (no upload carries 15-minute flags);
+  - insights inherit the text-extraction-only status of most Tata facts, so few can reach "action";
+  - R7 counts series once per printed version set;
+  - the engine recomputes everything on each request (about 4 s for the Tata sample).
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

@@ -43,7 +43,7 @@ rules:
   - rule_id: R5
     trigger: scenario_routing_shift
     title: "Scenario (ASSUMED): {0}"
-    template: "Scenario {0} (ASSUMED): moving {1} percentage points of {2} from {3} to {4} moves {5} t (90 % interval {6} to {7} t) to {4} in {8}. Declared effects: {9}."
+    template: "Scenario {0} (ASSUMED): moving {1} percentage points of {2} from {3} to {4} moves {5} t ({10} % interval {6} to {7} t) to {4} in {8}. Declared effects: {9}."
     category: operations
     severity: info
     basis_for_rule: team heuristic (ASSUMED)
@@ -52,7 +52,7 @@ rules:
   - rule_id: R6
     trigger: forecast_outlook
     title: "Forecast outlook: {0}"
-    template: "{0}: the 90 % interval for the next period, {1} to {2} {3}, lies {4} the last observed value of {5} {3} (method: {6}). Every forecast extrapolates and is ASSUMED."
+    template: "{0}: the {7} % interval for the next period, {1} to {2} {3}, lies {4} the last observed value of {5} {3} (method: {6}). Every forecast extrapolates and is ASSUMED."
     category: monitoring
     severity: info
     basis_for_rule: team heuristic (ASSUMED)

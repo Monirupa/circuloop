@@ -19,7 +19,7 @@ from graph.balance import stream_balance
 from graph.builder import build_network
 from graph.coverage import network_coverage
 from ingest.quality import SHORT_TON_T
-from sim.engine import build_model, opening_stock, stock_series
+from sim.engine import SIM, build_model, opening_stock, stock_series
 from sim.scenarios import run_scenario
 from sim.validate import summarise, validate_model
 
@@ -38,7 +38,8 @@ def compute_outputs(facts, catalog=None, scenarios=(), unit_overrides=None, anom
     cat = catalog or load_catalog()
     G = build_network(facts, cat)
     M = build_model(G, cat)
-    out = {"thresholds": {"tolerance_pct": TOLERANCE_PCT, "too_short": TOO_SHORT, "anomaly_n": ANOMALY_N},
+    out = {"thresholds": {"tolerance_pct": TOLERANCE_PCT, "too_short": TOO_SHORT, "anomaly_n": ANOMALY_N,
+                          "interval_pct": int(SIM.INTERVAL[1] - SIM.INTERVAL[0])},
            "coverage": network_coverage(G, cat, mark_nodes=False),
            "stream_balance": stream_balance(G, reading_flags),
            "unclassified": list(G.graph.get("unclassified", [])),
@@ -214,7 +215,8 @@ def scenario_routing_shift(G, M, out):
                         lab(lv["stream"]), lab(lv["from_route"]), lab(lv["to_route"]),
                         num(d["difference"]["median"], p + ["median"], "{:,.0f}"), num(d["difference"]["lo"], p + ["lo"], "{:,.0f}"),
                         num(d["difference"]["hi"], p + ["hi"], "{:,.0f}"), lab(d["period"]),
-                        lab("; ".join(fired) if fired else "no declared coupling fired")],
+                        lab("; ".join(fired) if fired else "no declared coupling fired"),
+                        num(out["thresholds"]["interval_pct"], ["thresholds", "interval_pct"], "{:d}")],
                        [{"type": "result", "source": f"scenario run {run['scenario']['name']} ({res['version_set']}, {res['distribution']})",
                          "basis": "ASSUMED"}], family=M["streams"][lv["stream"]]["family"], period=d["period"],
                        scenario_ref={"scenario": run["scenario"]["name"], "version_set": res["version_set"], "distribution": res["distribution"]},
@@ -234,7 +236,8 @@ def forecast_outlook(G, M, out):
             a.append(f["display_note"])
         yield make("R6", f["series"], [lab(f["series"]), num(iv[0], ["forecasts", i, "interval_90", 0], qfmt(iv[0])),
                                        num(iv[1], ["forecasts", i, "interval_90", 1], qfmt(iv[1])), lab(f["unit"]), lab(side),
-                                       num(last, ["forecasts", i, "last_value"], qfmt(last)), lab(f["method"])],
+                                       num(last, ["forecasts", i, "last_value"], qfmt(last)), lab(f["method"]),
+                                       num(out["thresholds"]["interval_pct"], ["thresholds", "interval_pct"], "{:d}")],
                    [{"type": "result", "source": "forecast (app/forecast/generic.py)", "basis": "ASSUMED"}],
                    family=_stream_family(M, f["series"]), assumptions=a)
 

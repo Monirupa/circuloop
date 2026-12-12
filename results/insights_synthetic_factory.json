@@ -786,6 +786,14 @@
      "difference",
      "hi"
     ]
+   },
+   {
+    "value": 90,
+    "text": "90",
+    "path": [
+     "thresholds",
+     "interval_pct"
+    ]
    }
   ],
   "labels": [
@@ -858,6 +866,14 @@
      0,
      "last_value"
     ]
+   },
+   {
+    "value": 90,
+    "text": "90",
+    "path": [
+     "thresholds",
+     "interval_pct"
+    ]
    }
   ],
   "labels": [
@@ -927,6 +943,14 @@
      "forecasts",
      2,
      "last_value"
+    ]
+   },
+   {
+    "value": 90,
+    "text": "90",
+    "path": [
+     "thresholds",
+     "interval_pct"
     ]
    }
   ],
@@ -998,6 +1022,14 @@
      1,
      "last_value"
     ]
+   },
+   {
+    "value": 90,
+    "text": "90",
+    "path": [
+     "thresholds",
+     "interval_pct"
+    ]
    }
   ],
   "labels": [
@@ -1067,6 +1099,14 @@
      "forecasts",
      3,
      "last_value"
+    ]
+   },
+   {
+    "value": 90,
+    "text": "90",
+    "path": [
+     "thresholds",
+     "interval_pct"
     ]
    }
   ],
@@ -1138,6 +1178,14 @@
      34,
      "last_value"
     ]
+   },
+   {
+    "value": 90,
+    "text": "90",
+    "path": [
+     "thresholds",
+     "interval_pct"
+    ]
    }
   ],
   "labels": [
@@ -1207,6 +1255,14 @@
      "forecasts",
      44,
      "last_value"
+    ]
+   },
+   {
+    "value": 90,
+    "text": "90",
+    "path": [
+     "thresholds",
+     "interval_pct"
     ]
    }
   ],

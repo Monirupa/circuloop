@@ -2843,6 +2843,22 @@ Order of work: the part 4 request arrived while step 3g was running. Part 3 was 
   - whether "BOT" is a misprint of "BOD";
   - whether "Process Dust" is the same category as "APCE Dust";
   - why the FY2019-20 statement has no LD slag sold row.
+- **Commit:** `24f1219` at 17:11.
+
+#### [2026-12-12 17:14] User decisions on the four open items; item 1: `data/sources/` git-ignored, URLs, README
+- **The user's decisions (in chat):**
+  1. git-ignore `data/sources/`, add a `source_url` column to the inventory, and add README instructions;
+  2. "Tons" is not tonnes by default: add an explicit, confirmed unit override to the mapping step;
+  3. add family-only catalogue aliases (never merge printed names, never say two names are the same item; ask about unclear families);
+  4. download no more candidate documents;
+  5. plus: put the FY2019-20 LD slag sold value at the top of the visual-check list as priority 1.
+- **What was done (item 1):**
+  - `.gitignore` gains `data/sources/` with a comment. `git check-ignore -v` confirms: `.gitignore:11:data/sources/` for `data/sources/form_v/endef5-1.pdf` and `data/sources/form_v_fy2019-20/`.
+  - `scripts/inventory_sources.py` now holds the 13 download URLs as recorded in these notes when each file was downloaded. It **asserts that each URL's last segment equals the file name**.
+  - `data/sources_inventory.csv` gains a `source_url` column (every row; the SHA-256 column is kept). `data/sources_files.csv` also gains `source_url`. All 13 files have a recorded URL, and no row says "not recorded".
+  - `README.md` gains a section "Source PDFs (not in git)": PowerShell commands to re-download each file from `data/sources_files.csv` and compare its SHA-256; what a mismatch means; the duplicate file; the Galudih file.
+  - The README hash check run here gives **13 / 13 OK**.
+- **Files changed:** `.gitignore`, `scripts/inventory_sources.py`, `data/sources_inventory.csv`, `data/sources_files.csv`, `README.md`, `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

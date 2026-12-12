@@ -68,6 +68,22 @@ The status bar at the top is always visible. The **Ask CircuLoop** button opens 
 - **Thresholds:** `TOLERANCE_PCT` and `DEVIATION_X` in `app/main.py`.
 - **Agents:** an agent that extracts facts from PDFs into the graph would replace the hand-entered `fact(...)` lines. Not built yet.
 
+## Source PDFs (not in git)
+
+The Tata Steel filings used for the slag and waste data sit in `data/sources/`, which is git-ignored. Each file's
+download URL, size and SHA-256 are listed in `data/sources_files.csv`. To get them back, download each URL into the
+folder shown in the `file` column, then check the hash. In PowerShell, from the project folder:
+
+```powershell
+New-Item -ItemType Directory -Force data\sources\form_v, data\sources\form_v_fy2019-20 | Out-Null
+Import-Csv data\sources_files.csv | ForEach-Object { Invoke-WebRequest -Uri $_.source_url -OutFile $_.file }
+Import-Csv data\sources_files.csv | ForEach-Object { $h = (Get-FileHash $_.file -Algorithm SHA256).Hash.ToLower(); "{0}  {1}" -f ($(if ($h -eq $_.sha256) {"OK  "} else {"DIFF"})), $_.file }
+```
+
+Every line should say `OK`. A `DIFF` means the publisher now serves a different file at that URL: do not use it for the
+existing facts, and record the difference in `RESEARCH_NOTES.md`. Two files (`es-fy25-tsj-main-works-s.pdf` and
+`es_fy25_tsj-main-works_s.pdf`) are byte-identical copies. `endef5-1.pdf` is the Galudih slag site, not Main Works.
+
 ## Deploying (later)
 
 Push the folder to GitHub (include `data/raw/Steel_industry_data.csv` and `models/energy_model.joblib` only if the dataset licence allows it), then create a Render web service from the repo. `render.yaml` holds the build and start commands.

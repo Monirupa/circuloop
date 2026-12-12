@@ -5,6 +5,7 @@ For every file in data/sources/: size and SHA-256. For every PDF: page count, an
 extracted with every number masked as "#" (step A1 extracts no values). Topics and the catalogue families each could feed are fixed in TOPICS (keyword rules chosen by Claude).
 A heading match only says a page MAY hold such a table; every row needs reading before any extraction.
 
+Each row also carries the file's download URL (source_url), as recorded in RESEARCH_NOTES.md.
 Run:  venv\\Scripts\\python.exe -I scripts\\inventory_sources.py   -> data/sources_inventory.csv, data/sources_files.csv
 """
 import csv
@@ -36,6 +37,25 @@ TOPICS = {
 }
 
 
+# Download URL of each file, as recorded in RESEARCH_NOTES.md when it was downloaded. The script checks that the URL's
+# last path segment equals the file name, so a URL can never be attached to the wrong file.
+URLS = [
+    "https://www.tatasteel.com/media/12682/endef5-1.pdf",
+    "https://www.tatasteel.com/media/12685/environmental-statement-form-5-tata-steel-limited-main-works-jamshedpur-yearly-april-2019-to-march-2020.pdf",
+    "https://www.tatasteel.com/media/14761/ec-compliance-main-works-tata-steel-jamshedpur-half-yearly-april-2021-to-september-2021.pdf",
+    "https://www.tatasteel.com/media/16975/1-ec-compliance-main-works-tata-steel-jamshedpur-half-yearly-apr-2022-to-sep-2022_r1.pdf",
+    "https://www.tatasteel.com/media/18383/1-20230531_eccr_fy23h2_tsj-works.pdf",
+    "https://www.tatasteel.com/media/19658/1-20231128_eccr_tsj-works_fy24h1.pdf",
+    "https://www.tatasteel.com/media/20734/1-20240530_eccr_tsj-works_fy24h2.pdf",
+    "https://www.tatasteel.com/media/22123/1-20240927_main-works-tsj_es_fy24.pdf",
+    "https://www.tatasteel.com/media/23889/eccr-tsj-works-fy25h2.pdf",
+    "https://www.tatasteel.com/media/24837/es_fy25_tsj-main-works_s.pdf",
+    "https://www.tatasteel.com/media/25389/es-fy25-tsj-main-works-s.pdf",
+    "https://www.tatasteel.com/media/25759/eccr-tsj-works-fy26h2.pdf",
+    "https://www.tatasteel.com/media/26454/es_fy26_tsj-main-works_s.pdf",
+]
+URL_OF = {u.rsplit("/", 1)[1]: u for u in URLS}
+
 NUM = re.compile(r"(?<![A-Za-z\d])\d[\d,]*(?:\.\d+)?(?![A-Za-z\d])")   # values are masked: A1 extracts no values
 
 
@@ -55,8 +75,10 @@ def main():
         dup = by_hash.get(h)
         by_hash.setdefault(h, f.relative_to(ROOT).as_posix())
         pages = pdf_pages(f) if f.suffix.lower() == ".pdf" else []
+        url = URL_OF.get(f.name, "")
+        assert not url or url.rsplit("/", 1)[1] == f.name
         frows.append({"file": f.relative_to(ROOT).as_posix(), "bytes": f.stat().st_size, "sha256": h, "pdf_pages": len(pages),
-                      "duplicate_of": dup or ""})
+                      "duplicate_of": dup or "", "source_url": url or "not recorded (UNVERIFIED)"})
         if dup:
             continue                                   # identical bytes: headings listed once, under the first file
         part, in_form_v, seen = None, False, set()
@@ -75,7 +97,8 @@ def main():
                 for topic, (rx, fams) in TOPICS.items():
                     if re.search(rx, s, flags=re.I) and (i, s, topic) not in seen:
                         seen.add((i, s, topic))
-                        irows.append({"file": f.name, "sha256": h[:16], "pdf_page": i, "section": section, "topic": topic,
+                        irows.append({"file": f.name, "sha256": h[:16], "source_url": URL_OF.get(f.name, "not recorded (UNVERIFIED)"),
+                                      "pdf_page": i, "section": section, "topic": topic,
                                       "families_it_could_feed": ";".join(fams), "heading_text_numbers_masked": NUM.sub("#", s)[:160]})
             if part == "I":
                 part, in_form_v = None, False

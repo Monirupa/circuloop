@@ -2977,6 +2977,41 @@ Order of work: the part 4 request arrived while step 3g was running. Part 3 was 
 - **Effect on the extended sample:** GCP Sludge, APCE Dust and Flue Dust are now 3 series (`dust_sludge:dust_sludge:<name>`), and Waste Oil, Used Oil and Tar Sludge are 3. The synthetic sample's ids are unchanged (one name per key).
 - **Tests:** `tests/test_series_grouping.py` (3 tests): the BF split sums; three dust series and three oil series; a single series keeps its id. The Tata reproduction test in `tests/test_sim.py` still passes. **49 tests OK.** `results/` unchanged.
 - **Files changed:** `app/catalog/__init__.py`, `app/catalog/processes.yaml`, `app/sim/engine.py`, `tests/test_series_grouping.py` (new), `RESEARCH_NOTES.md`.
+- **Commit:** `5bdecdf` at 21:09.
+
+#### [2026-12-12 21:09] B1 — Forecasting rules, fixed before any code (UCI DAEWOO energy data only)
+These rules were committed before `scripts/energy_walkforward.py`, `energy_physical_checks.py`, `app/forecast/` existed. The data are the UCI Steel Industry Energy Consumption set (DAEWOO Steel, Korea, CC BY 4.0). It is a different plant from the Tata slag data, and they are never combined.
+- **Data:** `app.prep.load()` (unchanged): sorted by parsed timestamp; features `hour, dow, weekend, lag1, lag4, lag96, roll4`; target `Usage_kWh`; rows with missing lags dropped. CO2, Load_Type, reactive power and power factor are not features (leakage, CLAUDE.md).
+- **Walk-forward (expanding window):**
+  - N = rows after `load()`. The first training block = the first floor(0.40 × N) rows.
+  - The remaining rows are cut into **5 test blocks of equal length** (floor(remaining / 5); any remainder of < 5 rows at the end is unused and logged).
+  - Fold k trains on every row before its test block and tests on that block.
+- **Hyperparameters are chosen inside each fold's training rows only:**
+  - Inner validation = the last 20 % of that fold's training rows (time order); inner training = the rest.
+  - Each grid point is fitted on the inner training, scored by MAE on the inner validation, and the lowest MAE wins (ties: first in grid order).
+  - The winner is refitted on all of the fold's training rows. **Test blocks choose nothing.**
+  - **Grid (fixed now):** HistGradientBoostingRegressor with `learning_rate` ∈ {0.05, 0.1} × `max_iter` ∈ {200, 400} × `max_leaf_nodes` ∈ {15, 31}, i.e. 8 points. `random_state=42` (as in `train.py`), no early stopping. Nothing outside this grid is tuned.
+- **Baselines (no fitting on test rows):**
+  - persistence = lag1;
+  - seasonal naive = lag96 (same 15-minute slot, previous day);
+  - linear regression on the same 7 features (fitted on the fold's training rows);
+  - calendar-only = the training-fold mean of `Usage_kWh` by (weekday, 15-minute slot), falling back to the training mean where a cell is empty.
+- **Metrics:** MAE, RMSE, R² per fold and per model; the mean, and the **spread** (min, max, s.d. across folds).
+- **Anomaly rule (as in the app, DEVIATION_X = 2):** flag a test reading when |actual − forecast| > 2 × the fold model's MAE on its own inner-validation block. This uses training data only; the app uses the train.py test MAE, which a walk-forward fold cannot use. The flag rate per fold is reported. **No labels exist, so no detection rate is claimed.**
+- **Models:** `models/energy_model.joblib` (SHA-256 `cf45e8d1…`) is not touched. Fold models are saved to `models/walkforward/` (git-ignored like the other model files), with SHA-256 recorded, and are not used by the app.
+- **00:00 sensitivity (B2):** run twice.
+  - **A:** current ordering (`app.prep.load`: each `00:00` row starts its own labelled date).
+  - **B:** each `00:00` row moved to the start of the next day (timestamp + 1 day), with the calendar features and lags recomputed. B uses an alternative loader in `scripts/`; `app/prep.py` is not changed.
+  - The UCI page (read 2026-12-08, logged above) does not say how `00:00` is labelled, so neither reading is preferred.
+- **Physical checks (B4):** only checks derived from the data's own columns; no invented physical laws.
+- **SHAP (B5):** TreeExplainer on the last fold's model (ordering A). SHAP shows what the model uses, not what causes energy use.
+- **Generic forecasting for uploads (B6), method by series length (fixed now):**
+  - **n < 30:** simple methods only: last value, mean of earlier points, linear trend with a prediction interval, and last-period share for share series. The method is selected by rolling-origin one-step MAE on the earlier points only.
+  - **30 ≤ n ≤ 200:** the simple methods plus linear regression with calendar terms, chosen the same way.
+  - **n > 200:** HistGradientBoosting with lag and calendar features.
+  - **Never** boosting on a few annual points.
+  - **Output:** forecast, 90 % interval, method chosen, evidence ASSUMED (every forecast extrapolates), and a "too short to trust" flag for n < 5 (threshold chosen by Claude now, UNVERIFIED as a standard).
+- **Rule violations:** none (no code yet).
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

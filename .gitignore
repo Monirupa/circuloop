@@ -9,3 +9,4 @@ uploads/
 
 # Public source PDFs (Tata Steel filings): re-download them and check the SHA-256 in data/sources_files.csv (README)
 data/sources/
+models/walkforward/

@@ -1986,6 +1986,21 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
   - **Limitation found:** the generic balance treats any `in` without a matching `out` as unbalanceable, so external inputs such as make-up water show up as violations. A future rule could mark external inputs explicitly; not changed now.
 - **Files changed:** `app/ingest/quality.py` (per-source balance and plausibility); `scripts/make_sample_tata_upload.py`, `scripts/make_sample_synthetic.py` (new); `data/samples/tata_formv_as_upload.csv`, `data/samples/synthetic_factory.csv` (new); `RESEARCH_NOTES.md`.
 - **UNVERIFIED items:** the Tata sample inherits the evidence status of the graph facts (20 VISUAL_MATCH with team confirmation pending; 57 text extraction only).
+- **Commit:** `888476f` at 16:05.
+
+#### [2026-12-12 16:05] Phase 7, step 1g — Tests (`tests/test_ingest.py`)
+- **What was done:** 12 tests using the standard library `unittest` (pytest is not installed; the file is also pytest-collectable). They call the same functions the endpoints use.
+  - **Round trip** (2): the committed Tata sample equals a fresh export of `data/kg.json`, and ingests with all 10 columns unchanged. The committed synthetic sample equals a fresh seeded generation, is all SYNTHETIC / ASSUMED, and ingests unchanged.
+  - **Rejection** (5): unknown units ("furlongs", "parsecs", "bbl", empty); ambiguous units not guessed ("ton", "tons", "MT", "Nm3", "ML", "%", "Mtonnes"); known conversions (kt, kWh, TJ, litres); negative quantity rejected by the model and by `apply_mapping` (with line number); missing provenance → ASSUMED / "user upload" and listed.
+  - **Mapping** (2): a deliberately messy header set ("  FY ", "Plant Unit", "Name of Waste", "In/Out", "Total Quantity (kt)", "Reference", "Pg.", "Remarks", "Extra column 7") maps every field as expected, unit "kt" from the header, basis unmapped, the extra column listed as unmapped. An incomplete mapping is refused.
+  - **Storage** (3): `git check-ignore -q uploads/any_file.csv` exits 0; a CSV upload is saved, mapped and writes `canonical.csv`, then is removed; a .txt upload and a path-traversal id are refused.
+- **Command / output:**
+  ```
+  .\venv\Scripts\python.exe -m unittest discover -s tests -v
+  ```
+  `Ran 12 tests in 0.235s — OK`. `uploads/` is empty before and after.
+- **Files changed:** `tests/test_ingest.py` (new), `RESEARCH_NOTES.md`.
+- **UNVERIFIED items:** none.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

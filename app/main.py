@@ -46,6 +46,7 @@ from sim.api import router as sim_router  # noqa: E402  (Phase 7 twin state cont
 from graph.routes import router as network_router  # noqa: E402  (Phase 7 process flow network)
 from sim.routes import router as sim_run_router  # noqa: E402  (Phase 7 simulation on uploads)
 from forecast.routes import router as forecast_router  # noqa: E402  (Phase 7 forecasts)
+from insights.routes import router as insights_router  # noqa: E402  (Phase 7 insights)
 
 app = FastAPI(title="CircuLoop")
 app.mount("/static", StaticFiles(directory=BASE / "app" / "static"), name="static")
@@ -54,6 +55,7 @@ app.include_router(sim_router)
 app.include_router(network_router)
 app.include_router(sim_run_router)
 app.include_router(forecast_router)
+app.include_router(insights_router)
 
 # ------------------------------------------------------------------ startup
 d = load()

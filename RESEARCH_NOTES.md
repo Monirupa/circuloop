@@ -3152,7 +3152,7 @@ These rules were committed before `app/insights/` existed.
 - **Rule violations:** none (no code yet).
 - **Commit:** `87d335b` at 22:28.
 
-#### [2026-12-12 22:33] 5b — Rule library and engine
+#### [2026-12-12 22:31] 5b — Rule library and engine
 - **What was done:**
   - **`app/insights/rules.yaml`:** 12 declarative rules. Each has rule_id, trigger (a named predicate), title, template with numbered placeholders, category, severity before the cap, basis_for_rule, not_claimed and what_would_change_this. R12 adds an assumption to other insights instead of producing its own.
   - **`app/insights/engine.py`:**
@@ -3177,6 +3177,24 @@ These rules were committed before `app/insights/` existed.
   - Every source value resolves to the same value in the outputs.
   - R6 and R7 did not fire: the series have 5–7 points, and no interval lies wholly away from the last value.
 - **Files changed:** `app/insights/__init__.py`, `rules.yaml`, `engine.py` (new), `app/forecast/generic.py` (additive), `RESEARCH_NOTES.md`.
+- **Correction:** the 5b heading first said 22:33, typed before the clock output was read; the clock and the commit say 22:31 (`6f4e59e`). Heading times are now filled in from `date` by the logging command itself.
+
+#### [2026-12-12 22:32] 5c — Insight endpoints (`app/insights/routes.py`)
+- **What was done:**
+  - **Endpoints:**
+    - `GET /api/insights/{upload_id}?family=&severity=&audience=`, in the 5a order, with each insight's stored status;
+    - `GET /api/insights/{upload_id}/{insight_id}/why`, returning the insight, the full rule entry, its inputs (source values with paths, labels), evidence, lineage of each evidence fact, the scenario run and the status;
+    - `POST /api/insights/{upload_id}/{insight_id}/status {status, by}`, storing the status in `uploads/<id>/insight_status.json` (git-ignored).
+  - **Inputs read with the upload:** canonical facts, the reading flags of step 2f, unit overrides from the stored report or mapping, and saved scenarios (except the baseline).
+  - `app/main.py` gains 2 lines.
+- **Errors:** 409 before a mapping is applied; 404 unknown upload or insight; 400 for a bad severity, a bad status or a missing `by`. No 422 case arises here.
+- **Check** (port 8001, test upload of the Tata sample, deleted afterwards):
+  - 409 before mapping; 11 action insights (the first is "Data gap: Blast furnace slag");
+  - `why` returns all 7 parts;
+  - status "acknowledged" by TEST → 200, then shown in the list; 400 for status "done" and for a missing `by`;
+  - 404 unknown insight and unknown upload; 400 for severity "urgent";
+  - the status file is git-ignored.
+- **Files changed:** `app/insights/routes.py` (new), `app/main.py` (+2 lines), `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

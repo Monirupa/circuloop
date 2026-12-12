@@ -74,6 +74,8 @@ processes:
     outputs: [GCP sludge, flue dust, ESP dust]
     match:
       dust_sludge: [gcp sludge, sludge, flue dust, esp dust, apce dust, bag filter dust, dust]
+    # family-only aliases (printed Form V names; each stays its own series): user decision 2026-12-12
+    family_aliases: [Kiln Dust, Dolo & Kiln Dust, Process Dust, Exhaust Air or Gas cleaning residue]
     data_fields_needed:
       - {material: dust_sludge, direction: out, unit_kind: mass}
     reuse_routes:
@@ -198,6 +200,9 @@ processes:
     outputs: [spent pickle liquor, used oil, tar sludge]
     match:
       spent_chemicals: [spent pickle liquor, spent acid, used oil, waste oil, tar sludge, spent chemicals]
+    # family-only aliases (printed Form V names; each stays its own series): user decision 2026-12-12
+    family_aliases: [Waste Grease, Used or spent oil, Wastes or residues containing oil, Decanter tank tar sludge,
+                     Inorganic Acid/Mixed Chemical, Spent pickling liquor]
     data_fields_needed:
       - {material: spent_chemicals, direction: out, unit_kind: mass}
     reuse_routes:

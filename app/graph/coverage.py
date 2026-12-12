@@ -43,7 +43,9 @@ def network_coverage(G, catalog=None, mark_nodes=True):
                "periods_covered": sorted(periods),
                "periods_with_all_fields": sorted(set.intersection(*[set(x["periods"]) for x in present])) if status == "complete" else [],
                "weakest_basis": weakest_basis([{"basis": h["basis"]} for h in used]) if used else None,
-               "facts_used": len(used), "data_needed": status != "complete"}
+               "facts_used": len(used), "data_needed": status != "complete",
+               "family_only_materials": sorted(a.get("label") for _, a in G.nodes(data=True)
+                                               if a.get("kind") == "stream" and a.get("family") == p.id and a.get("family_only_alias"))}
         out.append(row)
         if mark_nodes and f"family:{p.id}" in G:
             G.nodes[f"family:{p.id}"].update(status=status, data_needed=status != "complete",

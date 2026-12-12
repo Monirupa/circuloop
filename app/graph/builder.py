@@ -91,6 +91,7 @@ def build_network(facts, catalog=None):
         for key, names in p.match.items():
             for n in names:
                 mat_index.setdefault(norm(n), (p.id, key))
+    fam_alias = {norm(a): p.id for p in cat.processes for a in p.family_aliases}   # family-only: no material key
     boundary_fields = {}                 # (family, material key, direction) -> (source|sink, name)
     for p in cat.processes:
         for fld in p.data_fields_needed:
@@ -111,10 +112,15 @@ def build_network(facts, catalog=None):
         nid = f"mat:{m}"
         hit = mat_index.get(norm(m))
         if nid not in G:
-            G.add_node(nid, kind="stream", label=m, family=hit[0] if hit else None, material_key=hit[1] if hit else None)
+            fam_only = None if hit else fam_alias.get(norm(m))
+            G.add_node(nid, kind="stream", label=m, family=hit[0] if hit else fam_only, material_key=hit[1] if hit else None,
+                       family_only_alias=bool(fam_only))
             if hit:
                 G.add_edge(nid, f"family:{hit[0]}", relation="BELONGS_TO", basis="DERIVED", printed=False,
                            rule="material name in the catalogue match list")
+            elif fam_only:
+                G.add_edge(nid, f"family:{fam_only}", relation="BELONGS_TO", basis="DERIVED", printed=False,
+                           rule="family-only alias in the catalogue: same family, not the same item; its own series")
             else:
                 unmatched["materials"].add(m)
         return nid

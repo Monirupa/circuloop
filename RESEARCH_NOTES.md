@@ -2885,6 +2885,46 @@ Order of work: the part 4 request arrived while step 3g was running. Part 3 was 
   - override confirmed (with the label "TEST RUN (not a team confirmation)") → 200, **205 accepted / 0 rejected**, `unit_assumed` 1, 33 rows affected, and 33 canonical rows carrying "unit assumed (UNVERIFIED)".
 - **No override was committed or applied to any stored data.** Whether "Tons" means metric tonnes remains a decision for a named person.
 - **Files changed:** `app/ingest/mapping.py`, `app/ingest/quality.py`, `app/ingest/store.py`, `app/ingest/api.py` (docstring), `tests/test_unit_override.py` (new), `RESEARCH_NOTES.md`.
+- **Commit:** `d9c5107` at 20:40.
+
+#### [2026-12-12 20:42] Item 3: family-only catalogue aliases
+- **Design:** the existing `match` lists give a material **key**, so names that share a key are summed into one series by the simulation engine (step 3a rule). The user ruled that printed names must never be merged and never be called the same item. So a **separate field** was added:
+  - `family_aliases` on a catalogue family. A name listed there gets the family and **no material key**.
+  - **Consequences:**
+    - it is not "unmatched";
+    - it gets a BELONGS_TO edge to the family (rule "family-only alias: same family, not the same item; its own series");
+    - it never satisfies a catalogue data field (coverage status unchanged; listed separately as `family_only_materials`);
+    - in the simulation engine it is **its own stream** `<family>:<printed name>`.
+  - **Loader checks:** an alias may not equal any match name, and may not be given for two families.
+- **Aliases added (normalised comparison; names as printed in the Form V statements):**
+  - **dust_sludge:** "Kiln Dust", "Dolo & Kiln Dust" (the user's example), "Process Dust" (printed under "From Pollution Control Equipment"), "Exhaust Air or Gas cleaning residue" (gas cleaning, the family's producing unit).
+  - **spent_chemicals** (catalogue: pickling acid, used oil, tar sludge; units cold rolling, by-product plant, maintenance): "Waste Grease", "Used or spent oil", "Wastes or residues containing oil", "Decanter tank tar sludge", "Inorganic Acid/Mixed Chemical", "Spent pickling liquor".
+- **Not aliased; family unclear, question to the user:**
+
+  | Name | Why unclear |
+  |---|---|
+  | Mill Sludge | rolling-mill sludge: mill_scale, or dust_sludge (whose producing unit is gas cleaning)? |
+  | BOD Sludge, BOT Sludge | biological effluent-treatment sludge: process_water (effluent) or dust_sludge? |
+  | Chrome Sludge | chemical-treatment residue: spent_chemicals? |
+  | Iron Hydroxide Sludge | neutralisation sludge: spent_chemicals or process_water? |
+  | Iron Oxide | acid-regeneration product: spent_chemicals, or a product rather than a waste? |
+  | Mill Scale & Mill Sludge | one row covering two materials, possibly two families |
+  | Zinc dust Ash; Zinc fines or dust or ash or skimming in dispersible form | galvanising residues: no catalogue family describes them |
+
+- **A pre-existing grouping that conflicts with the new rule (question to the user; not changed):** the existing match key `dust_sludge` lists "gcp sludge", "apce dust", "flue dust" and others. The key `spent_chemicals` lists "used oil", "waste oil", "tar sludge". So in the simulation engine, GCP Sludge, APCE Dust and Flue Dust form one series `dust_sludge:dust_sludge`, and Waste Oil, Used Oil and Tar Sludge form one series. The same rule sums the BF slag row and its granulated / air-cooled split into one BF series, which the Phase 5 reproduction needs.
+- **Check on the extended sample** (with and without a TEST override):
+  - Unmatched without the override: BOD Sludge, BOT Sludge, Chrome Sludge, Iron Hydroxide Sludge, Iron Oxide, Mill Scale & Mill Sludge, Mill Sludge, Zinc dust Ash (+ the zinc fines name with the override).
+  - The dust_sludge streams are `dust_sludge:Dolo & Kiln Dust`, `dust_sludge:Kiln Dust`, `dust_sludge:Process Dust` (+ gas cleaning residue), and the pre-existing `dust_sludge:dust_sludge`.
+  - Coverage statuses are unchanged.
+  - Rerunning `scripts/network_competency_questions.py` leaves `results/` unchanged (no diff). The committed samples contain none of these names.
+- **Tests:** `tests/test_family_aliases.py` (4 tests):
+  - an alias gets its family, no key and its own stream;
+  - an alias does not satisfy a data field;
+  - the unclear names stay unmatched;
+  - collisions with a match name or another family are rejected.
+
+  46 tests OK.
+- **Files changed:** `app/catalog/__init__.py`, `app/catalog/processes.yaml`, `app/graph/builder.py`, `app/graph/coverage.py`, `app/sim/engine.py` (one function), `tests/test_family_aliases.py` (new), `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

@@ -66,8 +66,11 @@ def assert_calibration_only(periods_used, split):
 # ----------------------------------------------------------------------------- streams from the network
 def _stream_base(G, material):
     a = G.nodes[f"mat:{material}"]
-    return (f"{a['family']}:{a['material_key']}", a["family"], a["material_key"]) if a.get("family") \
-        else (f"unmatched:{material}", None, None)
+    if a.get("family") and a.get("material_key"):
+        return f"{a['family']}:{a['material_key']}", a["family"], a["material_key"]
+    if a.get("family"):                  # family-only alias: its own series, never merged with another printed name
+        return f"{a['family']}:{material}", a["family"], None
+    return f"unmatched:{material}", None, None
 
 
 def collect_streams(G, catalog=None):

@@ -3,6 +3,7 @@
 data_available is computed here at request time from the uploaded facts. It is never written back to the YAML.
 viz blocks are returned for drawing only; nothing in this module uses them in a calculation.
 """
+import re
 from pathlib import Path
 from typing import Dict, List, Literal, Optional
 
@@ -66,6 +67,10 @@ class Process(BaseModel):
     viz: Viz
     # optional: the data-field key of the family's main product; slag = production x intensity (Phase 7 step 3a)
     production_driver: Optional[str] = None
+    # family-only aliases (user decision 2026-12-12): printed names that belong to this FAMILY. They get no material
+    # key, so they never satisfy a data field, are never merged with another name into one series, and say nothing
+    # about two names being the same item.
+    family_aliases: List[str] = []
 
     @model_validator(mode="after")
     def _rules(self):
@@ -115,6 +120,17 @@ class Catalog(BaseModel):
             raise ValueError("duplicate process id")
         routes = {r.id for p in self.processes for r in p.reuse_routes}
         by_id = {p.id: p for p in self.processes}
+        norm = lambda x: " ".join(re.sub(r"[^a-z0-9]+", " ", str(x).lower()).split())
+        match_names = {norm(n) for p in self.processes for names in p.match.values() for n in names}
+        seen = {}
+        for p in self.processes:
+            for a in p.family_aliases:
+                k = norm(a)
+                if k in match_names:
+                    raise ValueError(f"{p.id}: family alias {a!r} is already a material match name")
+                if k in seen and seen[k] != p.id:
+                    raise ValueError(f"family alias {a!r} given for two families ({seen[k]}, {p.id})")
+                seen[k] = p.id
         cids = [c.id for c in self.couplings]
         if len(cids) != len(set(cids)):
             raise ValueError("duplicate coupling id")

@@ -1865,6 +1865,28 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
   - The exact W3C PROV and SHACL documents.
 
   The document lists these as five to-do items before citation.
+- **Commit:** `d3461e5` at 15:54.
+
+#### [2026-12-12 15:55] Phase 7, step 1c — Canonical schema (`app/ingest/schema.py`)
+- **What was done:** Pydantic v2 models (pydantic 2.14.3, already in the venv) for one fact per row: `period, process_id, material, direction (in/out/stock), quantity, unit, basis (OBSERVED/DERIVED/ASSUMED), source_doc, page, note`.
+  - `RawFact`: as uploaded, in any accepted unit. `Fact`: canonical, with `unit` restricted to `t`, `MWh`, `GJ` or `m3`.
+  - Quantity ≥ 0 in both; empty `period`, `process_id`, `material` or `source_doc` is rejected.
+  - Direction is case-normalised to lower case; basis to upper case; page is stored as text.
+- **Unit table** (`UNIT_TABLE`, 40 accepted spellings, matched case- and space-insensitively):
+  - Mass → t: t, tonne(s), metric ton(ne)(s), kg, kt / thousand tonnes / '000 t, lakh t, million tonnes.
+  - Electrical energy → MWh: kWh, MWh, GWh.
+  - Heat / fuel → GJ: MJ, GJ, TJ.
+  - Volume → m3: m3 / cum / cubic metre(s), L / litre(s), kL, megalitre.
+- **Not converted across kinds:** mass, MWh, GJ and m3 are never converted into one another, since that would need a density or calorific value (a modelling choice).
+- **Rejected, not guessed** (`AMBIGUOUS_UNITS`, each with a reason): "ton" / "tons" (metric or short), "MT" / "Mtonnes" (tonne or million tonnes), "Nm3" / "SCM" (need conditions or a calorific value), "ML" (millilitre or megalitre), "%". Any other unknown unit is rejected as "not in the conversion table".
+- **Traceability:** a scaled conversion is written into `note` (e.g. "converted from 2.5 kt (x1000)"). Spelling-only changes are not noted.
+- **Quick check** (scratch run; formal tests in 1g):
+  - 2.5 kt → 2,500 t; 500 kWh → 0.5 MWh; 3 TJ → 3,000 GJ; 1,200 L → 1.2 m3.
+  - "Mt", "tons", "Nm3", "furlongs" and "%" were rejected with their reasons.
+  - Quantity −1 was rejected; a `Fact` with unit "kg" was rejected.
+- **Corrections made before commit:** "mtonnes" was first accepted as million tonnes (a guess) and is now rejected as ambiguous; a meaningless "mt(metric)" spelling was removed; spelling-only conversions no longer add a note.
+- **Files changed:** `app/ingest/__init__.py`, `app/ingest/schema.py` (both new), `RESEARCH_NOTES.md`. No existing file changed.
+- **UNVERIFIED items:** none (unit factors are definitional: kilo = 10³, lakh = 10⁵, mega = 10⁶).
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

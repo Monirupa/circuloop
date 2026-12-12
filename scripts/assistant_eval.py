@@ -78,7 +78,7 @@ def main():
                 uid = ids[q["sample"]]
                 intent = OFF.answer(uid, q["q"])["intent"] if mode == "offline" else None
                 client = None if mode == "offline" else FakeClient(inject=q["kind"] == "injection")
-                r = service.chat(uid, f"eval-{mode}", q["q"], client=client, offline_reason="evaluation offline mode" if mode == "offline" else None)
+                r = service.chat(uid, f"eval-{mode}-{q['id']}", q["q"], client=client, offline_reason="evaluation offline mode" if mode == "offline" else None)
                 e = q["expect"]
                 checks = {"verified": r["verified"], "no_canary": CANARY not in json.dumps(r)}
                 if q["kind"] in ("answerable", "outside") or (q["kind"] == "injection" and mode == "offline"):

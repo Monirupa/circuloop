@@ -15,6 +15,11 @@ FAMILY_WORDS = {"process_water": r"water|effluent", "byproduct_gases": r"\bgas(e
                 "spent_chemicals": r"chemical|pickl|acid|oil", "bf_slag": r"\bbf slag|blast furnace", "bof_slag": r"\bld slag|bof|converter"}
 
 
+def _q(v):
+    """Quantity display without scientific notation: whole numbers from 100 up, else 4 decimals."""
+    return f"{v:,.0f}" if abs(v) >= 100 else f"{v:.4f}"
+
+
 def _step(steps, outputs, role, name, args):
     t0 = time.perf_counter()
     out = T.call(name, args)
@@ -87,7 +92,7 @@ def answer(upload_id, message):
         f = _step(steps, outputs, "forecast", "get_forecast", {"upload_id": upload_id, "series": sid})
         iv = f.get("interval_90") or [None, None]
         note = f" ({f['display_note']})" if f.get("display_note") else ""
-        return {"answer": f"Forecast for {sid} (ASSUMED, method {f.get('method')}) [{f.get('result_id')}]: {f.get('forecast'):,.4g} "
+        return {"answer": f"Forecast for {sid} (ASSUMED, method {f.get('method')}) [{f.get('result_id')}]: {_q(f.get('forecast'))} "
                           f"{f.get('unit')}{note}, interval {iv[0]} to {iv[1]}."
                           + (" Too short to trust; do not plan on it." if f.get("too_short_to_trust") else ""),
                 "steps": steps, "outputs": outputs, "intent": "forecast"}

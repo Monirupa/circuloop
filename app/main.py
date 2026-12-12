@@ -42,10 +42,12 @@ from content import SECTIONS, STEPS, FLOW_NODES, FLOW_EDGES, FLOW_DETAIL  # noqa
 import chat as chatbot  # noqa: E402
 import consistency  # noqa: E402
 from ingest.api import router as ingest_router  # noqa: E402  (Phase 7 upload endpoints)
+from sim.api import router as sim_router  # noqa: E402  (Phase 7 twin state contract)
 
 app = FastAPI(title="CircuLoop")
 app.mount("/static", StaticFiles(directory=BASE / "app" / "static"), name="static")
 app.include_router(ingest_router)
+app.include_router(sim_router)
 
 # ------------------------------------------------------------------ startup
 d = load()

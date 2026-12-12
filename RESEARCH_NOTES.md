@@ -2001,6 +2001,31 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
   `Ran 12 tests in 0.235s — OK`. `uploads/` is empty before and after.
 - **Files changed:** `tests/test_ingest.py` (new), `RESEARCH_NOTES.md`.
 - **UNVERIFIED items:** none.
+- **Commit:** `0c78990` at 16:06.
+
+#### [2026-12-12 16:08] Phase 7, step 1h — 3D twin hook (placeholder and contract only)
+- **What was done:**
+  - **`app/sim/state_schema.py`:** Pydantic contract `SimState` with schema_version, synthetic, data_label, units, `nodes[]` (id, label, type, model_part, x, y, z), `flows[]` (id, from, to, material), `timeline[]` (t, period, flows {flow id: tonnes}, stocks {node id: tonnes}, alerts [{node, message, level}]) and `evidence` {flow id: OBSERVED / DERIVED / ASSUMED}.
+    - **Checks:** unique ids; flows refer to known nodes; t strictly increasing; every step gives every flow; no negative tonnes; stocks and alerts refer to known nodes; evidence for every flow; synthetic states must say SYNTHETIC in data_label; model_part in snake_case; x, y, z in 0–100.
+  - **`data/samples/sim_state_example.json`:** written by hand. 6 nodes (blast_furnace, bof_converter, slag_granulation_unit, slag_yard, sinter_plant, rolling_mill), 5 flows, 12 steps (SYN-M01 to SYN-M12).
+    - Every node label, the data_label and every alert say SYNTHETIC. **All 5 flows have evidence ASSUMED**: the fixture is synthetic, so OBSERVED or DERIVED would be false.
+    - Slag-yard stock = previous + f2 + f3 − f4 from 500 t; a warning alert appears when the stock is above a synthetic threshold of 550 t.
+  - **`app/sim/api.py`:** `GET /api/sim/state` returns the fixture, validated against `SimState` on every request (500 with a message if invalid). Wired into `app/main.py` with 2 lines (import + `include_router`).
+  - **`app/static/twin/index.html`:** page titled "Twin view (not built yet)" that fetches `/api/sim/state` and prints the JSON. **`app/static/twin/models/.gitkeep`** creates the models folder.
+  - **`app/static/twin/README.md`:**
+    - the viewer is a viewer only and computes nothing;
+    - it reads `/api/sim/state` and loads `models/plant.glb`;
+    - it finds parts by exact `model_part` name, and a missing part is listed, never guessed;
+    - a table of every field; the 18 model_part names in use;
+    - a Blender export checklist: one GLB, glTF Binary, apply transforms, name each object exactly after its model_part, no ".001" suffixes.
+  - **Nav link "Twin view":** added in `app/static/app.js` (`renderNav`), with inline styling. `/` (index.html) and `/static/style.css` are part of the 23-response regression snapshot and had to stay byte-identical, so neither was edited.
+- **Checks:**
+  - Fixture: valid. The stock arithmetic and alerts are consistent at all 12 steps (script check).
+  - Broken copies all rejected: unknown node in a flow, a missing flow value, evidence missing a flow, basis "GUESS", a negative flow, non-increasing t, synthetic without the label, model_part with spaces.
+  - `GET /api/sim/state` → 6 nodes, 5 flows, 12 steps, flow keys `id, from, to, material`.
+  - Twin page → 200. In the browser the nav shows "Twin view" (same height as the other items); clicking it opens the page, which prints the state JSON.
+- **Files changed:** `app/sim/__init__.py`, `app/sim/state_schema.py`, `app/sim/api.py`, `data/samples/sim_state_example.json`, `app/static/twin/index.html`, `app/static/twin/README.md`, `app/static/twin/models/.gitkeep` (all new); `app/main.py` (+2 lines); `app/static/app.js` (nav link); `RESEARCH_NOTES.md`.
+- **UNVERIFIED items:** the Blender checklist's axis and scale lines ("Y-up as exported by Blender's glTF exporter (default); 1 Blender unit = 1 m") are stated from general knowledge, not checked against the exporter's documentation.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

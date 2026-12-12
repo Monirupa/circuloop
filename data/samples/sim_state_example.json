@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "data_label": "SYNTHETIC: hand-written fixture for the 3D twin viewer. Not plant data, not a simulation result.",
+  "units": {"flows": "t per step", "stocks": "t"},
+  "nodes": [
+    {"id": "bf", "label": "Blast furnace (SYNTHETIC)", "type": "process", "model_part": "blast_furnace", "x": 25, "y": 55, "z": 0},
+    {"id": "bof", "label": "BOF / LD converter (SYNTHETIC)", "type": "process", "model_part": "bof_converter", "x": 55, "y": 55, "z": 0},
+    {"id": "granulation", "label": "Slag granulation (SYNTHETIC)", "type": "route", "model_part": "slag_granulation_unit", "x": 30, "y": 72, "z": 0},
+    {"id": "slag_yard", "label": "Slag yard (SYNTHETIC)", "type": "storage", "model_part": "slag_yard", "x": 45, "y": 86, "z": 0},
+    {"id": "sinter", "label": "Sinter plant (SYNTHETIC)", "type": "route", "model_part": "sinter_plant", "x": 55, "y": 30, "z": 0},
+    {"id": "mill", "label": "Rolling mill (SYNTHETIC)", "type": "process", "model_part": "rolling_mill", "x": 80, "y": 55, "z": 0}
+  ],
+  "flows": [
+    {"id": "f1", "from": "bf", "to": "granulation", "material": "BF slag"},
+    {"id": "f2", "from": "bf", "to": "slag_yard", "material": "BF slag"},
+    {"id": "f3", "from": "bof", "to": "slag_yard", "material": "LD slag"},
+    {"id": "f4", "from": "slag_yard", "to": "sinter", "material": "LD slag"},
+    {"id": "f5", "from": "mill", "to": "sinter", "material": "mill scale"}
+  ],
+  "timeline": [
+    {"t": 1,  "period": "SYN-M01", "flows": {"f1": 300, "f2": 40, "f3": 150, "f4": 180, "f5": 20}, "stocks": {"slag_yard": 510}, "alerts": []},
+    {"t": 2,  "period": "SYN-M02", "flows": {"f1": 305, "f2": 40, "f3": 155, "f4": 180, "f5": 21}, "stocks": {"slag_yard": 525}, "alerts": []},
+    {"t": 3,  "period": "SYN-M03", "flows": {"f1": 310, "f2": 40, "f3": 160, "f4": 185, "f5": 19}, "stocks": {"slag_yard": 540}, "alerts": []},
+    {"t": 4,  "period": "SYN-M04", "flows": {"f1": 300, "f2": 40, "f3": 150, "f4": 190, "f5": 20}, "stocks": {"slag_yard": 540}, "alerts": []},
+    {"t": 5,  "period": "SYN-M05", "flows": {"f1": 295, "f2": 40, "f3": 145, "f4": 190, "f5": 22}, "stocks": {"slag_yard": 535}, "alerts": []},
+    {"t": 6,  "period": "SYN-M06", "flows": {"f1": 300, "f2": 40, "f3": 150, "f4": 185, "f5": 20}, "stocks": {"slag_yard": 540}, "alerts": []},
+    {"t": 7,  "period": "SYN-M07", "flows": {"f1": 310, "f2": 40, "f3": 160, "f4": 190, "f5": 21}, "stocks": {"slag_yard": 550}, "alerts": []},
+    {"t": 8,  "period": "SYN-M08", "flows": {"f1": 315, "f2": 40, "f3": 165, "f4": 195, "f5": 20}, "stocks": {"slag_yard": 560}, "alerts": [{"node": "slag_yard", "message": "SYNTHETIC: slag yard stock above 550 t (synthetic threshold)", "level": "warning"}]},
+    {"t": 9,  "period": "SYN-M09", "flows": {"f1": 320, "f2": 40, "f3": 170, "f4": 200, "f5": 19}, "stocks": {"slag_yard": 570}, "alerts": [{"node": "slag_yard", "message": "SYNTHETIC: slag yard stock above 550 t (synthetic threshold)", "level": "warning"}]},
+    {"t": 10, "period": "SYN-M10", "flows": {"f1": 310, "f2": 40, "f3": 160, "f4": 200, "f5": 20}, "stocks": {"slag_yard": 570}, "alerts": [{"node": "slag_yard", "message": "SYNTHETIC: slag yard stock above 550 t (synthetic threshold)", "level": "warning"}]},
+    {"t": 11, "period": "SYN-M11", "flows": {"f1": 305, "f2": 40, "f3": 155, "f4": 195, "f5": 21}, "stocks": {"slag_yard": 570}, "alerts": [{"node": "slag_yard", "message": "SYNTHETIC: slag yard stock above 550 t (synthetic threshold)", "level": "warning"}]},
+    {"t": 12, "period": "SYN-M12", "flows": {"f1": 300, "f2": 40, "f3": 150, "f4": 190, "f5": 20}, "stocks": {"slag_yard": 570}, "alerts": [{"node": "slag_yard", "message": "SYNTHETIC: slag yard stock above 550 t (synthetic threshold)", "level": "warning"}]}
+  ],
+  "evidence": {"f1": "ASSUMED", "f2": "ASSUMED", "f3": "ASSUMED", "f4": "ASSUMED", "f5": "ASSUMED"}
+}

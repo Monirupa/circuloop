@@ -1,0 +1,1220 @@
+[
+ {
+  "id": "R4-fe66a5e085",
+  "rule_id": "R4",
+  "title": "Stock may be building up: bf_slag:bf_slag",
+  "statement": "bf_slag:bf_slag: the unrouted quantity was positive in SYN-Y1 (1,407 t) and in SYN-Y2 (1,589 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "bf_slag",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "SYN-Y1",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set single version",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 1407.300000000003,
+    "text": "1,407",
+    "path": [
+     "stocks",
+     0,
+     "change"
+    ]
+   },
+   {
+    "value": 1589.4000000000028,
+    "text": "1,589",
+    "path": [
+     "stocks",
+     1,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "bf_slag:bf_slag",
+   "SYN-Y1",
+   "SYN-Y2"
+  ]
+ },
+ {
+  "id": "R4-baa4864674",
+  "rule_id": "R4",
+  "title": "Stock may be building up: bof_slag:ld_slag",
+  "statement": "bof_slag:ld_slag: the unrouted quantity was positive in SYN-Y1 (1,464 t) and in SYN-Y2 (283 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "bof_slag",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "SYN-Y1",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set single version",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 1464.0000000000036,
+    "text": "1,464",
+    "path": [
+     "stocks",
+     5,
+     "change"
+    ]
+   },
+   {
+    "value": 283.49999999999636,
+    "text": "283",
+    "path": [
+     "stocks",
+     6,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "bof_slag:ld_slag",
+   "SYN-Y1",
+   "SYN-Y2"
+  ]
+ },
+ {
+  "id": "R4-1244d4c480",
+  "rule_id": "R4",
+  "title": "Stock may be building up: byproduct_gases:bf_gas",
+  "statement": "byproduct_gases:bf_gas: the unrouted quantity was positive in SYN-Y1 (1,355 t) and in SYN-Y2 (8,530 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "byproduct_gases",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "SYN-Y1",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set single version",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 1354.8999999999942,
+    "text": "1,355",
+    "path": [
+     "stocks",
+     10,
+     "change"
+    ]
+   },
+   {
+    "value": 8529.89999999998,
+    "text": "8,530",
+    "path": [
+     "stocks",
+     11,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "byproduct_gases:bf_gas",
+   "SYN-Y1",
+   "SYN-Y2"
+  ]
+ },
+ {
+  "id": "R9-9ebdc5273d",
+  "rule_id": "R9",
+  "title": "Model weakness: byproduct_gases:bf_gas",
+  "statement": "byproduct_gases:bf_gas: in held-out validation (single version) the routing model's error is 98.7 %, worse than a naive baseline at 77.5 %. Do not use the model to plan this stream; see results/sim_validation_synthetic_factory.md.",
+  "family": "byproduct_gases",
+  "category": "review",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "process engineer (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "results/sim_validation_synthetic_factory.md",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Baseline 3 was suggested by post-hoc Tata results, so on Tata data it is not independent."
+  ],
+  "not_claimed": [
+   "that the records are wrong",
+   "that a different model would do better"
+  ],
+  "what_would_change_this": [
+   "more validation periods",
+   "a model that beats the baselines"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 98.67294734972458,
+    "text": "98.7",
+    "path": [
+     "validation",
+     14,
+     "normal_mape"
+    ]
+   },
+   {
+    "value": 77.45333016472296,
+    "text": "77.5",
+    "path": [
+     "validation",
+     14,
+     "b1_mape"
+    ]
+   }
+  ],
+  "labels": [
+   "byproduct_gases:bf_gas",
+   "single version",
+   "results/sim_validation_synthetic_factory.md"
+  ]
+ },
+ {
+  "id": "R4-e13a8c71bd",
+  "rule_id": "R4",
+  "title": "Stock may be building up: dust_sludge:dust_sludge",
+  "statement": "dust_sludge:dust_sludge: the unrouted quantity was positive in SYN-Y1 (557 t) and in SYN-Y2 (2,197 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "dust_sludge",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "SYN-Y1",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set single version",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 556.8999999999942,
+    "text": "557",
+    "path": [
+     "stocks",
+     15,
+     "change"
+    ]
+   },
+   {
+    "value": 2196.69999999999,
+    "text": "2,197",
+    "path": [
+     "stocks",
+     16,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "dust_sludge:dust_sludge",
+   "SYN-Y1",
+   "SYN-Y2"
+  ]
+ },
+ {
+  "id": "R4-d5ff95cf3f",
+  "rule_id": "R4",
+  "title": "Stock may be building up: internal_scrap:internal_scrap",
+  "statement": "internal_scrap:internal_scrap: the unrouted quantity was positive in SYN-Y1 (10,114 t) and in SYN-Y2 (5,319 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "internal_scrap",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "SYN-Y1",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set single version",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 10114.099999999977,
+    "text": "10,114",
+    "path": [
+     "stocks",
+     20,
+     "change"
+    ]
+   },
+   {
+    "value": 5318.70000000007,
+    "text": "5,319",
+    "path": [
+     "stocks",
+     21,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "internal_scrap:internal_scrap",
+   "SYN-Y1",
+   "SYN-Y2"
+  ]
+ },
+ {
+  "id": "R4-4c5baab7ac",
+  "rule_id": "R4",
+  "title": "Stock may be building up: mill_scale:mill_scale",
+  "statement": "mill_scale:mill_scale: the unrouted quantity was positive in SYN-Y1 (8 t) and in SYN-Y2 (243 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "mill_scale",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "SYN-Y1",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set single version",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 7.599999999998545,
+    "text": "8",
+    "path": [
+     "stocks",
+     25,
+     "change"
+    ]
+   },
+   {
+    "value": 243.20000000000073,
+    "text": "243",
+    "path": [
+     "stocks",
+     26,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "mill_scale:mill_scale",
+   "SYN-Y1",
+   "SYN-Y2"
+  ]
+ },
+ {
+  "id": "R9-28ab3e1ba5",
+  "rule_id": "R9",
+  "title": "Model weakness: mill_scale:mill_scale",
+  "statement": "mill_scale:mill_scale: in held-out validation (single version) the routing model's error is 1.7 %, worse than a naive baseline at 1.7 %. Do not use the model to plan this stream; see results/sim_validation_synthetic_factory.md.",
+  "family": "mill_scale",
+  "category": "review",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "process engineer (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "results/sim_validation_synthetic_factory.md",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Baseline 3 was suggested by post-hoc Tata results, so on Tata data it is not independent."
+  ],
+  "not_claimed": [
+   "that the records are wrong",
+   "that a different model would do better"
+  ],
+  "what_would_change_this": [
+   "more validation periods",
+   "a model that beats the baselines"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 1.6711418323423608,
+    "text": "1.7",
+    "path": [
+     "validation",
+     22,
+     "normal_mape"
+    ]
+   },
+   {
+    "value": 1.666838849912034,
+    "text": "1.7",
+    "path": [
+     "validation",
+     22,
+     "b2_mape"
+    ]
+   }
+  ],
+  "labels": [
+   "mill_scale:mill_scale",
+   "single version",
+   "results/sim_validation_synthetic_factory.md"
+  ]
+ },
+ {
+  "id": "R4-8a8765c270",
+  "rule_id": "R4",
+  "title": "Stock may be building up: process_water:effluent",
+  "statement": "process_water:effluent: the unrouted quantity was positive in SYN-Y1 (10,898 t) and in SYN-Y2 (11,780 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "process_water",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "SYN-Y1",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set single version",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 10898.200000000012,
+    "text": "10,898",
+    "path": [
+     "stocks",
+     30,
+     "change"
+    ]
+   },
+   {
+    "value": 11780.300000000047,
+    "text": "11,780",
+    "path": [
+     "stocks",
+     31,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "process_water:effluent",
+   "SYN-Y1",
+   "SYN-Y2"
+  ]
+ },
+ {
+  "id": "R4-be137c98f0",
+  "rule_id": "R4",
+  "title": "Stock may be building up: refractory:spent_refractory",
+  "statement": "refractory:spent_refractory: the unrouted quantity was positive in SYN-Y1 (1,690 t) and in SYN-Y2 (1,462 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "refractory",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "SYN-Y1",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set single version",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 1689.8999999999942,
+    "text": "1,690",
+    "path": [
+     "stocks",
+     35,
+     "change"
+    ]
+   },
+   {
+    "value": 1461.5999999999985,
+    "text": "1,462",
+    "path": [
+     "stocks",
+     36,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "refractory:spent_refractory",
+   "SYN-Y1",
+   "SYN-Y2"
+  ]
+ },
+ {
+  "id": "R4-5bbeadfcb3",
+  "rule_id": "R4",
+  "title": "Stock may be building up: spent_chemicals:spent_chemicals",
+  "statement": "spent_chemicals:spent_chemicals: the unrouted quantity was positive in SYN-Y1 (4,252 t) and in SYN-Y2 (1,336 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "spent_chemicals",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "SYN-Y1",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set single version",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 4252.000000000011,
+    "text": "4,252",
+    "path": [
+     "stocks",
+     40,
+     "change"
+    ]
+   },
+   {
+    "value": 1335.699999999997,
+    "text": "1,336",
+    "path": [
+     "stocks",
+     41,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "spent_chemicals:spent_chemicals",
+   "SYN-Y1",
+   "SYN-Y2"
+  ]
+ },
+ {
+  "id": "R4-e84fb68cd0",
+  "rule_id": "R4",
+  "title": "Stock may be building up: waste_heat:waste_heat",
+  "statement": "waste_heat:waste_heat: the unrouted quantity was positive in SYN-Y1 (70,669 t) and in SYN-Y2 (330,813 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "waste_heat",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "SYN-Y1",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set single version",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 70668.89999999851,
+    "text": "70,669",
+    "path": [
+     "stocks",
+     45,
+     "change"
+    ]
+   },
+   {
+    "value": 330813.0999999996,
+    "text": "330,813",
+    "path": [
+     "stocks",
+     46,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "waste_heat:waste_heat",
+   "SYN-Y1",
+   "SYN-Y2"
+  ]
+ },
+ {
+  "id": "R5-5e15b51cfe",
+  "rule_id": "R5",
+  "title": "Scenario (ASSUMED): SYNTHETIC_test_bf_shift",
+  "statement": "Scenario SYNTHETIC_test_bf_shift (ASSUMED): moving 10 percentage points of bf_slag:bf_slag from bf_slag_aggregate to bf_slag_granulation moves 4,490 t (90 % interval 0 to 4,490 t) to bf_slag_granulation in SYN-Y5+1. Declared effects: effect: decreases clinker demand at cement plants, not quantified; effect: increases natural aggregate demand, not quantified.",
+  "family": "bf_slag",
+  "category": "operations",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "SYN-Y5+1",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "scenario run SYNTHETIC_test_bf_shift (single version, normal)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [
+   "Scenario outputs are ASSUMED; shares are drawn from the calibration fit."
+  ],
+  "not_claimed": [
+   "any saving, cost or price",
+   "that the shift is feasible at the plant",
+   "the size of any coupled effect unless a sourced coefficient exists"
+  ],
+  "what_would_change_this": [
+   "validated routing shares",
+   "sourced coupling coefficients"
+  ],
+  "scenario_ref": {
+   "scenario": "SYNTHETIC_test_bf_shift",
+   "version_set": "single version",
+   "distribution": "normal"
+  },
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 10,
+    "text": "10",
+    "path": [
+     "scenarios",
+     0,
+     "scenario",
+     "levers",
+     0,
+     "value"
+    ]
+   },
+   {
+    "value": 4489.5599999999995,
+    "text": "4,490",
+    "path": [
+     "scenarios",
+     0,
+     "results",
+     0,
+     "differences",
+     2,
+     "difference",
+     "median"
+    ]
+   },
+   {
+    "value": 0.0,
+    "text": "0",
+    "path": [
+     "scenarios",
+     0,
+     "results",
+     0,
+     "differences",
+     2,
+     "difference",
+     "lo"
+    ]
+   },
+   {
+    "value": 4489.560000000005,
+    "text": "4,490",
+    "path": [
+     "scenarios",
+     0,
+     "results",
+     0,
+     "differences",
+     2,
+     "difference",
+     "hi"
+    ]
+   }
+  ],
+  "labels": [
+   "SYNTHETIC_test_bf_shift",
+   "bf_slag:bf_slag",
+   "bf_slag_aggregate",
+   "bf_slag_granulation",
+   "SYN-Y5+1",
+   "effect: decreases clinker demand at cement plants, not quantified; effect: increases natural aggregate demand, not quantified"
+  ]
+ },
+ {
+  "id": "R6-41740b2e9d",
+  "rule_id": "R6",
+  "title": "Forecast outlook: bf_slag:bf_slag|bf_slag_aggregate",
+  "statement": "bf_slag:bf_slag|bf_slag_aggregate: the 90 % interval for the next period, 20,818 to 27,131 t, lies below the last observed value of 28,191 t (method: mean of earlier points). Every forecast extrapolates and is ASSUMED.",
+  "family": "bf_slag",
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [
+   "Every forecast extrapolates and is ASSUMED."
+  ],
+  "not_claimed": [
+   "what will happen",
+   "why the series moves"
+  ],
+  "what_would_change_this": [
+   "the next observed period",
+   "a longer series"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 20818.371621495822,
+    "text": "20,818",
+    "path": [
+     "forecasts",
+     0,
+     "interval_90",
+     0
+    ]
+   },
+   {
+    "value": 27130.98837850418,
+    "text": "27,131",
+    "path": [
+     "forecasts",
+     0,
+     "interval_90",
+     1
+    ]
+   },
+   {
+    "value": 28191.0,
+    "text": "28,191",
+    "path": [
+     "forecasts",
+     0,
+     "last_value"
+    ]
+   }
+  ],
+  "labels": [
+   "bf_slag:bf_slag|bf_slag_aggregate",
+   "t",
+   "below",
+   "mean of earlier points"
+  ]
+ },
+ {
+  "id": "R6-5f6a523689",
+  "rule_id": "R6",
+  "title": "Forecast outlook: bf_slag:bf_slag|bf_slag_granulation",
+  "statement": "bf_slag:bf_slag|bf_slag_granulation: the 90 % interval for the next period, 17,840 to 24,198 t, lies above the last observed value of 15,190 t (method: mean of earlier points). Every forecast extrapolates and is ASSUMED.",
+  "family": "bf_slag",
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [
+   "Every forecast extrapolates and is ASSUMED."
+  ],
+  "not_claimed": [
+   "what will happen",
+   "why the series moves"
+  ],
+  "what_would_change_this": [
+   "the next observed period",
+   "a longer series"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 17839.78957635681,
+    "text": "17,840",
+    "path": [
+     "forecasts",
+     2,
+     "interval_90",
+     0
+    ]
+   },
+   {
+    "value": 24197.650423643187,
+    "text": "24,198",
+    "path": [
+     "forecasts",
+     2,
+     "interval_90",
+     1
+    ]
+   },
+   {
+    "value": 15190.2,
+    "text": "15,190",
+    "path": [
+     "forecasts",
+     2,
+     "last_value"
+    ]
+   }
+  ],
+  "labels": [
+   "bf_slag:bf_slag|bf_slag_granulation",
+   "t",
+   "above",
+   "mean of earlier points"
+  ]
+ },
+ {
+  "id": "R6-7f1e55ab40",
+  "rule_id": "R6",
+  "title": "Forecast outlook: bf_slag:bf_slag|bf_slag_aggregate|share",
+  "statement": "bf_slag:bf_slag|bf_slag_aggregate|share: the 90 % interval for the next period, 0.4706 to 0.5615 fraction, lies below the last observed value of 0.6279 fraction (method: mean of earlier points). Every forecast extrapolates and is ASSUMED.",
+  "family": "bf_slag",
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [
+   "Every forecast extrapolates and is ASSUMED."
+  ],
+  "not_claimed": [
+   "what will happen",
+   "why the series moves"
+  ],
+  "what_would_change_this": [
+   "the next observed period",
+   "a longer series"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 0.470592736070244,
+    "text": "0.4706",
+    "path": [
+     "forecasts",
+     1,
+     "interval_90",
+     0
+    ]
+   },
+   {
+    "value": 0.5615081200180259,
+    "text": "0.5615",
+    "path": [
+     "forecasts",
+     1,
+     "interval_90",
+     1
+    ]
+   },
+   {
+    "value": 0.6279234490685056,
+    "text": "0.6279",
+    "path": [
+     "forecasts",
+     1,
+     "last_value"
+    ]
+   }
+  ],
+  "labels": [
+   "bf_slag:bf_slag|bf_slag_aggregate|share",
+   "fraction",
+   "below",
+   "mean of earlier points"
+  ]
+ },
+ {
+  "id": "R6-fa3922eb7f",
+  "rule_id": "R6",
+  "title": "Forecast outlook: bf_slag:bf_slag|bf_slag_granulation|share",
+  "statement": "bf_slag:bf_slag|bf_slag_granulation|share: the 90 % interval for the next period, 0.3748 to 0.5478 fraction, lies above the last observed value of 0.3383 fraction (method: mean of earlier points). Every forecast extrapolates and is ASSUMED.",
+  "family": "bf_slag",
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [
+   "Every forecast extrapolates and is ASSUMED."
+  ],
+  "not_claimed": [
+   "what will happen",
+   "why the series moves"
+  ],
+  "what_would_change_this": [
+   "the next observed period",
+   "a longer series"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 0.3747631936429786,
+    "text": "0.3748",
+    "path": [
+     "forecasts",
+     3,
+     "interval_90",
+     0
+    ]
+   },
+   {
+    "value": 0.5478195228010333,
+    "text": "0.5478",
+    "path": [
+     "forecasts",
+     3,
+     "interval_90",
+     1
+    ]
+   },
+   {
+    "value": 0.3383449603079144,
+    "text": "0.3383",
+    "path": [
+     "forecasts",
+     3,
+     "last_value"
+    ]
+   }
+  ],
+  "labels": [
+   "bf_slag:bf_slag|bf_slag_granulation|share",
+   "fraction",
+   "above",
+   "mean of earlier points"
+  ]
+ },
+ {
+  "id": "R6-e226725a5f",
+  "rule_id": "R6",
+  "title": "Forecast outlook: refractory:spent_refractory|refractory_reuse",
+  "statement": "refractory:spent_refractory|refractory_reuse: the 90 % interval for the next period, 47,154 to 48,373 t, lies below the last observed value of 48,584 t (method: mean of earlier points). Every forecast extrapolates and is ASSUMED.",
+  "family": "refractory",
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [
+   "Every forecast extrapolates and is ASSUMED."
+  ],
+  "not_claimed": [
+   "what will happen",
+   "why the series moves"
+  ],
+  "what_would_change_this": [
+   "the next observed period",
+   "a longer series"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 47153.901716259315,
+    "text": "47,154",
+    "path": [
+     "forecasts",
+     34,
+     "interval_90",
+     0
+    ]
+   },
+   {
+    "value": 48372.77828374069,
+    "text": "48,373",
+    "path": [
+     "forecasts",
+     34,
+     "interval_90",
+     1
+    ]
+   },
+   {
+    "value": 48584.1,
+    "text": "48,584",
+    "path": [
+     "forecasts",
+     34,
+     "last_value"
+    ]
+   }
+  ],
+  "labels": [
+   "refractory:spent_refractory|refractory_reuse",
+   "t",
+   "below",
+   "mean of earlier points"
+  ]
+ },
+ {
+  "id": "R6-49f452a011",
+  "rule_id": "R6",
+  "title": "Forecast outlook: waste_heat:waste_heat|heat_to_power|share",
+  "statement": "waste_heat:waste_heat|heat_to_power|share: the 90 % interval for the next period, 0.9682 to 0.9883 fraction, lies below the last observed value of 0.9908 fraction (method: mean of earlier points). Every forecast extrapolates and is ASSUMED.",
+  "family": "waste_heat",
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [
+   "Every forecast extrapolates and is ASSUMED."
+  ],
+  "not_claimed": [
+   "what will happen",
+   "why the series moves"
+  ],
+  "what_would_change_this": [
+   "the next observed period",
+   "a longer series"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 0.96819568879555,
+    "text": "0.9682",
+    "path": [
+     "forecasts",
+     44,
+     "interval_90",
+     0
+    ]
+   },
+   {
+    "value": 0.9883456013436117,
+    "text": "0.9883",
+    "path": [
+     "forecasts",
+     44,
+     "interval_90",
+     1
+    ]
+   },
+   {
+    "value": 0.9908357174241477,
+    "text": "0.9908",
+    "path": [
+     "forecasts",
+     44,
+     "last_value"
+    ]
+   }
+  ],
+  "labels": [
+   "waste_heat:waste_heat|heat_to_power|share",
+   "fraction",
+   "below",
+   "mean of earlier points"
+  ]
+ }
+]

@@ -1,0 +1,3250 @@
+[
+ {
+  "id": "R1-81a9c0b777",
+  "rule_id": "R1",
+  "title": "Data gap: Blast furnace slag",
+  "statement": "Blast furnace slag is not covered in this upload: the missing data fields are bf_slag (out, t), hot_metal (out, t). Collect these quantities per period, with their source document and page.",
+  "family": "bf_slag",
+  "category": "data_action",
+  "severity": "action",
+  "severity_before_cap": "action",
+  "audience": "records / environment officer (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "coverage (app/graph/coverage.py)",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "The catalogue's list of data fields describes what this family needs (catalogue, ASSUMED)."
+  ],
+  "not_claimed": [
+   "that the plant does not produce this material",
+   "how large the missing quantities are"
+  ],
+  "what_would_change_this": [
+   "an upload that includes the missing fields"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [],
+  "labels": [
+   "Blast furnace slag",
+   "not covered",
+   "bf_slag (out, t), hot_metal (out, t)"
+  ]
+ },
+ {
+  "id": "R1-5c9aeac539",
+  "rule_id": "R1",
+  "title": "Data gap: BOF / LD converter slag",
+  "statement": "BOF / LD converter slag is not covered in this upload: the missing data fields are ld_slag (out, t), crude_steel (out, t). Collect these quantities per period, with their source document and page.",
+  "family": "bof_slag",
+  "category": "data_action",
+  "severity": "action",
+  "severity_before_cap": "action",
+  "audience": "records / environment officer (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "coverage (app/graph/coverage.py)",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "The catalogue's list of data fields describes what this family needs (catalogue, ASSUMED)."
+  ],
+  "not_claimed": [
+   "that the plant does not produce this material",
+   "how large the missing quantities are"
+  ],
+  "what_would_change_this": [
+   "an upload that includes the missing fields"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [],
+  "labels": [
+   "BOF / LD converter slag",
+   "not covered",
+   "ld_slag (out, t), crude_steel (out, t)"
+  ]
+ },
+ {
+  "id": "R1-6907fb77bc",
+  "rule_id": "R1",
+  "title": "Data gap: By-product gases (BF gas, coke oven gas, LD / converter gas)",
+  "statement": "By-product gases (BF gas, coke oven gas, LD / converter gas) is not covered in this upload: the missing data fields are bf_gas (out, GJ), coke_oven_gas (out, GJ), ld_gas (out, GJ). Collect these quantities per period, with their source document and page.",
+  "family": "byproduct_gases",
+  "category": "data_action",
+  "severity": "action",
+  "severity_before_cap": "action",
+  "audience": "records / environment officer (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "coverage (app/graph/coverage.py)",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "The catalogue's list of data fields describes what this family needs (catalogue, ASSUMED)."
+  ],
+  "not_claimed": [
+   "that the plant does not produce this material",
+   "how large the missing quantities are"
+  ],
+  "what_would_change_this": [
+   "an upload that includes the missing fields"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [],
+  "labels": [
+   "By-product gases (BF gas, coke oven gas, LD / converter gas)",
+   "not covered",
+   "bf_gas (out, GJ), coke_oven_gas (out, GJ), ld_gas (out, GJ)"
+  ]
+ },
+ {
+  "id": "R1-5477203208",
+  "rule_id": "R1",
+  "title": "Data gap: Internal (home) scrap",
+  "statement": "Internal (home) scrap is not covered in this upload: the missing data fields are internal_scrap (out, t). Collect these quantities per period, with their source document and page.",
+  "family": "internal_scrap",
+  "category": "data_action",
+  "severity": "action",
+  "severity_before_cap": "action",
+  "audience": "records / environment officer (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "coverage (app/graph/coverage.py)",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "The catalogue's list of data fields describes what this family needs (catalogue, ASSUMED)."
+  ],
+  "not_claimed": [
+   "that the plant does not produce this material",
+   "how large the missing quantities are"
+  ],
+  "what_would_change_this": [
+   "an upload that includes the missing fields"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [],
+  "labels": [
+   "Internal (home) scrap",
+   "not covered",
+   "internal_scrap (out, t)"
+  ]
+ },
+ {
+  "id": "R1-0ed7a8fdff",
+  "rule_id": "R1",
+  "title": "Data gap: Process and cooling water",
+  "statement": "Process and cooling water is not covered in this upload: the missing data fields are process_water (in, m3), effluent (out, m3). Collect these quantities per period, with their source document and page.",
+  "family": "process_water",
+  "category": "data_action",
+  "severity": "action",
+  "severity_before_cap": "action",
+  "audience": "records / environment officer (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "coverage (app/graph/coverage.py)",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "The catalogue's list of data fields describes what this family needs (catalogue, ASSUMED)."
+  ],
+  "not_claimed": [
+   "that the plant does not produce this material",
+   "how large the missing quantities are"
+  ],
+  "what_would_change_this": [
+   "an upload that includes the missing fields"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [],
+  "labels": [
+   "Process and cooling water",
+   "not covered",
+   "process_water (in, m3), effluent (out, m3)"
+  ]
+ },
+ {
+  "id": "R1-f9c6927a59",
+  "rule_id": "R1",
+  "title": "Data gap: Spent refractory",
+  "statement": "Spent refractory is not covered in this upload: the missing data fields are spent_refractory (out, t). Collect these quantities per period, with their source document and page.",
+  "family": "refractory",
+  "category": "data_action",
+  "severity": "action",
+  "severity_before_cap": "action",
+  "audience": "records / environment officer (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "coverage (app/graph/coverage.py)",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "The catalogue's list of data fields describes what this family needs (catalogue, ASSUMED)."
+  ],
+  "not_claimed": [
+   "that the plant does not produce this material",
+   "how large the missing quantities are"
+  ],
+  "what_would_change_this": [
+   "an upload that includes the missing fields"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [],
+  "labels": [
+   "Spent refractory",
+   "not covered",
+   "spent_refractory (out, t)"
+  ]
+ },
+ {
+  "id": "R1-c7230b93a4",
+  "rule_id": "R1",
+  "title": "Data gap: Waste heat",
+  "statement": "Waste heat is not covered in this upload: the missing data fields are waste_heat (out, GJ), recovered_power (out, MWh). Collect these quantities per period, with their source document and page.",
+  "family": "waste_heat",
+  "category": "data_action",
+  "severity": "action",
+  "severity_before_cap": "action",
+  "audience": "records / environment officer (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "coverage (app/graph/coverage.py)",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "The catalogue's list of data fields describes what this family needs (catalogue, ASSUMED)."
+  ],
+  "not_claimed": [
+   "that the plant does not produce this material",
+   "how large the missing quantities are"
+  ],
+  "what_would_change_this": [
+   "an upload that includes the missing fields"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [],
+  "labels": [
+   "Waste heat",
+   "not covered",
+   "waste_heat (out, GJ), recovered_power (out, MWh)"
+  ]
+ },
+ {
+  "id": "R10-21395ed4ac",
+  "rule_id": "R10",
+  "title": "Names to classify",
+  "statement": "These printed names match no catalogue family and are shown as unclassified: BOD Sludge, BOT Sludge, Chrome Sludge, Iron Hydroxide Sludge, Iron Oxide, Mill Scale & Mill Sludge, Mill Sludge, Zinc dust Ash, Zinc fines or dust or ash or skimming in dispersible form. A domain expert should assign each to a family.",
+  "family": null,
+  "category": "data_action",
+  "severity": "action",
+  "severity_before_cap": "action",
+  "audience": "records / environment officer (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "network unclassified group (app/graph/builder.py)",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [],
+  "not_claimed": [
+   "which family any name belongs to",
+   "that two names are the same item"
+  ],
+  "what_would_change_this": [
+   "a classification by a domain expert"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [],
+  "labels": [
+   "BOD Sludge, BOT Sludge, Chrome Sludge, Iron Hydroxide Sludge, Iron Oxide, Mill Scale & Mill Sludge, Mill Sludge, Zinc dust Ash, Zinc fines or dust or ash or skimming in dispersible form"
+  ]
+ },
+ {
+  "id": "R2-212211599d",
+  "rule_id": "R2",
+  "title": "Balance review: GCP Sludge, 2018-19",
+  "statement": "GCP Sludge in 2018-19 (Tata Steel Jamshedpur Form V FY2019-20): Reading A (recycled separate from sold) gives a gap of 10.47 % and Reading B (recycled inside sold) 81.58 %, against a tolerance of 2.0 %. Neither reading balances within tolerance; no verdict is given.",
+  "family": "dust_sludge",
+  "category": "review",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "process engineer (ASSUMED role)",
+  "period": "2018-19",
+  "evidence": [
+   {
+    "type": "fact",
+    "fact_id": "r15",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2019-20",
+    "page": "8",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r31",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2019-20",
+    "page": "9",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r35",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2019-20",
+    "page": "9",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   }
+  ],
+  "weakest_basis": "OBSERVED",
+  "assumptions": [
+   "A gap can come from a stock drawdown or from a record inconsistency; both stay open.",
+   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
+  ],
+  "not_claimed": [
+   "which reading is correct",
+   "that any figure is wrong",
+   "a stock drawdown or a record error (both stay open)"
+  ],
+  "what_would_change_this": [
+   "the records owner stating whether sold includes recycled",
+   "a stock figure for the period",
+   "a visual check of the printed values"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)",
+  "source_values": [
+   {
+    "value": 10.47,
+    "text": "10.47",
+    "path": [
+     "stream_balance",
+     1,
+     "gap_a_pct"
+    ]
+   },
+   {
+    "value": 81.58,
+    "text": "81.58",
+    "path": [
+     "stream_balance",
+     1,
+     "gap_b_pct"
+    ]
+   },
+   {
+    "value": 2.0,
+    "text": "2.0",
+    "path": [
+     "thresholds",
+     "tolerance_pct"
+    ]
+   }
+  ],
+  "labels": [
+   "GCP Sludge",
+   "2018-19",
+   "Tata Steel Jamshedpur Form V FY2019-20",
+   "Neither reading balances within tolerance"
+  ]
+ },
+ {
+  "id": "R2-5bd434ed7a",
+  "rule_id": "R2",
+  "title": "Balance review: GCP Sludge, 2019-20",
+  "statement": "GCP Sludge in 2019-20 (Tata Steel Jamshedpur Form V FY2019-20): Reading A (recycled separate from sold) gives a gap of 18.05 % and Reading B (recycled inside sold) 96.38 %, against a tolerance of 2.0 %. Neither reading balances within tolerance; no verdict is given.",
+  "family": "dust_sludge",
+  "category": "review",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "process engineer (ASSUMED role)",
+  "period": "2019-20",
+  "evidence": [
+   {
+    "type": "fact",
+    "fact_id": "r16",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2019-20",
+    "page": "8",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r32",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2019-20",
+    "page": "9",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r36",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2019-20",
+    "page": "9",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   }
+  ],
+  "weakest_basis": "OBSERVED",
+  "assumptions": [
+   "A gap can come from a stock drawdown or from a record inconsistency; both stay open.",
+   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
+  ],
+  "not_claimed": [
+   "which reading is correct",
+   "that any figure is wrong",
+   "a stock drawdown or a record error (both stay open)"
+  ],
+  "what_would_change_this": [
+   "the records owner stating whether sold includes recycled",
+   "a stock figure for the period",
+   "a visual check of the printed values"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)",
+  "source_values": [
+   {
+    "value": 18.05,
+    "text": "18.05",
+    "path": [
+     "stream_balance",
+     3,
+     "gap_a_pct"
+    ]
+   },
+   {
+    "value": 96.38,
+    "text": "96.38",
+    "path": [
+     "stream_balance",
+     3,
+     "gap_b_pct"
+    ]
+   },
+   {
+    "value": 2.0,
+    "text": "2.0",
+    "path": [
+     "thresholds",
+     "tolerance_pct"
+    ]
+   }
+  ],
+  "labels": [
+   "GCP Sludge",
+   "2019-20",
+   "Tata Steel Jamshedpur Form V FY2019-20",
+   "Neither reading balances within tolerance"
+  ]
+ },
+ {
+  "id": "R3-b8a765d3ca",
+  "rule_id": "R3",
+  "title": "Question to ask: GCP Sludge",
+  "statement": "GCP Sludge: the recycled share reaches 78.33 % of production (2019-20), above the 2.0 % tolerance, and the upload does not say whether sold includes recycled. Ask the records owner whether recycled tonnes are counted inside sold or separately; the balance cannot be settled without that answer.",
+  "family": "dust_sludge",
+  "category": "data_action",
+  "severity": "review",
+  "severity_before_cap": "action",
+  "audience": "records / environment officer (ASSUMED role)",
+  "period": "2019-20",
+  "evidence": [
+   {
+    "type": "fact",
+    "fact_id": "r16",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2019-20",
+    "page": "8",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r32",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2019-20",
+    "page": "9",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r36",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2019-20",
+    "page": "9",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   }
+  ],
+  "weakest_basis": "OBSERVED",
+  "assumptions": [
+   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
+  ],
+  "not_claimed": [
+   "which answer is right",
+   "that the records are wrong"
+  ],
+  "what_would_change_this": [
+   "an upload column sold_includes_recycled for this stream"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)",
+  "source_values": [
+   {
+    "value": 78.33,
+    "text": "78.33",
+    "path": [
+     "stream_balance",
+     3,
+     "recycled_share_pct"
+    ]
+   },
+   {
+    "value": 2.0,
+    "text": "2.0",
+    "path": [
+     "thresholds",
+     "tolerance_pct"
+    ]
+   }
+  ],
+  "labels": [
+   "GCP Sludge",
+   "2019-20"
+  ]
+ },
+ {
+  "id": "R4-01aec9e363",
+  "rule_id": "R4",
+  "title": "Stock may be building up: dust_sludge:dust_sludge:GCP Sludge",
+  "statement": "dust_sludge:dust_sludge:GCP Sludge: the unrouted quantity was positive in 2018-19 (53,270 t) and in 2019-20 (96,665 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "dust_sludge",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "2018-19",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set 2019-20 from Tata Steel Jamshedpur Form V FY2019-20; 2021-22 from Tata Steel Jamshedpur Form V FY2022-23; 2023-24 from Tata Steel Jamshedpur Form V FY2024-25",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 53270.0,
+    "text": "53,270",
+    "path": [
+     "stocks",
+     80,
+     "change"
+    ]
+   },
+   {
+    "value": 96665.0,
+    "text": "96,665",
+    "path": [
+     "stocks",
+     81,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "dust_sludge:dust_sludge:GCP Sludge",
+   "2018-19",
+   "2019-20"
+  ]
+ },
+ {
+  "id": "R4-06b768c4ea",
+  "rule_id": "R4",
+  "title": "Stock may be building up: dust_sludge:dust_sludge:GCP Sludge",
+  "statement": "dust_sludge:dust_sludge:GCP Sludge: the unrouted quantity was positive in 2018-19 (53,270 t) and in 2019-20 (96,665 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "dust_sludge",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "2018-19",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set 2019-20 from Tata Steel Jamshedpur Form V FY2019-20; 2021-22 from Tata Steel Jamshedpur Form V FY2021-22; 2023-24 from Tata Steel Jamshedpur Form V FY2023-24",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 53270.0,
+    "text": "53,270",
+    "path": [
+     "stocks",
+     8,
+     "change"
+    ]
+   },
+   {
+    "value": 96665.0,
+    "text": "96,665",
+    "path": [
+     "stocks",
+     9,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "dust_sludge:dust_sludge:GCP Sludge",
+   "2018-19",
+   "2019-20"
+  ]
+ },
+ {
+  "id": "R4-45add4dc3c",
+  "rule_id": "R4",
+  "title": "Stock may be building up: dust_sludge:dust_sludge:GCP Sludge",
+  "statement": "dust_sludge:dust_sludge:GCP Sludge: the unrouted quantity was positive in 2018-19 (53,270 t) and in 2019-20 (535,499 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "dust_sludge",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "2018-19",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set 2019-20 from Tata Steel Jamshedpur Form V FY2020-21; 2021-22 from Tata Steel Jamshedpur Form V FY2022-23; 2023-24 from Tata Steel Jamshedpur Form V FY2024-25",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 53270.0,
+    "text": "53,270",
+    "path": [
+     "stocks",
+     176,
+     "change"
+    ]
+   },
+   {
+    "value": 535499.0,
+    "text": "535,499",
+    "path": [
+     "stocks",
+     177,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "dust_sludge:dust_sludge:GCP Sludge",
+   "2018-19",
+   "2019-20"
+  ]
+ },
+ {
+  "id": "R4-61c3ebd44b",
+  "rule_id": "R4",
+  "title": "Stock may be building up: dust_sludge:dust_sludge:GCP Sludge",
+  "statement": "dust_sludge:dust_sludge:GCP Sludge: the unrouted quantity was positive in 2018-19 (53,270 t) and in 2019-20 (535,499 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "dust_sludge",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "2018-19",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set 2019-20 from Tata Steel Jamshedpur Form V FY2020-21; 2021-22 from Tata Steel Jamshedpur Form V FY2021-22; 2023-24 from Tata Steel Jamshedpur Form V FY2023-24",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 53270.0,
+    "text": "53,270",
+    "path": [
+     "stocks",
+     104,
+     "change"
+    ]
+   },
+   {
+    "value": 535499.0,
+    "text": "535,499",
+    "path": [
+     "stocks",
+     105,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "dust_sludge:dust_sludge:GCP Sludge",
+   "2018-19",
+   "2019-20"
+  ]
+ },
+ {
+  "id": "R4-66f720b250",
+  "rule_id": "R4",
+  "title": "Stock may be building up: dust_sludge:dust_sludge:GCP Sludge",
+  "statement": "dust_sludge:dust_sludge:GCP Sludge: the unrouted quantity was positive in 2018-19 (53,270 t) and in 2019-20 (96,665 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "dust_sludge",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "2018-19",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set 2019-20 from Tata Steel Jamshedpur Form V FY2019-20; 2021-22 from Tata Steel Jamshedpur Form V FY2021-22; 2023-24 from Tata Steel Jamshedpur Form V FY2024-25",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 53270.0,
+    "text": "53,270",
+    "path": [
+     "stocks",
+     32,
+     "change"
+    ]
+   },
+   {
+    "value": 96665.0,
+    "text": "96,665",
+    "path": [
+     "stocks",
+     33,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "dust_sludge:dust_sludge:GCP Sludge",
+   "2018-19",
+   "2019-20"
+  ]
+ },
+ {
+  "id": "R4-ccae86ec5c",
+  "rule_id": "R4",
+  "title": "Stock may be building up: dust_sludge:dust_sludge:GCP Sludge",
+  "statement": "dust_sludge:dust_sludge:GCP Sludge: the unrouted quantity was positive in 2018-19 (53,270 t) and in 2019-20 (535,499 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "dust_sludge",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "2018-19",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set 2019-20 from Tata Steel Jamshedpur Form V FY2020-21; 2021-22 from Tata Steel Jamshedpur Form V FY2022-23; 2023-24 from Tata Steel Jamshedpur Form V FY2023-24",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 53270.0,
+    "text": "53,270",
+    "path": [
+     "stocks",
+     152,
+     "change"
+    ]
+   },
+   {
+    "value": 535499.0,
+    "text": "535,499",
+    "path": [
+     "stocks",
+     153,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "dust_sludge:dust_sludge:GCP Sludge",
+   "2018-19",
+   "2019-20"
+  ]
+ },
+ {
+  "id": "R4-d29e888b5f",
+  "rule_id": "R4",
+  "title": "Stock may be building up: dust_sludge:dust_sludge:GCP Sludge",
+  "statement": "dust_sludge:dust_sludge:GCP Sludge: the unrouted quantity was positive in 2018-19 (53,270 t) and in 2019-20 (535,499 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "dust_sludge",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "2018-19",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set 2019-20 from Tata Steel Jamshedpur Form V FY2020-21; 2021-22 from Tata Steel Jamshedpur Form V FY2021-22; 2023-24 from Tata Steel Jamshedpur Form V FY2024-25",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 53270.0,
+    "text": "53,270",
+    "path": [
+     "stocks",
+     128,
+     "change"
+    ]
+   },
+   {
+    "value": 535499.0,
+    "text": "535,499",
+    "path": [
+     "stocks",
+     129,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "dust_sludge:dust_sludge:GCP Sludge",
+   "2018-19",
+   "2019-20"
+  ]
+ },
+ {
+  "id": "R4-fe5168a61e",
+  "rule_id": "R4",
+  "title": "Stock may be building up: dust_sludge:dust_sludge:GCP Sludge",
+  "statement": "dust_sludge:dust_sludge:GCP Sludge: the unrouted quantity was positive in 2018-19 (53,270 t) and in 2019-20 (96,665 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "dust_sludge",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "2018-19",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set 2019-20 from Tata Steel Jamshedpur Form V FY2019-20; 2021-22 from Tata Steel Jamshedpur Form V FY2022-23; 2023-24 from Tata Steel Jamshedpur Form V FY2023-24",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 53270.0,
+    "text": "53,270",
+    "path": [
+     "stocks",
+     56,
+     "change"
+    ]
+   },
+   {
+    "value": 96665.0,
+    "text": "96,665",
+    "path": [
+     "stocks",
+     57,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "dust_sludge:dust_sludge:GCP Sludge",
+   "2018-19",
+   "2019-20"
+  ]
+ },
+ {
+  "id": "R2-6f8af1a623",
+  "rule_id": "R2",
+  "title": "Balance review: Mill Scale, 2021-22",
+  "statement": "Mill Scale in 2021-22 (Tata Steel Jamshedpur Form V FY2022-23): Reading A (recycled separate from sold) gives a gap of -1.03 % and Reading B (recycled inside sold) 100.00 %, against a tolerance of 2.0 %. Only reading a can balance; no verdict is given.",
+  "family": "mill_scale",
+  "category": "review",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "process engineer (ASSUMED role)",
+  "period": "2021-22",
+  "evidence": [
+   {
+    "type": "fact",
+    "fact_id": "r111",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2022-23",
+    "page": "109",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r113",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2022-23",
+    "page": "109",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r115",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2022-23",
+    "page": "110",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r117",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2022-23",
+    "page": "110",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   }
+  ],
+  "weakest_basis": "OBSERVED",
+  "assumptions": [
+   "A gap can come from a stock drawdown or from a record inconsistency; both stay open.",
+   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
+  ],
+  "not_claimed": [
+   "which reading is correct",
+   "that any figure is wrong",
+   "a stock drawdown or a record error (both stay open)"
+  ],
+  "what_would_change_this": [
+   "the records owner stating whether sold includes recycled",
+   "a stock figure for the period",
+   "a visual check of the printed values"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)",
+  "source_values": [
+   {
+    "value": -1.03,
+    "text": "-1.03",
+    "path": [
+     "stream_balance",
+     4,
+     "gap_a_pct"
+    ]
+   },
+   {
+    "value": 100.0,
+    "text": "100.00",
+    "path": [
+     "stream_balance",
+     4,
+     "gap_b_pct"
+    ]
+   },
+   {
+    "value": 2.0,
+    "text": "2.0",
+    "path": [
+     "thresholds",
+     "tolerance_pct"
+    ]
+   }
+  ],
+  "labels": [
+   "Mill Scale",
+   "2021-22",
+   "Tata Steel Jamshedpur Form V FY2022-23",
+   "Only reading a can balance"
+  ]
+ },
+ {
+  "id": "R2-357e0b8498",
+  "rule_id": "R2",
+  "title": "Balance review: Mill Scale, 2022-23",
+  "statement": "Mill Scale in 2022-23 (Tata Steel Jamshedpur Form V FY2022-23): Reading A (recycled separate from sold) gives a gap of 0.15 % and Reading B (recycled inside sold) 100.00 %, against a tolerance of 2.0 %. Only reading a can balance; no verdict is given.",
+  "family": "mill_scale",
+  "category": "review",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "process engineer (ASSUMED role)",
+  "period": "2022-23",
+  "evidence": [
+   {
+    "type": "fact",
+    "fact_id": "r112",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2022-23",
+    "page": "109",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r114",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2022-23",
+    "page": "109",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r116",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2022-23",
+    "page": "110",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r118",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2022-23",
+    "page": "110",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   }
+  ],
+  "weakest_basis": "OBSERVED",
+  "assumptions": [
+   "A gap can come from a stock drawdown or from a record inconsistency; both stay open.",
+   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
+  ],
+  "not_claimed": [
+   "which reading is correct",
+   "that any figure is wrong",
+   "a stock drawdown or a record error (both stay open)"
+  ],
+  "what_would_change_this": [
+   "the records owner stating whether sold includes recycled",
+   "a stock figure for the period",
+   "a visual check of the printed values"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)",
+  "source_values": [
+   {
+    "value": 0.15,
+    "text": "0.15",
+    "path": [
+     "stream_balance",
+     5,
+     "gap_a_pct"
+    ]
+   },
+   {
+    "value": 100.0,
+    "text": "100.00",
+    "path": [
+     "stream_balance",
+     5,
+     "gap_b_pct"
+    ]
+   },
+   {
+    "value": 2.0,
+    "text": "2.0",
+    "path": [
+     "thresholds",
+     "tolerance_pct"
+    ]
+   }
+  ],
+  "labels": [
+   "Mill Scale",
+   "2022-23",
+   "Tata Steel Jamshedpur Form V FY2022-23",
+   "Only reading a can balance"
+  ]
+ },
+ {
+  "id": "R2-620bb9f280",
+  "rule_id": "R2",
+  "title": "Balance review: Mill Scale, 2022-23",
+  "statement": "Mill Scale in 2022-23 (Tata Steel Jamshedpur Form V FY2023-24): Reading A (recycled separate from sold) gives a gap of 0.15 % and Reading B (recycled inside sold) 100.00 %, against a tolerance of 2.0 %. Only reading a can balance; no verdict is given.",
+  "family": "mill_scale",
+  "category": "review",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "process engineer (ASSUMED role)",
+  "period": "2022-23",
+  "evidence": [
+   {
+    "type": "fact",
+    "fact_id": "r141",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2023-24",
+    "page": "5",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r143",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2023-24",
+    "page": "5",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r145",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2023-24",
+    "page": "6",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r148",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2023-24",
+    "page": "6",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   }
+  ],
+  "weakest_basis": "OBSERVED",
+  "assumptions": [
+   "A gap can come from a stock drawdown or from a record inconsistency; both stay open.",
+   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
+  ],
+  "not_claimed": [
+   "which reading is correct",
+   "that any figure is wrong",
+   "a stock drawdown or a record error (both stay open)"
+  ],
+  "what_would_change_this": [
+   "the records owner stating whether sold includes recycled",
+   "a stock figure for the period",
+   "a visual check of the printed values"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)",
+  "source_values": [
+   {
+    "value": 0.15,
+    "text": "0.15",
+    "path": [
+     "stream_balance",
+     6,
+     "gap_a_pct"
+    ]
+   },
+   {
+    "value": 100.0,
+    "text": "100.00",
+    "path": [
+     "stream_balance",
+     6,
+     "gap_b_pct"
+    ]
+   },
+   {
+    "value": 2.0,
+    "text": "2.0",
+    "path": [
+     "thresholds",
+     "tolerance_pct"
+    ]
+   }
+  ],
+  "labels": [
+   "Mill Scale",
+   "2022-23",
+   "Tata Steel Jamshedpur Form V FY2023-24",
+   "Only reading a can balance"
+  ]
+ },
+ {
+  "id": "R2-2c9a1be7f4",
+  "rule_id": "R2",
+  "title": "Balance review: Mill Scale, 2023-24",
+  "statement": "Mill Scale in 2023-24 (Tata Steel Jamshedpur Form V FY2023-24): Reading A (recycled separate from sold) gives a gap of -0.80 % and Reading B (recycled inside sold) 100.00 %, against a tolerance of 2.0 %. Only reading a can balance; no verdict is given.",
+  "family": "mill_scale",
+  "category": "review",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "process engineer (ASSUMED role)",
+  "period": "2023-24",
+  "evidence": [
+   {
+    "type": "fact",
+    "fact_id": "r142",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2023-24",
+    "page": "5",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r144",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2023-24",
+    "page": "5",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r146",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2023-24",
+    "page": "6",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   }
+  ],
+  "weakest_basis": "OBSERVED",
+  "assumptions": [
+   "A gap can come from a stock drawdown or from a record inconsistency; both stay open.",
+   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
+  ],
+  "not_claimed": [
+   "which reading is correct",
+   "that any figure is wrong",
+   "a stock drawdown or a record error (both stay open)"
+  ],
+  "what_would_change_this": [
+   "the records owner stating whether sold includes recycled",
+   "a stock figure for the period",
+   "a visual check of the printed values"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)",
+  "source_values": [
+   {
+    "value": -0.8,
+    "text": "-0.80",
+    "path": [
+     "stream_balance",
+     7,
+     "gap_a_pct"
+    ]
+   },
+   {
+    "value": 100.0,
+    "text": "100.00",
+    "path": [
+     "stream_balance",
+     7,
+     "gap_b_pct"
+    ]
+   },
+   {
+    "value": 2.0,
+    "text": "2.0",
+    "path": [
+     "thresholds",
+     "tolerance_pct"
+    ]
+   }
+  ],
+  "labels": [
+   "Mill Scale",
+   "2023-24",
+   "Tata Steel Jamshedpur Form V FY2023-24",
+   "Only reading a can balance"
+  ]
+ },
+ {
+  "id": "R3-28b6e0afe1",
+  "rule_id": "R3",
+  "title": "Question to ask: Mill Scale",
+  "statement": "Mill Scale: the recycled share reaches 101.03 % of production (2021-22), above the 2.0 % tolerance, and the upload does not say whether sold includes recycled. Ask the records owner whether recycled tonnes are counted inside sold or separately; the balance cannot be settled without that answer.",
+  "family": "mill_scale",
+  "category": "data_action",
+  "severity": "review",
+  "severity_before_cap": "action",
+  "audience": "records / environment officer (ASSUMED role)",
+  "period": "2021-22",
+  "evidence": [
+   {
+    "type": "fact",
+    "fact_id": "r111",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2022-23",
+    "page": "109",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r113",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2022-23",
+    "page": "109",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r115",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2022-23",
+    "page": "110",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   }
+  ],
+  "weakest_basis": "OBSERVED",
+  "assumptions": [
+   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
+  ],
+  "not_claimed": [
+   "which answer is right",
+   "that the records are wrong"
+  ],
+  "what_would_change_this": [
+   "an upload column sold_includes_recycled for this stream"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)",
+  "source_values": [
+   {
+    "value": 101.03,
+    "text": "101.03",
+    "path": [
+     "stream_balance",
+     4,
+     "recycled_share_pct"
+    ]
+   },
+   {
+    "value": 2.0,
+    "text": "2.0",
+    "path": [
+     "thresholds",
+     "tolerance_pct"
+    ]
+   }
+  ],
+  "labels": [
+   "Mill Scale",
+   "2021-22"
+  ]
+ },
+ {
+  "id": "R4-371137461b",
+  "rule_id": "R4",
+  "title": "Stock may be building up: mill_scale:mill_scale",
+  "statement": "mill_scale:mill_scale: the unrouted quantity was positive in 2019-20 (101,599 t) and in 2020-21 (91,208 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "mill_scale",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "2019-20",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set 2019-20 from Tata Steel Jamshedpur Form V FY2019-20; 2021-22 from Tata Steel Jamshedpur Form V FY2021-22; 2023-24 from Tata Steel Jamshedpur Form V FY2024-25",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 101599.0,
+    "text": "101,599",
+    "path": [
+     "stocks",
+     41,
+     "change"
+    ]
+   },
+   {
+    "value": 91208.0,
+    "text": "91,208",
+    "path": [
+     "stocks",
+     42,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "mill_scale:mill_scale",
+   "2019-20",
+   "2020-21"
+  ]
+ },
+ {
+  "id": "R4-7af36d5745",
+  "rule_id": "R4",
+  "title": "Stock may be building up: mill_scale:mill_scale",
+  "statement": "mill_scale:mill_scale: the unrouted quantity was positive in 2019-20 (101,599 t) and in 2020-21 (91,208 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "mill_scale",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "2019-20",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set 2019-20 from Tata Steel Jamshedpur Form V FY2019-20; 2021-22 from Tata Steel Jamshedpur Form V FY2022-23; 2023-24 from Tata Steel Jamshedpur Form V FY2024-25",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 101599.0,
+    "text": "101,599",
+    "path": [
+     "stocks",
+     89,
+     "change"
+    ]
+   },
+   {
+    "value": 91208.0,
+    "text": "91,208",
+    "path": [
+     "stocks",
+     90,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "mill_scale:mill_scale",
+   "2019-20",
+   "2020-21"
+  ]
+ },
+ {
+  "id": "R4-7d6d8130f3",
+  "rule_id": "R4",
+  "title": "Stock may be building up: mill_scale:mill_scale",
+  "statement": "mill_scale:mill_scale: the unrouted quantity was positive in 2019-20 (101,599 t) and in 2020-21 (91,208 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "mill_scale",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "2019-20",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set 2019-20 from Tata Steel Jamshedpur Form V FY2019-20; 2021-22 from Tata Steel Jamshedpur Form V FY2022-23; 2023-24 from Tata Steel Jamshedpur Form V FY2023-24",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 101599.0,
+    "text": "101,599",
+    "path": [
+     "stocks",
+     65,
+     "change"
+    ]
+   },
+   {
+    "value": 91208.0,
+    "text": "91,208",
+    "path": [
+     "stocks",
+     66,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "mill_scale:mill_scale",
+   "2019-20",
+   "2020-21"
+  ]
+ },
+ {
+  "id": "R4-9ac271c143",
+  "rule_id": "R4",
+  "title": "Stock may be building up: mill_scale:mill_scale",
+  "statement": "mill_scale:mill_scale: the unrouted quantity was positive in 2019-20 (101,599 t) and in 2020-21 (91,208 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "mill_scale",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "2019-20",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set 2019-20 from Tata Steel Jamshedpur Form V FY2020-21; 2021-22 from Tata Steel Jamshedpur Form V FY2022-23; 2023-24 from Tata Steel Jamshedpur Form V FY2024-25",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 101599.0,
+    "text": "101,599",
+    "path": [
+     "stocks",
+     185,
+     "change"
+    ]
+   },
+   {
+    "value": 91208.0,
+    "text": "91,208",
+    "path": [
+     "stocks",
+     186,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "mill_scale:mill_scale",
+   "2019-20",
+   "2020-21"
+  ]
+ },
+ {
+  "id": "R4-a4bbcd05c7",
+  "rule_id": "R4",
+  "title": "Stock may be building up: mill_scale:mill_scale",
+  "statement": "mill_scale:mill_scale: the unrouted quantity was positive in 2019-20 (101,599 t) and in 2020-21 (91,208 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "mill_scale",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "2019-20",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set 2019-20 from Tata Steel Jamshedpur Form V FY2019-20; 2021-22 from Tata Steel Jamshedpur Form V FY2021-22; 2023-24 from Tata Steel Jamshedpur Form V FY2023-24",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 101599.0,
+    "text": "101,599",
+    "path": [
+     "stocks",
+     17,
+     "change"
+    ]
+   },
+   {
+    "value": 91208.0,
+    "text": "91,208",
+    "path": [
+     "stocks",
+     18,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "mill_scale:mill_scale",
+   "2019-20",
+   "2020-21"
+  ]
+ },
+ {
+  "id": "R4-d453294713",
+  "rule_id": "R4",
+  "title": "Stock may be building up: mill_scale:mill_scale",
+  "statement": "mill_scale:mill_scale: the unrouted quantity was positive in 2019-20 (101,599 t) and in 2020-21 (91,208 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "mill_scale",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "2019-20",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set 2019-20 from Tata Steel Jamshedpur Form V FY2020-21; 2021-22 from Tata Steel Jamshedpur Form V FY2021-22; 2023-24 from Tata Steel Jamshedpur Form V FY2023-24",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 101599.0,
+    "text": "101,599",
+    "path": [
+     "stocks",
+     113,
+     "change"
+    ]
+   },
+   {
+    "value": 91208.0,
+    "text": "91,208",
+    "path": [
+     "stocks",
+     114,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "mill_scale:mill_scale",
+   "2019-20",
+   "2020-21"
+  ]
+ },
+ {
+  "id": "R4-d9cebf14a8",
+  "rule_id": "R4",
+  "title": "Stock may be building up: mill_scale:mill_scale",
+  "statement": "mill_scale:mill_scale: the unrouted quantity was positive in 2019-20 (101,599 t) and in 2020-21 (91,208 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "mill_scale",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "2019-20",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set 2019-20 from Tata Steel Jamshedpur Form V FY2020-21; 2021-22 from Tata Steel Jamshedpur Form V FY2022-23; 2023-24 from Tata Steel Jamshedpur Form V FY2023-24",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 101599.0,
+    "text": "101,599",
+    "path": [
+     "stocks",
+     161,
+     "change"
+    ]
+   },
+   {
+    "value": 91208.0,
+    "text": "91,208",
+    "path": [
+     "stocks",
+     162,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "mill_scale:mill_scale",
+   "2019-20",
+   "2020-21"
+  ]
+ },
+ {
+  "id": "R4-fe393dd3d4",
+  "rule_id": "R4",
+  "title": "Stock may be building up: mill_scale:mill_scale",
+  "statement": "mill_scale:mill_scale: the unrouted quantity was positive in 2019-20 (101,599 t) and in 2020-21 (91,208 t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked.",
+  "family": "mill_scale",
+  "category": "operations",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "2019-20",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "stock model (app/sim/engine.py), version set 2019-20 from Tata Steel Jamshedpur Form V FY2020-21; 2021-22 from Tata Steel Jamshedpur Form V FY2021-22; 2023-24 from Tata Steel Jamshedpur Form V FY2024-25",
+    "basis": "DERIVED"
+   }
+  ],
+  "weakest_basis": "DERIVED",
+  "assumptions": [
+   "Unrouted quantity = generated minus reported destinations; it may also be unreported routing."
+  ],
+  "not_claimed": [
+   "the stock level (the opening stock is unknown)",
+   "that material was lost"
+  ],
+  "what_would_change_this": [
+   "a stock or capacity figure",
+   "destination records for the unrouted quantity"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 101599.0,
+    "text": "101,599",
+    "path": [
+     "stocks",
+     137,
+     "change"
+    ]
+   },
+   {
+    "value": 91208.0,
+    "text": "91,208",
+    "path": [
+     "stocks",
+     138,
+     "change"
+    ]
+   }
+  ],
+  "labels": [
+   "mill_scale:mill_scale",
+   "2019-20",
+   "2020-21"
+  ]
+ },
+ {
+  "id": "R2-16209987b0",
+  "rule_id": "R2",
+  "title": "Balance review: Iron Oxide, 2024-25",
+  "statement": "Iron Oxide in 2024-25 (Tata Steel Jamshedpur Form V FY2024-25): Reading A (recycled separate from sold) gives a gap of 0.58 % and Reading B (recycled inside sold) 6.13 %, against a tolerance of 2.0 %. Only reading a can balance; no verdict is given.",
+  "family": null,
+  "category": "review",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "process engineer (ASSUMED role)",
+  "period": "2024-25",
+  "evidence": [
+   {
+    "type": "fact",
+    "fact_id": "r168",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2024-25",
+    "page": "5",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r174",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2024-25",
+    "page": "5",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r178",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2024-25",
+    "page": "5",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   }
+  ],
+  "weakest_basis": "OBSERVED",
+  "assumptions": [
+   "A gap can come from a stock drawdown or from a record inconsistency; both stay open.",
+   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
+  ],
+  "not_claimed": [
+   "which reading is correct",
+   "that any figure is wrong",
+   "a stock drawdown or a record error (both stay open)"
+  ],
+  "what_would_change_this": [
+   "the records owner stating whether sold includes recycled",
+   "a stock figure for the period",
+   "a visual check of the printed values"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)",
+  "source_values": [
+   {
+    "value": 0.58,
+    "text": "0.58",
+    "path": [
+     "stream_balance",
+     11,
+     "gap_a_pct"
+    ]
+   },
+   {
+    "value": 6.13,
+    "text": "6.13",
+    "path": [
+     "stream_balance",
+     11,
+     "gap_b_pct"
+    ]
+   },
+   {
+    "value": 2.0,
+    "text": "2.0",
+    "path": [
+     "thresholds",
+     "tolerance_pct"
+    ]
+   }
+  ],
+  "labels": [
+   "Iron Oxide",
+   "2024-25",
+   "Tata Steel Jamshedpur Form V FY2024-25",
+   "Only reading a can balance"
+  ]
+ },
+ {
+  "id": "R2-d970337814",
+  "rule_id": "R2",
+  "title": "Balance review: Iron Oxide, 2024-25",
+  "statement": "Iron Oxide in 2024-25 (Tata Steel Jamshedpur Form V FY2025-26): Reading A (recycled separate from sold) gives a gap of 0.58 % and Reading B (recycled inside sold) 6.13 %, against a tolerance of 2.0 %. Only reading a can balance; no verdict is given.",
+  "family": null,
+  "category": "review",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "process engineer (ASSUMED role)",
+  "period": "2024-25",
+  "evidence": [
+   {
+    "type": "fact",
+    "fact_id": "r198",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2025-26",
+    "page": "5",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r202",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2025-26",
+    "page": "5",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r204",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2025-26",
+    "page": "5",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   }
+  ],
+  "weakest_basis": "OBSERVED",
+  "assumptions": [
+   "A gap can come from a stock drawdown or from a record inconsistency; both stay open.",
+   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
+  ],
+  "not_claimed": [
+   "which reading is correct",
+   "that any figure is wrong",
+   "a stock drawdown or a record error (both stay open)"
+  ],
+  "what_would_change_this": [
+   "the records owner stating whether sold includes recycled",
+   "a stock figure for the period",
+   "a visual check of the printed values"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)",
+  "source_values": [
+   {
+    "value": 0.58,
+    "text": "0.58",
+    "path": [
+     "stream_balance",
+     14,
+     "gap_a_pct"
+    ]
+   },
+   {
+    "value": 6.13,
+    "text": "6.13",
+    "path": [
+     "stream_balance",
+     14,
+     "gap_b_pct"
+    ]
+   },
+   {
+    "value": 2.0,
+    "text": "2.0",
+    "path": [
+     "thresholds",
+     "tolerance_pct"
+    ]
+   }
+  ],
+  "labels": [
+   "Iron Oxide",
+   "2024-25",
+   "Tata Steel Jamshedpur Form V FY2025-26",
+   "Only reading a can balance"
+  ]
+ },
+ {
+  "id": "R2-b9201c6c1e",
+  "rule_id": "R2",
+  "title": "Balance review: Iron Oxide, 2025-26",
+  "statement": "Iron Oxide in 2025-26 (Tata Steel Jamshedpur Form V FY2025-26): Reading A (recycled separate from sold) gives a gap of 10.56 % and Reading B (recycled inside sold) 18.64 %, against a tolerance of 2.0 %. Neither reading balances within tolerance; no verdict is given.",
+  "family": null,
+  "category": "review",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "process engineer (ASSUMED role)",
+  "period": "2025-26",
+  "evidence": [
+   {
+    "type": "fact",
+    "fact_id": "r199",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2025-26",
+    "page": "5",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r203",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2025-26",
+    "page": "5",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r205",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2025-26",
+    "page": "5",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   }
+  ],
+  "weakest_basis": "OBSERVED",
+  "assumptions": [
+   "A gap can come from a stock drawdown or from a record inconsistency; both stay open.",
+   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
+  ],
+  "not_claimed": [
+   "which reading is correct",
+   "that any figure is wrong",
+   "a stock drawdown or a record error (both stay open)"
+  ],
+  "what_would_change_this": [
+   "the records owner stating whether sold includes recycled",
+   "a stock figure for the period",
+   "a visual check of the printed values"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)",
+  "source_values": [
+   {
+    "value": 10.56,
+    "text": "10.56",
+    "path": [
+     "stream_balance",
+     16,
+     "gap_a_pct"
+    ]
+   },
+   {
+    "value": 18.64,
+    "text": "18.64",
+    "path": [
+     "stream_balance",
+     16,
+     "gap_b_pct"
+    ]
+   },
+   {
+    "value": 2.0,
+    "text": "2.0",
+    "path": [
+     "thresholds",
+     "tolerance_pct"
+    ]
+   }
+  ],
+  "labels": [
+   "Iron Oxide",
+   "2025-26",
+   "Tata Steel Jamshedpur Form V FY2025-26",
+   "Neither reading balances within tolerance"
+  ]
+ },
+ {
+  "id": "R3-90b7d3402d",
+  "rule_id": "R3",
+  "title": "Question to ask: Iron Oxide",
+  "statement": "Iron Oxide: the recycled share reaches 8.08 % of production (2025-26), above the 2.0 % tolerance, and the upload does not say whether sold includes recycled. Ask the records owner whether recycled tonnes are counted inside sold or separately; the balance cannot be settled without that answer.",
+  "family": null,
+  "category": "data_action",
+  "severity": "review",
+  "severity_before_cap": "action",
+  "audience": "records / environment officer (ASSUMED role)",
+  "period": "2025-26",
+  "evidence": [
+   {
+    "type": "fact",
+    "fact_id": "r199",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2025-26",
+    "page": "5",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r203",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2025-26",
+    "page": "5",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r205",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2025-26",
+    "page": "5",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   }
+  ],
+  "weakest_basis": "OBSERVED",
+  "assumptions": [
+   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
+  ],
+  "not_claimed": [
+   "which answer is right",
+   "that the records are wrong"
+  ],
+  "what_would_change_this": [
+   "an upload column sold_includes_recycled for this stream"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)",
+  "source_values": [
+   {
+    "value": 8.08,
+    "text": "8.08",
+    "path": [
+     "stream_balance",
+     16,
+     "recycled_share_pct"
+    ]
+   },
+   {
+    "value": 2.0,
+    "text": "2.0",
+    "path": [
+     "thresholds",
+     "tolerance_pct"
+    ]
+   }
+  ],
+  "labels": [
+   "Iron Oxide",
+   "2025-26"
+  ]
+ },
+ {
+  "id": "R11-c3a1bfc948",
+  "rule_id": "R11",
+  "title": "Unit assumed: Tons",
+  "statement": "The unit 'Tons' was read as 't' on 33 rows (metric tonnes, Indian filing convention), confirmed by TEST RUN (not a team confirmation). If it meant US short tons, those values would be 9.28 % lower.",
+  "family": null,
+  "category": "data_action",
+  "severity": "review",
+  "severity_before_cap": "review",
+  "audience": "records / environment officer (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "mapping unit override (uploads/<id>/mapping.json)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [],
+  "not_claimed": [
+   "that the unit reading is correct"
+  ],
+  "what_would_change_this": [
+   "the unit as defined by the filing's author"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 33,
+    "text": "33",
+    "path": [
+     "unit_overrides",
+     0,
+     "rows_affected"
+    ]
+   },
+   {
+    "value": 9.28,
+    "text": "9.28",
+    "path": [
+     "unit_overrides",
+     0,
+     "short_ton_pct_lower"
+    ]
+   }
+  ],
+  "labels": [
+   "Tons",
+   "t",
+   "metric tonnes, Indian filing convention",
+   "TEST RUN (not a team confirmation)"
+  ]
+ },
+ {
+  "id": "R7-5abf2161fa",
+  "rule_id": "R7",
+  "title": "Too short to forecast: dust_sludge:Dolo & Kiln Dust",
+  "statement": "dust_sludge:Dolo & Kiln Dust: 24 forecastable series have fewer than 5 points. Do not plan on their forecasts.",
+  "family": "dust_sludge",
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [],
+  "not_claimed": [
+   "that the forecasts are wrong"
+  ],
+  "what_would_change_this": [
+   "more periods of data"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 24,
+    "text": "24",
+    "path": [
+     "short_series",
+     0,
+     "count"
+    ]
+   },
+   {
+    "value": 5,
+    "text": "5",
+    "path": [
+     "thresholds",
+     "too_short"
+    ]
+   }
+  ],
+  "labels": [
+   "dust_sludge:Dolo & Kiln Dust"
+  ]
+ },
+ {
+  "id": "R7-6154d9db3b",
+  "rule_id": "R7",
+  "title": "Too short to forecast: dust_sludge:Process Dust",
+  "statement": "dust_sludge:Process Dust: 8 forecastable series have fewer than 5 points. Do not plan on their forecasts.",
+  "family": "dust_sludge",
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [],
+  "not_claimed": [
+   "that the forecasts are wrong"
+  ],
+  "what_would_change_this": [
+   "more periods of data"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 8,
+    "text": "8",
+    "path": [
+     "short_series",
+     2,
+     "count"
+    ]
+   },
+   {
+    "value": 5,
+    "text": "5",
+    "path": [
+     "thresholds",
+     "too_short"
+    ]
+   }
+  ],
+  "labels": [
+   "dust_sludge:Process Dust"
+  ]
+ },
+ {
+  "id": "R7-65cb3b5f70",
+  "rule_id": "R7",
+  "title": "Too short to forecast: dust_sludge:dust_sludge:GCP Sludge",
+  "statement": "dust_sludge:dust_sludge:GCP Sludge: 32 forecastable series have fewer than 5 points. Do not plan on their forecasts.",
+  "family": "dust_sludge",
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [],
+  "not_claimed": [
+   "that the forecasts are wrong"
+  ],
+  "what_would_change_this": [
+   "more periods of data"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 32,
+    "text": "32",
+    "path": [
+     "short_series",
+     4,
+     "count"
+    ]
+   },
+   {
+    "value": 5,
+    "text": "5",
+    "path": [
+     "thresholds",
+     "too_short"
+    ]
+   }
+  ],
+  "labels": [
+   "dust_sludge:dust_sludge:GCP Sludge"
+  ]
+ },
+ {
+  "id": "R7-c514d0e3b1",
+  "rule_id": "R7",
+  "title": "Too short to forecast: dust_sludge:Exhaust Air or Gas cleaning residue",
+  "statement": "dust_sludge:Exhaust Air or Gas cleaning residue: 8 forecastable series have fewer than 5 points. Do not plan on their forecasts.",
+  "family": "dust_sludge",
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [],
+  "not_claimed": [
+   "that the forecasts are wrong"
+  ],
+  "what_would_change_this": [
+   "more periods of data"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 8,
+    "text": "8",
+    "path": [
+     "short_series",
+     1,
+     "count"
+    ]
+   },
+   {
+    "value": 5,
+    "text": "5",
+    "path": [
+     "thresholds",
+     "too_short"
+    ]
+   }
+  ],
+  "labels": [
+   "dust_sludge:Exhaust Air or Gas cleaning residue"
+  ]
+ },
+ {
+  "id": "R7-ef38883b9b",
+  "rule_id": "R7",
+  "title": "Too short to forecast: dust_sludge:dust_sludge:Flue Dust",
+  "statement": "dust_sludge:dust_sludge:Flue Dust: 24 forecastable series have fewer than 5 points. Do not plan on their forecasts.",
+  "family": "dust_sludge",
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [],
+  "not_claimed": [
+   "that the forecasts are wrong"
+  ],
+  "what_would_change_this": [
+   "more periods of data"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 24,
+    "text": "24",
+    "path": [
+     "short_series",
+     3,
+     "count"
+    ]
+   },
+   {
+    "value": 5,
+    "text": "5",
+    "path": [
+     "thresholds",
+     "too_short"
+    ]
+   }
+  ],
+  "labels": [
+   "dust_sludge:dust_sludge:Flue Dust"
+  ]
+ },
+ {
+  "id": "R7-9a445a9364",
+  "rule_id": "R7",
+  "title": "Too short to forecast: mill_scale:mill_scale",
+  "statement": "mill_scale:mill_scale: 40 forecastable series have fewer than 5 points. Do not plan on their forecasts.",
+  "family": "mill_scale",
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [],
+  "not_claimed": [
+   "that the forecasts are wrong"
+  ],
+  "what_would_change_this": [
+   "more periods of data"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 40,
+    "text": "40",
+    "path": [
+     "short_series",
+     5,
+     "count"
+    ]
+   },
+   {
+    "value": 5,
+    "text": "5",
+    "path": [
+     "thresholds",
+     "too_short"
+    ]
+   }
+  ],
+  "labels": [
+   "mill_scale:mill_scale"
+  ]
+ },
+ {
+  "id": "R7-00dfef4ed0",
+  "rule_id": "R7",
+  "title": "Too short to forecast: spent_chemicals:Wastes or residues containing oil",
+  "statement": "spent_chemicals:Wastes or residues containing oil: 8 forecastable series have fewer than 5 points. Do not plan on their forecasts.",
+  "family": "spent_chemicals",
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [],
+  "not_claimed": [
+   "that the forecasts are wrong"
+  ],
+  "what_would_change_this": [
+   "more periods of data"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 8,
+    "text": "8",
+    "path": [
+     "short_series",
+     10,
+     "count"
+    ]
+   },
+   {
+    "value": 5,
+    "text": "5",
+    "path": [
+     "thresholds",
+     "too_short"
+    ]
+   }
+  ],
+  "labels": [
+   "spent_chemicals:Wastes or residues containing oil"
+  ]
+ },
+ {
+  "id": "R7-2574d8fea6",
+  "rule_id": "R7",
+  "title": "Too short to forecast: spent_chemicals:Decanter tank tar sludge",
+  "statement": "spent_chemicals:Decanter tank tar sludge: 8 forecastable series have fewer than 5 points. Do not plan on their forecasts.",
+  "family": "spent_chemicals",
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [],
+  "not_claimed": [
+   "that the forecasts are wrong"
+  ],
+  "what_would_change_this": [
+   "more periods of data"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 8,
+    "text": "8",
+    "path": [
+     "short_series",
+     6,
+     "count"
+    ]
+   },
+   {
+    "value": 5,
+    "text": "5",
+    "path": [
+     "thresholds",
+     "too_short"
+    ]
+   }
+  ],
+  "labels": [
+   "spent_chemicals:Decanter tank tar sludge"
+  ]
+ },
+ {
+  "id": "R7-37bb1e8ed9",
+  "rule_id": "R7",
+  "title": "Too short to forecast: spent_chemicals:Spent pickling liquor",
+  "statement": "spent_chemicals:Spent pickling liquor: 8 forecastable series have fewer than 5 points. Do not plan on their forecasts.",
+  "family": "spent_chemicals",
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [],
+  "not_claimed": [
+   "that the forecasts are wrong"
+  ],
+  "what_would_change_this": [
+   "more periods of data"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 8,
+    "text": "8",
+    "path": [
+     "short_series",
+     8,
+     "count"
+    ]
+   },
+   {
+    "value": 5,
+    "text": "5",
+    "path": [
+     "thresholds",
+     "too_short"
+    ]
+   }
+  ],
+  "labels": [
+   "spent_chemicals:Spent pickling liquor"
+  ]
+ },
+ {
+  "id": "R7-4876ec20cd",
+  "rule_id": "R7",
+  "title": "Too short to forecast: spent_chemicals:Used or spent oil",
+  "statement": "spent_chemicals:Used or spent oil: 8 forecastable series have fewer than 5 points. Do not plan on their forecasts.",
+  "family": "spent_chemicals",
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [],
+  "not_claimed": [
+   "that the forecasts are wrong"
+  ],
+  "what_would_change_this": [
+   "more periods of data"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 8,
+    "text": "8",
+    "path": [
+     "short_series",
+     9,
+     "count"
+    ]
+   },
+   {
+    "value": 5,
+    "text": "5",
+    "path": [
+     "thresholds",
+     "too_short"
+    ]
+   }
+  ],
+  "labels": [
+   "spent_chemicals:Used or spent oil"
+  ]
+ },
+ {
+  "id": "R7-6247555e7d",
+  "rule_id": "R7",
+  "title": "Too short to forecast: spent_chemicals:Inorganic Acid/Mixed Chemical",
+  "statement": "spent_chemicals:Inorganic Acid/Mixed Chemical: 8 forecastable series have fewer than 5 points. Do not plan on their forecasts.",
+  "family": "spent_chemicals",
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [],
+  "not_claimed": [
+   "that the forecasts are wrong"
+  ],
+  "what_would_change_this": [
+   "more periods of data"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 8,
+    "text": "8",
+    "path": [
+     "short_series",
+     7,
+     "count"
+    ]
+   },
+   {
+    "value": 5,
+    "text": "5",
+    "path": [
+     "thresholds",
+     "too_short"
+    ]
+   }
+  ],
+  "labels": [
+   "spent_chemicals:Inorganic Acid/Mixed Chemical"
+  ]
+ },
+ {
+  "id": "R7-74617aa083",
+  "rule_id": "R7",
+  "title": "Too short to forecast: spent_chemicals:spent_chemicals:Used Oil",
+  "statement": "spent_chemicals:spent_chemicals:Used Oil: 8 forecastable series have fewer than 5 points. Do not plan on their forecasts.",
+  "family": "spent_chemicals",
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [],
+  "not_claimed": [
+   "that the forecasts are wrong"
+  ],
+  "what_would_change_this": [
+   "more periods of data"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 8,
+    "text": "8",
+    "path": [
+     "short_series",
+     11,
+     "count"
+    ]
+   },
+   {
+    "value": 5,
+    "text": "5",
+    "path": [
+     "thresholds",
+     "too_short"
+    ]
+   }
+  ],
+  "labels": [
+   "spent_chemicals:spent_chemicals:Used Oil"
+  ]
+ },
+ {
+  "id": "R7-a05e4511d6",
+  "rule_id": "R7",
+  "title": "Too short to forecast: spent_chemicals:spent_chemicals:Waste Oil",
+  "statement": "spent_chemicals:spent_chemicals:Waste Oil: 8 forecastable series have fewer than 5 points. Do not plan on their forecasts.",
+  "family": "spent_chemicals",
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [],
+  "not_claimed": [
+   "that the forecasts are wrong"
+  ],
+  "what_would_change_this": [
+   "more periods of data"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 8,
+    "text": "8",
+    "path": [
+     "short_series",
+     12,
+     "count"
+    ]
+   },
+   {
+    "value": 5,
+    "text": "5",
+    "path": [
+     "thresholds",
+     "too_short"
+    ]
+   }
+  ],
+  "labels": [
+   "spent_chemicals:spent_chemicals:Waste Oil"
+  ]
+ },
+ {
+  "id": "R7-2b0d79295f",
+  "rule_id": "R7",
+  "title": "Too short to forecast: unmatched:Zinc fines or dust or ash or skimming in dispersible form",
+  "statement": "unmatched:Zinc fines or dust or ash or skimming in dispersible form: 8 forecastable series have fewer than 5 points. Do not plan on their forecasts.",
+  "family": null,
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [],
+  "not_claimed": [
+   "that the forecasts are wrong"
+  ],
+  "what_would_change_this": [
+   "more periods of data"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 8,
+    "text": "8",
+    "path": [
+     "short_series",
+     17,
+     "count"
+    ]
+   },
+   {
+    "value": 5,
+    "text": "5",
+    "path": [
+     "thresholds",
+     "too_short"
+    ]
+   }
+  ],
+  "labels": [
+   "unmatched:Zinc fines or dust or ash or skimming in dispersible form"
+  ]
+ },
+ {
+  "id": "R7-51d3cf383b",
+  "rule_id": "R7",
+  "title": "Too short to forecast: unmatched:Mill Scale & Mill Sludge",
+  "statement": "unmatched:Mill Scale & Mill Sludge: 8 forecastable series have fewer than 5 points. Do not plan on their forecasts.",
+  "family": null,
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [],
+  "not_claimed": [
+   "that the forecasts are wrong"
+  ],
+  "what_would_change_this": [
+   "more periods of data"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 8,
+    "text": "8",
+    "path": [
+     "short_series",
+     15,
+     "count"
+    ]
+   },
+   {
+    "value": 5,
+    "text": "5",
+    "path": [
+     "thresholds",
+     "too_short"
+    ]
+   }
+  ],
+  "labels": [
+   "unmatched:Mill Scale & Mill Sludge"
+  ]
+ },
+ {
+  "id": "R7-5945514bb6",
+  "rule_id": "R7",
+  "title": "Too short to forecast: unmatched:Iron Oxide",
+  "statement": "unmatched:Iron Oxide: 32 forecastable series have fewer than 5 points. Do not plan on their forecasts.",
+  "family": null,
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [],
+  "not_claimed": [
+   "that the forecasts are wrong"
+  ],
+  "what_would_change_this": [
+   "more periods of data"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 32,
+    "text": "32",
+    "path": [
+     "short_series",
+     14,
+     "count"
+    ]
+   },
+   {
+    "value": 5,
+    "text": "5",
+    "path": [
+     "thresholds",
+     "too_short"
+    ]
+   }
+  ],
+  "labels": [
+   "unmatched:Iron Oxide"
+  ]
+ },
+ {
+  "id": "R7-ce76d0b800",
+  "rule_id": "R7",
+  "title": "Too short to forecast: unmatched:Mill Sludge",
+  "statement": "unmatched:Mill Sludge: 16 forecastable series have fewer than 5 points. Do not plan on their forecasts.",
+  "family": null,
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [],
+  "not_claimed": [
+   "that the forecasts are wrong"
+  ],
+  "what_would_change_this": [
+   "more periods of data"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 16,
+    "text": "16",
+    "path": [
+     "short_series",
+     16,
+     "count"
+    ]
+   },
+   {
+    "value": 5,
+    "text": "5",
+    "path": [
+     "thresholds",
+     "too_short"
+    ]
+   }
+  ],
+  "labels": [
+   "unmatched:Mill Sludge"
+  ]
+ },
+ {
+  "id": "R7-e345b64bd5",
+  "rule_id": "R7",
+  "title": "Too short to forecast: unmatched:BOT Sludge",
+  "statement": "unmatched:BOT Sludge: 8 forecastable series have fewer than 5 points. Do not plan on their forecasts.",
+  "family": null,
+  "category": "monitoring",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "energy manager (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "result",
+    "source": "forecast (app/forecast/generic.py)",
+    "basis": "ASSUMED"
+   }
+  ],
+  "weakest_basis": "ASSUMED",
+  "assumptions": [],
+  "not_claimed": [
+   "that the forecasts are wrong"
+  ],
+  "what_would_change_this": [
+   "more periods of data"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED)",
+  "source_values": [
+   {
+    "value": 8,
+    "text": "8",
+    "path": [
+     "short_series",
+     13,
+     "count"
+    ]
+   },
+   {
+    "value": 5,
+    "text": "5",
+    "path": [
+     "thresholds",
+     "too_short"
+    ]
+   }
+  ],
+  "labels": [
+   "unmatched:BOT Sludge"
+  ]
+ }
+]

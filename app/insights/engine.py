@@ -86,6 +86,11 @@ def num(value, path, fmt="{:,.2f}"):
     return ("num", value, path, fmt)
 
 
+def qfmt(v):
+    """Display format of a quantity: whole tonnes (with separators) from 100 up, else 4 decimals (shares, small values)."""
+    return "{:,.0f}" if abs(v) >= 100 else "{:.4f}"
+
+
 def lab(text):
     return ("label", str(text), None, None)
 
@@ -227,9 +232,9 @@ def forecast_outlook(G, M, out):
         a = ["Every forecast extrapolates and is ASSUMED."]
         if f.get("display_note"):
             a.append(f["display_note"])
-        yield make("R6", f["series"], [lab(f["series"]), num(iv[0], ["forecasts", i, "interval_90", 0], "{:,.4g}"),
-                                       num(iv[1], ["forecasts", i, "interval_90", 1], "{:,.4g}"), lab(f["unit"]), lab(side),
-                                       num(last, ["forecasts", i, "last_value"], "{:,.4g}"), lab(f["method"])],
+        yield make("R6", f["series"], [lab(f["series"]), num(iv[0], ["forecasts", i, "interval_90", 0], qfmt(iv[0])),
+                                       num(iv[1], ["forecasts", i, "interval_90", 1], qfmt(iv[1])), lab(f["unit"]), lab(side),
+                                       num(last, ["forecasts", i, "last_value"], qfmt(last)), lab(f["method"])],
                    [{"type": "result", "source": "forecast (app/forecast/generic.py)", "basis": "ASSUMED"}],
                    family=_stream_family(M, f["series"]), assumptions=a)
 

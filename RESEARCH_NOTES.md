@@ -3195,6 +3195,33 @@ These rules were committed before `app/insights/` existed.
   - 404 unknown insight and unknown upload; 400 for severity "urgent";
   - the status file is git-ignored.
 - **Files changed:** `app/insights/routes.py` (new), `app/main.py` (+2 lines), `RESEARCH_NOTES.md`.
+- **Commit:** `1139d99` at 22:32.
+
+#### [2026-12-12 22:34] 5d — Insights on the three samples
+- **Command:** `venv\Scripts\python.exe -I scripts\insights_report.py` (12.7 s) → `results/insights_<sample>.md` and `.json`.
+  - Tata: `3e1cda06…` / `5f40545c…`. Extended: `46acb279…` / `ad2aa3eb…`. SYNTHETIC: `d9855208…` / `fe68dbae…`.
+- **Inputs:**
+  - **Tata sample:** as uploaded; R9 cites `results/sim_validation_tata_formv_as_upload.md`.
+  - **Extended sample:** the "Tons" rows read under a **TEST override** (confirmed_by "TEST RUN (not a team confirmation)"), stated at the top of the file.
+  - **SYNTHETIC sample:** with a SYNTHETIC test scenario that moves 10 pp of BF slag from aggregate to granulation, so that R5 can be seen. The file is labelled SYNTHETIC and draws no conclusions.
+- **Counts:**
+  - **Tata:** 34 insights (R2 17, R1 10, R9 3, R3 2, R4 2); action 11, review 23.
+  - **Extended:** 55 (R7 18, R4 16, R2 9, R1 7, R3 3, R10 1, R11 1); action 8 (R1 and R10 only; all fact-based insights are capped at review), review 29, info 18.
+  - **SYNTHETIC:** 19 (R4 10, R6 6, R9 2, R5 1).
+- **Examples, as produced:**
+  - **R5 (SYNTHETIC):** "moving 10 percentage points … moves 4,490 t (90 % interval 0 to 4,490 t) to bf_slag_granulation in SYN-Y5+1. Declared effects: effect: decreases clinker demand at cement plants, not quantified; effect: increases natural aggregate demand, not quantified."
+  - **R11:** "The unit 'Tons' was read as 't' on 33 rows …, confirmed by TEST RUN (not a team confirmation). If it meant US short tons, those values would be 9.28 % lower."
+  - **R10:** the 9 unclassified names (including the zinc fines item, present here because of the override).
+- **Fix during the step:** R6 first printed values in scientific notation ("2.082e+04 t"). Quantities now print as whole numbers from 100 up and with 4 decimals below. The values are unchanged.
+- **"Reading the results"** (Tata and extended files) states which insights are weak or noisy:
+  - R2 repeats for previous-year copies;
+  - most Tata facts are text-extraction-only (57 of 77), so R2, R3 and R9 are capped;
+  - R4 rests on an unknown opening stock and could equally be unreported routing;
+  - R9's baseline 3 is not independent;
+  - extended: every value is unconfirmed; the mill-scale two readings fit poorly; R7 counts series once per version set;
+  - audience roles are ASSUMED.
+- **Not exercised on real data:** R8 (no upload carries 15-minute anomaly flags) and R6 (no Tata interval lies wholly away from the last value). R8 is tested on a crafted case (5f).
+- **Files changed:** `scripts/insights_report.py`, the six `results/insights_*` files (new), `app/insights/engine.py` (number format), `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

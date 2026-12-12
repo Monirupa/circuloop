@@ -2383,6 +2383,50 @@ These rules were written and committed **before** any of `app/sim/engine.py`, `s
 - **Rule violations:** none. Only calibration periods reached `fit_stream`; the model form, distributions, seed and interval are those fixed in 3a / Phase 5.
 - **Files changed:** `app/sim/engine.py` (new); `app/catalog/__init__.py`, `app/catalog/processes.yaml` (`production_driver`); `RESEARCH_NOTES.md`.
 - **UNVERIFIED:** the reading of an uploaded stock fact as an opening level.
+- **Commit:** `1350f6c` at 16:36.
+
+#### [2026-12-12 16:38] Phase 7, step 3c — Levers, propagation and couplings (`app/sim/scenarios.py`)
+- **What was done:**
+  - **Scenario format:** `{name, levers: [{lever, value, ...}], coefficients: {coupling_id: number}}`. The baseline scenario has no levers.
+  - **Forecast (ASSUMED):** a scenario runs over the 5 forecast periods.
+    - Generated = the stream's last printed generated tonnes, carried forward, × (1 + production change).
+    - Shares are drawn from the **calibration** fit, i.e. the model that was validated (validation periods are not refitted).
+    - Stock change = generated − routed, and the level accumulates.
+  - **Pairing and outputs:**
+    - Baseline and scenario use the same seed and draws, so the differences are paired.
+    - Runs cover every version set × both distributions; none is chosen.
+    - The output is per stream, period and quantity: baseline, scenario and **difference**, each with a median and 5th–95th percentile.
+    - No totals, savings or rankings anywhere.
+  - **Levers** (bounds are input checks chosen by Claude, not plant limits):
+    - `production_change_pct`: −50…+50.
+    - `route_shift_pp`: 0…100, between two named routes of a stream. Per draw it never moves more than the from-route's share, so shares stay ≥ 0.
+    - `water_recycle_rate_pct`, `gas_use_share_pct`, `scrap_return_share_pct`: 0…100, set the share of the family's catalogue route(s), keeping the split per draw.
+
+    A family lever is enabled only if the upload has a modelled stream of that family with a destination equal to one of its catalogue routes; otherwise it is disabled with the reason. The gas remainder is labelled "unrouted (flared or not reported)", because the upload cannot tell which.
+  - **Couplings:** every coupling whose flow changed "fires".
+    - Null coefficient and no user coefficient → **direction only**, with the text "effect: <direction> <affects>, not quantified" and `value: None`. The direction flips when the coupled flow falls.
+    - Sourced catalogue coefficient → quantified, with that basis and source. None exists yet.
+    - Scenario coefficient → quantified, **basis ASSUMED, source "user scenario"**.
+    - Effect = (−1 for "decreases", +1 for "increases") × coefficient × change in the coupled flow. Coefficients must be finite and ≥ 0.
+    - Effects are reported, **not fed back into the mass balance**.
+  - **Errors:** `ScenarioError` (bad name, unknown lever or key, value out of range, unknown coupling or route) → 400. `LeverDisabled` → 422.
+  - **Storage:** `save_scenario` / `list_scenarios` write and read `uploads/<id>/scenarios/<name>.json`; names are `[A-Za-z0-9_-]{1,40}`.
+- **Checks:**
+  - **Tata:** production and route-shift levers enabled. Water, gas and scrap levers disabled ("no modelled data for family …").
+    - A 10 pp LD sold → recycled shift runs for 2 version sets × 2 distributions.
+    - No coupling fires: the Tata destinations "Use:Sold" / "Use:Recycled" are not catalogue routes, so the couplings to routes are inactive.
+  - **SYNTHETIC:** all 5 levers enabled. A mixed scenario: +10 % production, 5 pp BF slag aggregate → granulation, water recycle 90 %, gas use 95 %, scrap return 100 %, and a user coefficient 0.5 on `c_bf_slag_cement`.
+    - Conservation max relative error: 5.9e-16 (normal), 4.5e-12 (lognormal).
+    - 13 couplings fired: 12 direction only, all with `value: None`, and `c_bf_slag_cement` quantified (user scenario, ASSUMED). `c_gas_heat` inactive (coke oven gas has no destinations).
+    - Example difference (SYNTHETIC, invented data): BF slag → granulation in SYN-Y5+1, median +4,398 t [1,229, 8,058].
+  - **Rejections:** gas lever on Tata → LeverDisabled; name "x y", production 80 % and an unknown coupling → ScenarioError.
+- **Rule violations:** none. Scenarios use the calibration fit only.
+- **Files changed:** `app/sim/scenarios.py` (new), `RESEARCH_NOTES.md`.
+- **Known limitations:**
+  - Forecast generation is carried forward (ASSUMED); the production-driven variant is not used for the forecast.
+  - The same draws are reused each forecast period, which keeps the model stationary.
+  - Coupling effects are not fed back into flows.
+  - The lever bounds are input checks, not plant limits.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

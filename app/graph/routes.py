@@ -70,7 +70,7 @@ def network(upload_id: str):
             "nodes": [{"id": n, **{k: a.get(k) for k in ("kind", "label", "family", "role", "catalogue_id", "declared_by")}}
                       for n, a in G.nodes(data=True)],
             "edges": [_edge(u, v, e) for u, v, e in G.edges(data=True)],
-            "unmatched": G.graph["unmatched"], "roles": G.graph["roles"], "unexplained_inputs": G.graph["unexplained_inputs"],
+            "unmatched": G.graph["unmatched"], "unclassified": G.graph["unclassified"], "roles": G.graph["roles"], "unexplained_inputs": G.graph["unexplained_inputs"],
             "facts": G.graph["facts"], "note": G.graph["note"]}
 
 

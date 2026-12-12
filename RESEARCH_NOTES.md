@@ -2944,6 +2944,19 @@ Order of work: the part 4 request arrived while step 3g was running. Part 3 was 
   2. whether the pre-existing key-level grouping (GCP Sludge + APCE Dust + Flue Dust; Waste Oil + Used Oil + Tar Sludge) should stop being summed into one simulation series (the BF slag split must stay summed for the Phase 5 reproduction);
   3. who confirms a "Tons" override, if anyone.
 - **Files changed:** `scripts/extract_form_v_extended.py`, `data/form_v_visual_checks_extended.csv`, `RESEARCH_NOTES.md`.
+- **Commit:** `7bfa937` at 20:43.
+
+### Phase 7 (part 5) — Answers on names and series; forecasting upgrade
+
+#### [2026-12-12 20:46] A1 — Unclear names stay unmatched, shown as an "unclassified" group
+- **User decision:** no aliases for Mill Sludge, BOD Sludge, BOT Sludge, Chrome Sludge, Iron Hydroxide Sludge, Iron Oxide, Mill Scale & Mill Sludge, Zinc dust Ash and the zinc fines item.
+- **What was done:** in `app/graph/builder.py`, every unmatched material is linked to one node `group:unclassified` ("unclassified (no catalogue family; needs a domain expert)") by an IN_GROUP edge.
+  - It stays in `unmatched["materials"]`, keeps its facts, and gets no family. `graph["unclassified"]` lists the names.
+  - `GET /api/network/{id}` gains an `unclassified` field. No existing field changed.
+- **Check (extended sample, no override):** 8 names in the group, with their 74 facts kept. The zinc fines item is a "Tons" row, so it appears only when a "Tons" override is applied.
+  - `scripts/network_competency_questions.py` rerun: `results/` unchanged. 46 tests OK.
+- **To do (domain expert):** classify these names into catalogue families. Until then they are "unclassified".
+- **Files changed:** `app/graph/builder.py`, `app/graph/routes.py`, `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

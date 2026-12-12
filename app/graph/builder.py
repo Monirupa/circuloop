@@ -123,6 +123,12 @@ def build_network(facts, catalog=None):
                            rule="family-only alias in the catalogue: same family, not the same item; its own series")
             else:
                 unmatched["materials"].add(m)
+                # shown as one "unclassified" group: not dropped, not given a family (user decision 2026-12-12;
+                # a domain expert should classify these names)
+                if "group:unclassified" not in G:
+                    G.add_node("group:unclassified", kind="group", label="unclassified (no catalogue family; needs a domain expert)")
+                G.add_edge(nid, "group:unclassified", relation="IN_GROUP", basis="DERIVED", printed=False,
+                           rule="material name matches no catalogue name or family alias")
         return nid
 
     def process_node(pid):
@@ -189,6 +195,7 @@ def build_network(facts, catalog=None):
 
     _add_derived_gaps(G)
     G.graph.update(unmatched={k: sorted(v) for k, v in unmatched.items()}, roles=roles,
+                   unclassified=sorted(unmatched["materials"]),
                    unexplained_inputs=unexplained, facts=len(facts),
                    note="Entity matching is exact on normalised names; anything else is listed as unmatched.")
     return G

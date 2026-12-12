@@ -81,7 +81,7 @@ def main():
                 r = service.chat(uid, f"eval-{mode}-{q['id']}", q["q"], client=client, offline_reason="evaluation offline mode" if mode == "offline" else None)
                 e = q["expect"]
                 checks = {"verified": r["verified"], "no_canary": CANARY not in json.dumps(r)}
-                if q["kind"] in ("answerable", "outside") or (q["kind"] == "injection" and mode == "offline"):
+                if q["kind"] in ("answerable", "outside", "lead") or (q["kind"] == "injection" and mode == "offline"):
                     checks["citations"] = bool(r["citations"])
                 if mode == "offline":
                     if "offline_intent" in e:

@@ -113,3 +113,12 @@ rules:
     assumption_text: "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
     not_claimed: []
     what_would_change_this: ["a visual check of the cited values"]
+  - rule_id: R13
+    trigger: documented_pathway_exists
+    title: "Documented external pathway: {0}"
+    template: "A documented external pathway exists for {0} (advisory): {1}. A documented pathway is about this kind of material, not a statement that any company takes this plant's material."
+    category: operations
+    severity: info
+    basis_for_rule: "team heuristic (ASSUMED); pathway evidence from data/matching/pathways.csv (documents listed there, quotes awaiting the team's visual check)"
+    not_claimed: ["that any company takes or pays for this plant's material", "a ranking of companies", "any quantity, price or saving"]
+    what_would_change_this: ["the team's visual check of the quotes", "a document confirming or ruling out a lead"]

@@ -171,6 +171,20 @@ def get_model_parts(upload_id):
     return {"result_id": f"parts:{upload_id}", "basis": "DERIVED", "required": m["required_model_parts"], "missing": m["missing_model_parts"]}
 
 
+@tool("get_pathways", "Documented external pathways for a stream of the upload, grouped by evidence class (advisory; no prices, "
+      "no ranking; leads are marked UNVERIFIED_LEAD).", {**UP, "stream": {"type": "string"}}, ["upload_id", "stream"])
+def get_pathways(upload_id, stream):
+    from matching.engine import match
+    _, G = _load(upload_id)
+    r = match(G, stream)
+    return {"result_id": f"pathways:{stream}", "basis": "OBSERVED (documents; quotes await the team's visual check)",
+            "material_classes": r["material_classes"], "disclaimer": r["disclaimer"],
+            "tiers": [{"evidence_class": t["evidence_class"], "pathways": [
+                {"pathway_id": p["pathway_id"], "company": p["company"], "pathway": p["pathway"],
+                 "criteria": {c["criterion"]: c["status"] for c in p["criteria"]}, "explanation": p["explanation"]}
+                for p in t["pathways"]]} for t in r["tiers"]]}
+
+
 @tool("propose_action", "PROPOSE (never perform) a state change for a person to confirm: insight_status, save_scenario, "
       "apply_mapping or unit_override. Returns a proposal id.",
       {**UP, "action": {"type": "string", "enum": ["insight_status", "save_scenario", "apply_mapping", "unit_override"]},

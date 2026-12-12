@@ -20,6 +20,10 @@ ROLES = {
     "forecast": {"tools": ["list_forecast_series", "get_forecast", "get_validation_summary"],
                  "prompt": "You report the platform's labelled forecasts (ASSUMED) and held-out validation, including model weakness.",
                  "words": r"forecast|predict|next|validation|model"},
+    "matching": {"tools": ["get_pathways"],
+                 "prompt": "You report documented external pathways by evidence class, with quotes and pages; leads are unverified; "
+                           "never say a company takes this plant's material, never give prices or rankings.",
+                 "words": r"pathway|recipient|who uses|use(s)? our|company|companies|tier|lead"},
     "advisor": {"tools": ["get_insights", "explain_insight", "propose_action", "get_model_parts"],
                 "prompt": "You list insights and explain why they were raised, using the insight trace.",
                 "words": r"insight|recommend|open|why|action|advice"},
@@ -39,7 +43,7 @@ Roles for this question: {roles}"""
 def route(message):
     m = message.lower()
     hit = [r for r, spec in ROLES.items() if re.search(spec["words"], m)]
-    order = ["advisor", "balance", "scenario", "forecast", "data_quality"]
+    order = ["matching", "advisor", "balance", "scenario", "forecast", "data_quality"]
     hit = sorted(hit, key=order.index)[:2]
     return hit or ["advisor"]
 

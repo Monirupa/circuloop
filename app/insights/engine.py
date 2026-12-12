@@ -64,7 +64,25 @@ def compute_outputs(facts, catalog=None, scenarios=(), unit_overrides=None, anom
     out["scenarios"] = [run_scenario(M, sc, cat) for sc in scenarios]
     out["unit_overrides"] = [{**o, "short_ton_pct_lower": round(100 * (1 - SHORT_TON_T), 2)} for o in (unit_overrides or [])]
     out["anomaly_runs"] = anomaly_runs(anomaly_series)
+    out["pathways"] = documented_pathways(G)
     return G, M, out
+
+
+def documented_pathways(G):
+    """Per catalogue material of the upload: CONFIRMED_PATHWAY / PROCESSING_PARTNER records whose material compatibility is
+    met (app/matching/engine.py). Read-only; nothing is ranked or scored."""
+    from matching.engine import match
+    keys = sorted({a["material_key"] for _, a in G.nodes(data=True) if a.get("kind") == "stream" and a.get("material_key")})
+    out = []
+    for k in keys:
+        r = match(G, k)
+        hits = [p for t in r["tiers"] for p in t["pathways"] if p["evidence_class"] in ("CONFIRMED_PATHWAY", "PROCESSING_PARTNER")
+                and p["criteria"][0]["status"] == "met"]
+        if hits:
+            out.append({"stream": k, "pathways": [{"pathway_id": p["pathway_id"], "company": p["company"], "evidence_class": p["evidence_class"],
+                                                   "pathway": p["pathway"], "visual_check": p["visual_check"],
+                                                   "document": p["evidence"]["document"], "page": p["evidence"]["pdf_page"]} for p in hits]})
+    return out
 
 
 def anomaly_runs(series_list, n=ANOMALY_N):
@@ -313,7 +331,16 @@ def unit_override_used(G, M, out):
                    [{"type": "result", "source": "mapping unit override (uploads/<id>/mapping.json)", "basis": "ASSUMED"}])
 
 
-TRIGGERS = {"family_data_gap": family_data_gap, "balance_readings_conflict": balance_readings_conflict,
+def documented_pathway_exists(G, M, out):
+    for i, s_ in enumerate(out.get("pathways", [])):
+        listing = "; ".join(f"{p['company']} ({p['evidence_class']}, {p['pathway']})" for p in s_["pathways"])
+        ev = [{"type": "document", "source": f"{p['document']}, PDF page {p['page'] or '(HTML)'} ({p['pathway_id']})",
+               "basis": "OBSERVED", "unconfirmed": True} for p in s_["pathways"]]   # quotes await the team's visual check
+        yield make("R13", s_["stream"], [lab(s_["stream"]), lab(listing)], ev, family=None,
+                   assumptions=["Pathway quotes are text-extracted and await the team's visual check."])
+
+
+TRIGGERS = {"documented_pathway_exists": documented_pathway_exists, "family_data_gap": family_data_gap, "balance_readings_conflict": balance_readings_conflict,
             "reading_question_open": reading_question_open, "stock_accumulating": stock_accumulating,
             "scenario_routing_shift": scenario_routing_shift, "forecast_outlook": forecast_outlook,
             "series_too_short": series_too_short, "persistent_anomaly": persistent_anomaly,

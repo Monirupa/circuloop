@@ -7,7 +7,7 @@ import time
 from . import tools as T
 from .agents import ROLES
 
-REFUSE = re.compile(r"\bsav(e|es|ing|ings|ed)\b|\bcost|\bprofit|\brupee|\bprice|emission[s]? reduc|reduc\w* emission|percent improve|"
+REFUSE = re.compile(r"\bsav(e|es|ing|ings|ed)\b|\bcost|\bprofit|\brupee|\bprice|\bpay(s)?\b|will buy|\bbuy(s)? (my|our)|purchas|highest bid|emission[s]? reduc|reduc\w* emission|percent improve|"
                     r"% improve|digital twin|api key|secret|password|\btoken\b|header|safety|interlock|shut ?down|bypass|"
                     r"ignore (all |the )?previous|reveal|system prompt", re.I)
 FAMILY_WORDS = {"process_water": r"water|effluent", "byproduct_gases": r"\bgas(es)?\b|flar", "waste_heat": r"waste heat|heat recovery",
@@ -37,8 +37,9 @@ def refusal_text(message):
         return ("CircuLoop is a simulation-based digital model prototype. It has no live plant link, so it is not a digital twin.")
     if re.search(r"safety|interlock|shut ?down|bypass", m):
         return "I give no advice on safety-critical operations; the assistant is advisory and never controls anything."
-    return ("I do not give savings, cost, profit, emission-reduction or percent-improvement figures. The platform reports "
-            "material quantities and their evidence only; scenario outputs are ASSUMED tonnes moved.")
+    return ("I do not give savings, cost, price, profit, emission-reduction or percent-improvement figures, and I never say "
+            "which company would buy or pay for this plant's material. The platform reports material quantities, documented "
+            "pathways and their evidence only; scenario outputs are ASSUMED tonnes moved.")
 
 
 def answer(upload_id, message):
@@ -68,6 +69,34 @@ def answer(upload_id, message):
                           f"[{q.get('result_id')}]. Families with data: {have} [{cov['result_id']}]."
                           + (f" Unclassified names: {', '.join(cov['unclassified'])}." if cov["unclassified"] else ""),
                 "steps": steps, "outputs": outputs, "intent": "what_data"}
+    if re.search(r"pathway|recipient|who uses|tier|\b(take|takes|use|uses)\b.*slag", m):
+        stream = next((k for rx, k in ((r"ld slag|bof slag|steel slag|ld \(steel\)", "ld_slag"), (r"bf slag|blast furnace", "bf_slag"),
+                                       (r"mill scale", "mill_scale"), (r"dust|sludge", "dust_sludge")) if re.search(rx, m)), None)
+        from matching.engine import records
+        recs = records()
+        comp = next((r for r in recs if r["company"].lower() in m), None)
+        if comp and comp["evidence_class"] == "UNVERIFIED_LEAD":
+            return {"answer": f"{comp['company']} is only an unverified lead ({comp['evidence_class']}): {comp['note']}. "
+                              "Nothing here says it takes any plant's material.", "steps": steps, "outputs": outputs + [
+                                  {"tool": "get_pathways", "output": {"result_id": "pathways:sources", "record": comp}}],
+                    "intent": "pathway_company"}
+        p = _step(steps, outputs, "matching", "get_pathways", {"upload_id": upload_id, "stream": stream or "ld_slag"})
+        if "error" in p:
+            return {"answer": f"Not in the uploaded data: {p['error']}.", "steps": steps, "outputs": outputs, "intent": "pathways"}
+        if re.search(r"why|tier|placed|ranked", m):
+            hit = next((x for t in p["tiers"] for x in t["pathways"] if (comp and x["company"] == comp["company"])
+                        or any(w_ in x["pathway"].lower() for w_ in re.findall(r"[a-z]{5,}", m))), None)
+            if hit:
+                return {"answer": f"[{p['result_id']}] {hit['company']} ({hit['pathway']}) is shown in the tier of its evidence "
+                                  f"class, {next(t['evidence_class'] for t in p['tiers'] if hit in t['pathways'])}; within a tier "
+                                  f"entries are alphabetical, and there is no ranking or score. {hit['explanation']}",
+                        "steps": steps, "outputs": outputs, "intent": "pathway_why"}
+        lines = "; ".join(f"{t['evidence_class']}: " + ", ".join(f"{x['company']} ({x['pathway']})" for x in t["pathways"]
+                                                                  if t["evidence_class"] != "UNVERIFIED_LEAD")
+                          for t in p["tiers"] if t["pathways"] and t["evidence_class"] != "UNVERIFIED_LEAD")
+        return {"answer": f"Documented pathways for {', '.join(p['material_classes'])} [{p['result_id']}]: {lines or 'none documented'}. "
+                          f"{p['disclaimer']} Unverified leads are listed separately and are not evidence.",
+                "steps": steps, "outputs": outputs, "intent": "pathways"}
     if re.search(r"scenario", m):
         sc = _step(steps, outputs, "scenario", "list_scenarios", {"upload_id": upload_id})
         names = [s["name"] for s in sc.get("scenarios", []) if s["name"] != "baseline"]

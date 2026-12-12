@@ -2026,6 +2026,28 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
   - Twin page → 200. In the browser the nav shows "Twin view" (same height as the other items); clicking it opens the page, which prints the state JSON.
 - **Files changed:** `app/sim/__init__.py`, `app/sim/state_schema.py`, `app/sim/api.py`, `data/samples/sim_state_example.json`, `app/static/twin/index.html`, `app/static/twin/README.md`, `app/static/twin/models/.gitkeep` (all new); `app/main.py` (+2 lines); `app/static/app.js` (nav link); `RESEARCH_NOTES.md`.
 - **UNVERIFIED items:** the Blender checklist's axis and scale lines ("Y-up as exported by Blender's glTF exporter (default); 1 Blender unit = 1 m") are stated from general knowledge, not checked against the exporter's documentation.
+- **Commit:** `3d0039b` at 16:08.
+
+#### [2026-12-12 16:09] Phase 7 — Final regression, file list, open items
+- **Regression:**
+  - Snapshot script (16 GET + 7 `POST /api/chat`, port 8003) compared with the baseline taken before this branch: **23/23 byte-identical**.
+  - Dashboard FY2021-22: BF 0.74 / 1.06 % OK, LD −16.04 / +4.98 % REVIEW.
+  - `train.py`: MAE **4.184**, RMSE 8.655. Model SHA-256 `cf45e8d1…` unchanged.
+  - Tests: `python -m unittest discover -s tests` → 12 tests OK. `uploads/` empty.
+- **Files added (22):** `app/catalog/__init__.py`, `app/catalog/processes.yaml`, `app/ingest/{__init__,api,mapping,quality,schema,store}.py`, `app/sim/{__init__,api,state_schema}.py`, `app/static/twin/README.md`, `app/static/twin/index.html`, `app/static/twin/models/.gitkeep`, `data/samples/sim_state_example.json`, `data/samples/synthetic_factory.csv`, `data/samples/tata_formv_as_upload.csv`, `docs/ARCHITECTURE.md`, `docs/DESIGN_TRACEABILITY.md`, `scripts/make_sample_synthetic.py`, `scripts/make_sample_tata_upload.py`, `tests/test_ingest.py`.
+- **Files modified (5):** `.gitignore` (+ `uploads/`), `requirements.txt` (+4 pinned packages), `app/main.py` (+4 lines: two imports, two `include_router`), `app/static/app.js` (Twin view nav link), `RESEARCH_NOTES.md`.
+- **Totals:** `git diff --stat 6c8a911..HEAD`: 27 files, +1,931 / −1. Branch `phase7-platform`, local only, not pushed.
+- **UNVERIFIED items (Phase 7):**
+  1. All DOIs and bibliographic details in `docs/DESIGN_TRACEABILITY.md`. No titles are logged; Kopec et al.'s identity and purpose are unknown; the W3C PROV and SHACL documents are not identified.
+  2. IMYB 2018 band wording in the catalogue (PDF text only).
+  3. All 15 reuse routes in the catalogue (ASSUMED, unsourced).
+  4. Catalogue material-name match lists and ingest header synonyms (chosen by Claude; not tested on any real plant export).
+  5. Blender checklist axis and scale lines.
+  6. The Tata sample's evidence: 20 of 77 facts VISUAL_MATCH (team confirmation pending), 57 text extraction only.
+- **Known limitations:**
+  - The generic balance cannot apply the two-reading (recycled inside sold) check to uploads.
+  - External inputs such as make-up water appear as "received but nothing produced" violations.
+  - Gas and heat in Nm3 are rejected and must be converted to GJ before upload.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

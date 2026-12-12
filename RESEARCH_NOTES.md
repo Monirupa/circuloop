@@ -2350,6 +2350,39 @@ These rules were written and committed **before** any of `app/sim/engine.py`, `s
   - false = validation periods exist, but no modelled stream has data in them.
 - **Rule violations:** none (no engine code exists yet).
 - **Files changed:** `RESEARCH_NOTES.md` only.
+- **Commit:** `ad2e061` at 16:33 (before any engine file existed).
+
+#### [2026-12-12 16:36] Phase 7, step 3b — Engine (`app/sim/engine.py`)
+- **What was done:** `build_model(G)` takes a network from `build_network` and returns the split, version sets, modelled streams with their calibration fits, the not-modelled list (with missing fields from the coverage report), partial families and forecast labels.
+  - **Functions:**
+    - `split_periods` (rule 3a);
+    - `collect_streams` (streams by catalogue material key, printed versions per period, production driver series);
+    - `version_sets`, `pick`;
+    - `fit_stream` (calibration only);
+    - `simulate_routing`, `simulate_production`;
+    - `opening_stock`, `stock_series`.
+  - **Reuse:** `app/simulation.py` is imported, not edited: constants, `_par` (the same mean / s.d. ddof=1 / log statistics as `fit`), `_draw`. The remainder is computed in the same operation order as `simulation.py`, so the floating-point results are identical.
+  - **Assertion (rule 3a):** `fit_stream` calls `assert_calibration_only` on the requested periods and again on the periods actually used. It raises `ValidationLeak` otherwise. A test call with `["2021-22", "2022-23"]` raised "validation or unknown periods reached the fit: ['2022-23']".
+  - **Catalogue:** new optional `production_driver` field, validated to be a match key of the family. Set to hot_metal for bf_slag and crude_steel for bof_slag (catalogue knowledge, not plant data).
+  - **Stock model:** stock change = generated − routed. The opening level comes from a stock fact of a producing process in the last calibration period; otherwise 0, ASSUMED. Boundary nodes are only those already in the network; the engine creates none.
+- **Checks:**
+  - **Tata sample:**
+    - Split 2019-20 … 2021-22 | 2022-23 … 2025-26, "validated".
+    - **2 version sets** (2023-24 from the FY2023-24 statement / from the FY2024-25 statement).
+    - Modelled streams: `bf_slag:bf_slag` (the BF row and the later granulated / air-cooled split, joined through the catalogue match list) and `bof_slag:ld_slag`, routes Use:Recycled and Use:Sold. No production-driven variant (no hot metal or crude steel in the upload).
+    - Not modelled: the 8 families with no data ("not modelled: data needed").
+  - **Equality with `app/simulation.py` (Tata, first version set):**
+    - the fitted mean, s.d., log mean and log s.d. equal `simulation.fit` to < 1e-15 for both streams and routes;
+    - `simulate_routing` returns **identical** median / 5th / 95th values to `simulation.simulate`, for BF and LD × 3 generated values × both distributions (assertion).
+  - **SYNTHETIC sample:**
+    - Split SYN-Y1 … Y3 | Y4, Y5, "validated"; 1 version set.
+    - 10 modelled streams; the BF and LD slag streams have the production-driven variant (hot metal, crude steel).
+    - `simulate_production` is **identical** to `simulation.simulate_full` for bf_slag (both distributions).
+    - Not modelled (no destinations, generation only): hot metal, crude steel, coke oven gas, LD gas, recovered power.
+  - **Stocks:** Tata LD slag from opening 0 (ASSUMED) gives a cumulative change of −216,688 t (2019-20) … −1,085,031 t (2025-26). A negative level means a drawdown of an **unknown** opening stock (CLAUDE.md Phase 3: over-100 % use can come from stock drawdown). The level is not corrected, and the viewer state must say so (3e).
+- **Rule violations:** none. Only calibration periods reached `fit_stream`; the model form, distributions, seed and interval are those fixed in 3a / Phase 5.
+- **Files changed:** `app/sim/engine.py` (new); `app/catalog/__init__.py`, `app/catalog/processes.yaml` (`production_driver`); `RESEARCH_NOTES.md`.
+- **UNVERIFIED:** the reading of an uploaded stock fact as an opening level.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

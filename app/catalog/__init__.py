@@ -64,6 +64,8 @@ class Process(BaseModel):
     bands: Optional[Bands]
     bands_basis: Literal["OBSERVED", "DERIVED", "ASSUMED"]
     viz: Viz
+    # optional: the data-field key of the family's main product; slag = production x intensity (Phase 7 step 3a)
+    production_driver: Optional[str] = None
 
     @model_validator(mode="after")
     def _rules(self):
@@ -74,6 +76,8 @@ class Process(BaseModel):
         for f in self.data_fields_needed:
             if f.material not in self.match:
                 raise ValueError(f"{self.id}: data field material {f.material!r} has no match list")
+        if self.production_driver is not None and self.production_driver not in self.match:
+            raise ValueError(f"{self.id}: production_driver {self.production_driver!r} has no match list")
         return self
 
 

@@ -18,6 +18,7 @@ processes:
   - id: bf_slag
     name: Blast furnace slag
     producing_unit: blast furnace
+    production_driver: hot_metal
     inputs: [iron ore, sinter, pellets, coke, fluxes]
     outputs: [hot metal, BF slag]
     match:
@@ -43,6 +44,7 @@ processes:
   - id: bof_slag
     name: BOF / LD converter slag
     producing_unit: basic oxygen (LD) converter
+    production_driver: crude_steel
     inputs: [hot metal, scrap, lime, dolomite, oxygen]
     outputs: [liquid steel, LD slag]
     match:

@@ -2640,6 +2640,28 @@ Order of work: the part 4 request arrived while step 3g was running. Part 3 was 
   - Layout text extraction scrambles several tables: PART-B raw material names and numbers are in separate blocks; in FY2023-24 PART-E the numbers are out of row order. The row-to-value assignment needs a visual check.
 - **Question for the user (not decided by Claude):** should `data/sources/` be git-ignored or committed on purpose? It holds 89 MB of public Tata Steel filings (CLAUDE.md rule 5 allows public filings with attribution), including one duplicate file and one non-Main-Works file (Galudih).
 - **Files changed:** `scripts/inventory_sources.py`, `data/sources_inventory.csv`, `data/sources_files.csv` (new); `RESEARCH_NOTES.md`.
+- **Commit:** `22f3570` at 16:57.
+
+#### [2026-12-12 16:58] Step A2 — Extraction plan, waiting for approval
+- **What was done:** `docs/extraction_plan_A2.md` lists 7 candidate tables. For each it gives the document, PDF and printed page, what it reports, the unit as printed, the years covered and the ambiguities found in the text. Nothing was extracted and nothing was visually checked.
+  - **T1 mill scale** → mill_scale. 2019-20 … 2025-26. Generation only in the first two statements (under PART-D hazardous waste); generated / recycled / sold from FY2022-23 (PART-E).
+  - **T2 dust and sludge** → dust_sludge. PART-D, generation only. **The categories change in the FY2024-25 statement**, and the APCE dust figures for 2023-24 differ between two statements (version or category change: open).
+  - **T3 spent chemicals and residues** → spent_chemicals: oil, tar sludge, pickling liquor, iron oxide. The iron oxide mapping is a judgement; "spent pickling liquor" is not in the catalogue match list.
+  - **T4 water** → process_water. Printed in m³/day and m³/tcs, which the canonical schema cannot hold without a DERIVED day count. Not proposed as is.
+  - **T5** other solid wastes without a family.
+  - **T6** slag "disposed" (optional; it changes no existing result).
+  - **T7** raw material kg/tcs (not proposed).
+  - **No table on disk** for byproduct_gases, waste_heat, internal_scrap or refractory.
+- **Header problems seen in the text (to be checked on the rendered pages):**
+  - The FY2023-24 "Disposed" header prints "(2021-22) (2022-23)".
+  - The FY2021-22 "Disposed" header prints "(2020-21)" for both columns.
+- **Decisions asked of the user:**
+  1. which tables to extract;
+  2. whether to keep each printed item name as its own material (no merging across the category change);
+  3. whether to extract both columns of every statement;
+  4. git-ignore or commit `data/sources/`.
+- **Status:** stopped here, as instructed. A3–A5 wait for approval.
+- **Files changed:** `docs/extraction_plan_A2.md` (new), `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

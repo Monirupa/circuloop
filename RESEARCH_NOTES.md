@@ -3012,6 +3012,35 @@ These rules were committed before `scripts/energy_walkforward.py`, `energy_physi
   - **Never** boosting on a few annual points.
   - **Output:** forecast, 90 % interval, method chosen, evidence ASSUMED (every forecast extrapolates), and a "too short to trust" flag for n < 5 (threshold chosen by Claude now, UNVERIFIED as a standard).
 - **Rule violations:** none (no code yet).
+- **Commit:** `cebfe43` at 21:10.
+
+#### [2026-12-12 21:12] B2 + B3 — The 00:00 question and the walk-forward run (UCI DAEWOO energy data)
+- **B2, what the documentation says about 00:00:** the official UCI page (read 2026-12-08, logged in Phase 1) **does not state** the date range, the sampling interval, or how 00:00 is labelled. Nothing else on disk documents it. No new fetch was made. Ordering B ("each 00:00 row is the start of the next day") is an alternative reading, not a correction.
+- **Command:** `venv\Scripts\python.exe -I scripts\energy_walkforward.py`. Runtime 1 min 34 s. Seed 42.
+  - Ordering A = `app.prep.load()` (34,944 rows); ordering B = 365 00:00 rows moved one day later, features recomputed (34,944 rows).
+  - First training block 13,977 rows (40 %); 5 test blocks of 4,193 rows; 2 tail rows unused.
+- **Outputs:**
+  - `results/energy_walkforward.md` (`75d6b6c1…`), `.csv` (`279c3a4c…`), `results/energy_walkforward_folds.json` (`e8902a76…`): the grid scores per fold, the chosen point, thresholds, and the model SHA-256s.
+  - Fold models in `models/walkforward/` (git-ignored): A_fold1 … A_fold5 `32f8a6d2…`, `7f572bda…`, `fab4dcfb…`, `1e7ec55f…`, `c2e37b25…`; B_fold1 … B_fold5 `23031867…`, `e646ba16…`, `7736c0c8…`, `4ca56e9c…`, `86499407…`.
+  - `models/energy_model.joblib` is unchanged (`cf45e8d1…`), and so is `app/prep.py` (`927f2ff4…`).
+- **Hyperparameters chosen per fold (A)** (learning rate, iterations, leaves): (0.05, 400, 31), (0.1, 400, 15), (0.05, 400, 31), (0.05, 200, 31), (0.1, 200, 31). The choice differs between folds.
+- **Results (mean over 5 folds; spread = min … max; MAE in kWh per 15 min):**
+
+  | Model | A: MAE mean (s.d.; min…max) | A: R² mean | B: MAE mean | B: R² mean |
+  |---|---|---|---|---|
+  | HistGradientBoosting | **4.376** (0.795; 3.531…5.247) | 0.914 | 4.334 | 0.915 |
+  | persistence (lag1) | 5.662 (1.188; 4.479…7.271) | 0.833 | 5.636 | 0.834 |
+  | linear regression | 6.885 (1.064; 5.703…8.161) | 0.849 | 6.841 | 0.850 |
+  | calendar-only | 12.098 (1.269) | 0.600 | 12.097 | 0.600 |
+  | seasonal naive (lag96) | 14.637 (2.100) | 0.211 | 14.635 | 0.211 |
+
+- **Reading the results:**
+  - The model beats every baseline on mean MAE, by 22.7 % (A) against persistence. Its MAE moves by about 1.7 kWh from fold to fold (3.5 to 5.2).
+  - The earlier single 80 / 20 split (MAE about 4.18) sits inside this spread; it was one draw of it.
+  - **00:00 sensitivity:** B is 1.0 % lower in MAE than A, and the model ranking is the same. **The conclusion does not change.**
+- **Anomaly rule** (|error| > 2 × inner-validation MAE): flag rate **12.4 % to 22.1 % per fold** (A). That means the rule fires on roughly one reading in six. **It is too loose to be a useful alarm.** No labels exist, so no detection rate is claimed.
+- **Rule violations:** none. Every hyperparameter was chosen on inner validation inside the fold's training rows (an assertion checks that training precedes testing), and the grid was the one logged in B1.
+- **Files changed:** `scripts/energy_walkforward.py`, `results/energy_walkforward.md`, `.csv`, `results/energy_walkforward_folds.json` (new); `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

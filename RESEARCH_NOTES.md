@@ -2427,6 +2427,44 @@ These rules were written and committed **before** any of `app/sim/engine.py`, `s
   - The same draws are reused each forecast period, which keeps the model stationary.
   - Coupling effects are not fed back into flows.
   - The lever bounds are input checks, not plant limits.
+- **Commit:** `70ac610` at 16:38.
+
+#### [2026-12-12 16:40] Phase 7, step 3d — Held-out validation on any upload
+- **What was done:**
+  - **`app/sim/validate.py`:**
+    - `validate_model(model)` runs the 3a split, for every version set, stream and validation period:
+      - routing variant: generated = printed input; measures = each route + unaccounted;
+      - production variant where available: generated = production × intensity; measures = generated, each route, unaccounted;
+      - baselines (1)(2)(3) for the routing variant, (1) for the production variant.
+    - `summarise` gives the MAPE per version set, variant, stream and measure (and over all routes), with coverage for both distributions and the counts of printed zeros and not-reported routes excluded.
+    - `reading_lines` writes one plain sentence per line, saying when the model is **worse than a baseline**. For SYNTHETIC data it writes only that no conclusion may be drawn.
+  - **`scripts/sim_validate_upload.py <csv>`** or **`--upload <id>`** writes `results/sim_validation_<name>.md` and `.csv`. Contents: the split, rules, version sets, family coverage, the not-modelled list, the MAPE table, every validation row, and "Reading the results".
+- **Commands:**
+  - `venv\Scripts\python.exe -I scripts\sim_validate_upload.py data\samples\tata_formv_as_upload.csv` → 48 rows.
+  - `… data\samples\synthetic_factory.csv` → 66 rows, every CSV row labelled SYNTHETIC.
+  - SHA-256: `sim_validation_tata_formv_as_upload.md` `dc84f86b…`, `.csv` `eb47e7e2…`; `sim_validation_synthetic_factory.md` `9c1ce087…`, `.csv` `ec274e9e…`.
+- **Reproduction of `results/simulation_validation.md` (Tata, routing variant, normal / lognormal / baseline 1 / baseline 2):** every MAPE in the published summary table and the by-measure table is equal to the printed precision.
+
+  | Version set | Stream | Measure | New | Published |
+  |---|---|---|---|---|
+  | FY2023-24 statement | BF | sold | **3.2** / 3.3 / 3.7 / 3.7 | 3.2 / 3.3 / 3.7 / 3.7 |
+  | FY2024-25 statement | BF | sold | **1.0** / 1.0 / 3.2 / 1.1 | 1.0 / 1.0 / 3.2 / 1.1 |
+  | FY2023-24 statement | LD | recycled + sold | **148.0** / 139.7 / 61.8 / 68.3 | 148.0 / 139.7 / 61.8 / 68.3 |
+  | FY2024-25 statement | LD | recycled + sold | **155.1** / 146.4 / 61.7 / 71.9 | 155.1 / 146.4 / 61.7 / 71.9 |
+  | FY2023-24 statement | BF | recycled + sold | 8.5 / 23.5 / 21.3 / 19.1 | 8.5 / 23.5 / 21.3 / 19.1 |
+  | FY2024-25 statement | BF | recycled + sold | 16.2 / 26.1 / 15.5 / 14.1 | 16.2 / 26.1 / 15.5 / 14.1 |
+
+  BF recycled 18.9 / 46.4, LD recycled 275.4 / 292.7 and LD sold 20.6 / 17.4 also match. **Nothing was adjusted.**
+  - **Coverage differs only as fixed in 3a, before the run:** the two BF recycled rows with no fact (FY2024-25, FY2025-26) are "not reported" here, but were printed 0 in Phase 5. BF coverage is therefore 5/6 (was 7/8, the two removed rows were "inside") and lognormal 5/6 (was 5/8, the two removed rows were "outside"). LD coverage is unchanged (3/8, 4/8).
+- **New baseline (3), Tata (not independent: suggested by the post-hoc Tata results):** LD all routes 20.3 % / 20.2 %, against the model's 148.0 % / 155.1 %. BF all routes 13.0 % / 17.4 %, against 8.5 % / 16.2 %.
+- **Reading the results (Tata), as the report states it:**
+  - **LD fails:** the model is worse than all three baselines in both version sets, on recycled (0/4 coverage) and on sold.
+  - **BF sold:** 3.2 % and 1.0 % MAPE, not worse than any baseline.
+  - **BF, FY2024-25 version set:** worse than baselines (1) and (2) on recycled and on all routes.
+- **SYNTHETIC:** 10 routing streams plus 2 production-variant streams (BF and LD slag). The report says on top and in "Reading the results" that the data are invented and that no conclusion about model skill may be drawn.
+- **Rule violations:** none. Only calibration periods reach `fit_stream` (assertion); nothing was tuned after the run.
+- **Files changed:** `app/sim/validate.py`, `scripts/sim_validate_upload.py`, `results/sim_validation_tata_formv_as_upload.md`, `.csv`, `results/sim_validation_synthetic_factory.md`, `.csv` (new); `RESEARCH_NOTES.md`.
+- **Note:** `results/sim_validation_tata_formv_as_upload.*` is built from the public Form V filings sample, which is already committed (CLAUDE.md rule 5: public filings with attribution are fine).
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

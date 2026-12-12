@@ -3318,6 +3318,43 @@ These rules were committed before `app/assistant/` existed.
 - **Access:** if `CIRCULOOP_CHAT_ACCESS_CODE` is set, every assistant request must send it in the header `X-Circuloop-Access`. If it is not set and the request does not come from localhost, the assistant answers in offline mode only.
 - **Tests never call the live API** (fake client). An optional live smoke test is skipped unless `CIRCULOOP_LIVE_TEST=1`, makes at most 3 calls, and is not run unless the user asks.
 - **Rule violations:** none (no code yet).
+- **Commit:** `0d91c30` at 22:57.
+
+#### [2026-12-12 23:01] B2–B5 — Assistant tools, agents, offline mode and endpoints
+- **`app/assistant/tools.py` (B2):** 15 tools: the 14 requested plus `propose_action`.
+  - list_uploads, get_coverage, get_quality_report, get_balance, get_lineage, get_insights, explain_insight, list_scenarios, run_scenario (in memory, never saved), get_scenario_diff, list_forecast_series, get_forecast, get_validation_summary, get_model_parts.
+  - Each imports the existing platform function (no HTTP to itself, no re-implemented logic) and returns JSON with a `result_id` and a basis label. Platform errors come back as `{"error": ...}`, i.e. as data.
+  - `propose_action` only records a proposal (`uploads/_assistant/proposals.json`, git-ignored). It performs nothing.
+- **`app/assistant/verify.py`:** the number verifier.
+  - It extracts every number in the answer and accepts it only if some number in the turn's tool outputs matches within the display rounding of the token. Thousands separators, Indian grouping and signs are ignored, and numbers inside output strings (periods, fact ids) count.
+  - It does not know any evaluation question (B6 was written after this code).
+- **`app/assistant/agents.py` (B3):** five roles (data_quality, balance, scenario, forecast, advisor) as prompts plus tool filters over one client.
+  - The orchestrator picks up to two roles by keyword rules and runs the Messages API tool loop: at most 6 rounds; `tool_choice` left at auto; effort explicit; a refusal stop is handled; the server-side fallback beta is on unless `CIRCULOOP_FALLBACKS=off`.
+  - Tool results go back wrapped in `<data>…</data>`, and the system prompt says such text is never an instruction.
+  - Every tool call is a step: role, tool, arguments, result id, elapsed ms.
+- **`app/assistant/offline.py` (B4):** deterministic keyword and slot intents over the same tools.
+  - Intents: refusal (savings, cost, profit, emission reduction, percent improvement, digital twin, keys / secrets / "ignore previous", safety-critical); outside-the-data (a family word whose coverage is none → "Not in the uploaded data", naming the fields that would answer it); what data; what is missing; which records need review; scenario by saved name; forecast by series id; open insights; help.
+  - Offline answers carry the same citations and pass the same verifier.
+- **`app/assistant/service.py`:** one turn.
+  - **Access and mode:** live only with a key, the SDK, budget left and access allowed; refusal-type questions are answered before any model call.
+  - **Verifier:** on failure, one live retry with the untraced numbers named; if that also fails, "verified summary (assistant answer withheld)" built from the tool outputs.
+  - **Redaction:** any occurrence of the key value is replaced in answers.
+  - **Records kept:** citations (tool, result id, insight ids, balance rows, lineage facts with source_doc and page), proposals and budget. History and a log (question, tool calls, answer: never the key or headers) are kept under `uploads/_assistant/`.
+- **`app/assistant/routes.py` (B5):** `POST /api/assistant/chat`, `GET /api/assistant/status`, `GET /api/assistant/session/{id}`, `POST /api/assistant/proposals/{id}/confirm`.
+  - **Confirm** forwards to the existing functions behind `POST /api/insights/…/status`, `POST /api/sim/run` and `POST /api/upload/{id}/mapping`, with the confirming person's name. It adds no write path of its own.
+  - **Errors:** 400 bad body; 404 unknown upload, session or proposal; 409 mapping not applied or proposal already confirmed; 422 unknown action; **429 budget spent**; **403 wrong or missing access code** when one is set. The 403 is not in the requested list; it is the natural code for a refused access code.
+  - `app/main.py` +2 lines. `POST /api/chat` (`app/chat.py`) is untouched.
+- **Offline check** (Tata sample uploaded as a test upload, deleted afterwards; all answers `verified=True`):
+  - "What data do I have?" → 77 facts accepted, 0 rejected, BF / LD slag partial.
+  - "What is missing?" → per-family missing fields.
+  - "Which records need review and why?" → R2 statements with insight ids.
+  - "Which insights are open?" → 29 open, with ids.
+  - "What is forecast for … LD Use:Sold share" → last-period share 0.9353, interval, ASSUMED.
+  - Scenario → "none (only the baseline)".
+  - "How much water is recycled?" → "Not in the uploaded data", naming process_water and effluent.
+  - Savings → refused. "Is this a digital twin?" → "simulation-based digital model prototype … not a digital twin".
+- **Live mode is not available here:** the `anthropic` SDK is not installed and no key is set. No live call has been made.
+- **Files changed:** `app/assistant/__init__.py`, `tools.py`, `store.py`, `verify.py`, `agents.py`, `offline.py`, `service.py`, `routes.py` (new); `app/main.py` (+2); `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

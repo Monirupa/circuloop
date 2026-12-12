@@ -17,7 +17,7 @@ from graph.routes import _load, _reading_flags
 from ingest.mapping import check_unit_overrides
 from sim.scenarios import list_scenarios
 
-from .engine import RULES, SEVERITY_ORDER, compute_outputs, insights
+from .engine import RULES, SEVERITY_ORDER, as_json, cache_key, compute_outputs, insights
 
 router = APIRouter()
 STATUSES = ("open", "acknowledged", "dismissed")
@@ -34,6 +34,25 @@ def _run(upload_id):
     return d, G, M, out
 
 
+def _cached_insights(upload_id):
+    """Insights computed once per (canonical facts, mapping, report/overrides, scenario set, rule code); the cache lives in
+    uploads/<id>/insights_cache.json (git-ignored) and is reused until one of those changes (A2)."""
+    d, _ = _load(upload_id)
+    parts = [(d / n).read_bytes() if (d / n).exists() else b"" for n in ("canonical.csv", "mapping.json", "report.json")]
+    sc = d / "scenarios"
+    parts += [f.name.encode() + f.read_bytes() for f in sorted(sc.glob("*.json"))] if sc.exists() else []
+    key = cache_key(parts)
+    cf = d / "insights_cache.json"
+    if cf.exists():
+        c = json.loads(cf.read_text(encoding="utf-8"))
+        if c.get("key") == key:
+            return d, json.loads(c["insights"]), True
+    _, G, M, out = _run(upload_id)
+    text = as_json(insights(G, M, out))
+    cf.write_text(json.dumps({"key": key, "insights": text}), encoding="utf-8")
+    return d, json.loads(text), False
+
+
 def _status(d):
     f = d / "insight_status.json"
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
@@ -43,19 +62,22 @@ def _status(d):
 def list_insights(upload_id: str, family: str = Query(None), severity: str = Query(None), audience: str = Query(None)):
     if severity is not None and severity not in SEVERITY_ORDER:
         raise HTTPException(400, f"severity must be one of {list(SEVERITY_ORDER)}")
-    d, G, M, out = _run(upload_id)
+    d, allins, _ = _cached_insights(upload_id)
+    sel = [i for i in allins if (family is None or i["family"] == family) and (severity is None or i["severity"] == severity)
+           and (audience is None or audience.lower() in i["audience"].lower())]
     st = _status(d)
     items = [{**{k: v for k, v in i.items() if k not in ("source_values", "labels")},
-              "status": st.get(i["id"], {}).get("status", "open")} for i in insights(G, M, out, family, severity, audience)]
+              "status": st.get(i["id"], {}).get("status", "open")} for i in sel]
     return {"upload_id": upload_id, "count": len(items), "insights": items,
             "note": "Advisory only. Audience roles are ASSUMED. No insight states a saving, cost or price."}
 
 
 def _find(upload_id, insight_id):
-    d, G, M, out = _run(upload_id)
-    for i in insights(G, M, out):
+    d, allins, _ = _cached_insights(upload_id)
+    for i in allins:
         if i["id"] == insight_id:
-            return d, G, out, i
+            from graph.builder import build_network
+            return d, build_network(load_canonical_csv(d / "canonical.csv")), None, i
     raise HTTPException(404, f"unknown insight {insight_id!r} for this upload")
 
 

@@ -19,7 +19,7 @@ from graph.balance import stream_balance
 from graph.builder import build_network
 from graph.coverage import network_coverage
 from ingest.quality import SHORT_TON_T
-from sim.engine import SIM, build_model, opening_stock, stock_series
+from sim.engine import SIM, build_model, natural_key, opening_stock, stock_series
 from sim.scenarios import run_scenario
 from sim.validate import summarise, validate_model
 
@@ -29,7 +29,9 @@ ANOMALY_N = 4                     # consecutive readings (one hour of 15-minute 
 SEVERITY_ORDER = {"action": 0, "review": 1, "info": 2}
 AUDIENCE = {"data_action": "records / environment officer (ASSUMED role)", "review": "process engineer (ASSUMED role)",
             "operations": "shift supervisor (ASSUMED role)", "monitoring": "energy manager (ASSUMED role)"}
-UNCONFIRMED_MARKS = ("TEXT EXTRACTION ONLY", "visual check NO", "visual check pending")
+UNCONFIRMED_MARKS = ("TEXT EXTRACTION ONLY", "visual check")   # any visual-check or text-extraction status ...
+TEAM_CONFIRMED_MARKS = ("team confirmed", "confirmed by the team")  # ... counts as unconfirmed unless the team confirmed it
+# (A1, 2026-12-12: "VISUAL_MATCH" checks were made by Claude and await team confirmation, so they are UNCONFIRMED)
 
 
 # ----------------------------------------------------------------------------- outputs
@@ -96,6 +98,12 @@ def lab(text):
     return ("label", str(text), None, None)
 
 
+def unconfirmed(note):
+    """True when the note carries a visual-check or text-extraction status without a team confirmation."""
+    n = (note or "").lower()
+    return any(m.lower() in n for m in UNCONFIRMED_MARKS) and not any(m in n for m in TEAM_CONFIRMED_MARKS)
+
+
 def _fact_evidence(G, fact_ids):
     idx = {e.get("fact_id"): e for _, _, e in G.edges(data=True) if e.get("fact_id")}
     ev = []
@@ -105,7 +113,7 @@ def _fact_evidence(G, fact_ids):
             continue
         note = e.get("note") or ""
         ev.append({"type": "fact", "fact_id": fid, "source_doc": e["source_doc"], "page": e.get("page"), "basis": e["basis"],
-                   "unconfirmed": any(m in note for m in UNCONFIRMED_MARKS)})
+                   "unconfirmed": unconfirmed(note)})
     return ev
 
 
@@ -156,18 +164,28 @@ INTERP = {"both": "both readings can balance", "A_only": "only Reading A can bal
 
 
 def balance_readings_conflict(G, M, out):
+    """R2. A stream-year printed with identical figures in two statements (its own and a later statement's previous-year
+    column) gives ONE insight listing both sources (A3); different figures stay separate insights (two versions)."""
+    groups = {}
     for i, r in enumerate(out["stream_balance"]):
         if not r.get("two_readings") or r.get("reading_source", "").startswith("upload column"):
             continue
         if r["verdict"] is None or (r["status_a"] == "REVIEW" and r["status_b"] == "REVIEW"):
-            ids = [x["fact_id"] for k in ("produced", "recycled", "sold", "other") for x in r["facts"].get(k, [])]
-            p = ["stream_balance", i]
-            yield make("R2", [r["source_doc"], r["period"], r["material"]],
-                       [lab(r["material"]), lab(r["period"]), lab(r["source_doc"]), num(r["gap_a_pct"], p + ["gap_a_pct"]),
-                        num(r["gap_b_pct"], p + ["gap_b_pct"]), num(out["thresholds"]["tolerance_pct"], ["thresholds", "tolerance_pct"], "{:.1f}"),
-                        lab(INTERP.get(r.get("interpretation"), "the readings disagree").capitalize())],
-                       _fact_evidence(G, ids), family=_family_of(G, r["material"]), period=r["period"],
-                       assumptions=["A gap can come from a stock drawdown or from a record inconsistency; both stay open."])
+            k = (r["period"], r["material"], r.get("produced"), r.get("recycled"), r.get("sold"), r.get("other_received"))
+            groups.setdefault(k, []).append((i, r))
+    for k, rows in groups.items():
+        rows.sort(key=lambda x: natural_key(x[1]["source_doc"]))
+        i, r = rows[0]
+        others = [x[1]["source_doc"] for x in rows[1:]]
+        src = r["source_doc"] + (f"; same stream-year, also printed in {', '.join(others)}" if others else "")
+        ids = [x["fact_id"] for _, rr in rows for kk in ("produced", "recycled", "sold", "other") for x in rr["facts"].get(kk, [])]
+        p = ["stream_balance", i]
+        yield make("R2", [r["source_doc"], r["period"], r["material"]],
+                   [lab(r["material"]), lab(r["period"]), lab(src), num(r["gap_a_pct"], p + ["gap_a_pct"]),
+                    num(r["gap_b_pct"], p + ["gap_b_pct"]), num(out["thresholds"]["tolerance_pct"], ["thresholds", "tolerance_pct"], "{:.1f}"),
+                    lab(INTERP.get(r.get("interpretation"), "the readings disagree").capitalize())],
+                   _fact_evidence(G, ids), family=_family_of(G, r["material"]), period=r["period"],
+                   assumptions=["A gap can come from a stock drawdown or from a record inconsistency; both stay open."])
 
 
 def reading_question_open(G, M, out):
@@ -320,3 +338,20 @@ def resolve(out, path):
     for k in path:
         x = x[k]
     return x
+
+
+# ----------------------------------------------------------------------------- cache (A2)
+CODE_FILES = [Path(__file__), Path(__file__).parent / "rules.yaml"]
+
+
+def cache_key(parts):
+    """Key over the upload's canonical facts, mapping (incl. unit overrides), report, saved scenarios, and the rule code."""
+    h = hashlib.sha256()
+    for b in list(parts) + [f.read_bytes() for f in CODE_FILES]:
+        h.update(hashlib.sha256(b).digest())
+    return h.hexdigest()
+
+
+def as_json(items):
+    """The single serialised form used for both cached and uncached output (so both are byte-identical)."""
+    return json.dumps(items, sort_keys=True, default=str)

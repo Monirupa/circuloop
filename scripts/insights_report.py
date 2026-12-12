@@ -45,8 +45,8 @@ def run(name):
 
 READING = {
     "tata_formv_as_upload": [
-        "- R2 (balance review) is the noisiest rule: the same stream-year appears once per statement that prints it, so a "
-        "previous-year copy repeats the insight of its own statement. Read R2 per stream-year, not per row.",
+        "- R2 (balance review): a stream-year printed with identical figures in two statements is one insight listing both "
+        "sources; where the figures differ (FY2023-24), the two printed versions stay separate insights and none is chosen.",
         "- R2, R3 and R9 rest on figures that are mostly text-extraction-only (57 of 77 facts are not visually matched); "
         "their severity is capped at review where that applies, and R12 adds the assumption.",
         "- R4 (stock may be building up) uses the unrouted quantity; the opening stock is unknown, so it is weak evidence of a "

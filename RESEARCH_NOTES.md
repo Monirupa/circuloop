@@ -3268,6 +3268,27 @@ These rules were committed before `app/insights/` existed.
   - insights inherit the text-extraction-only status of most Tata facts, so few can reach "action";
   - R7 counts series once per printed version set;
   - the engine recomputes everything on each request (about 4 s for the Tata sample).
+- **Commit:** `888b2de` at 22:38.
+
+### Phase 7 (part 7) — Insight fixes and the assistant
+
+#### [2026-12-12 22:57] A1–A3 — Insight fixes
+- **A1, audit of the 11 Tata "action" insights against rule 5a:**
+  - **R1 data gaps (10 insights):** they rest on the coverage result only and cite no fact. They stay "action".
+  - **R3 "Question to ask: Air-cooled BF slag":** it rests on facts r49, r50, r51 (FY2024-25 statement, previous-year column). These are "visual check VISUAL_MATCH", but `data/kg.json` records that check as made by **Claude, team confirmation pending**. They are therefore UNCONFIRMED, and the engine was wrong to let this insight be "action".
+  - **Engine change:** a fact is confirmed only when its note says the team confirmed it ("team confirmed" / "confirmed by the team"). Any other visual-check or text-extraction status counts as unconfirmed. Notes with no check information are not flagged; their basis still applies. The rule was tightened, not weakened.
+  - **Counts on Tata:** action **11 → 10**, review 23 → 24 (before A3).
+  - **Test:** `tests/test_insights_fixes.py`. VISUAL_MATCH without the team is unconfirmed; the Tata R3 insights are review; every action insight is an R1 that cites no fact.
+- **A2, cache:** `app/insights/routes.py` computes insights once per key and stores them in `uploads/<id>/insights_cache.json` (git-ignored, checked).
+  - The key is the SHA-256 over canonical.csv, mapping.json (including the unit overrides), report.json, the saved scenario files and the rule code (`engine.py`, `rules.yaml`).
+  - Cached and uncached outputs go through one serialised form (`as_json`, sort_keys), so they are byte-identical. The test compares the rendered responses and checks that changing the mapping (adding an override) forces a recompute.
+  - `why` reads the cached insight and rebuilds only the network for lineage.
+- **A3, previous-year copies:** R2 now groups stream-years whose figures (produced, recycled, sold, other) are identical in two statements into one insight. Its source label is "<statement>; same stream-year, also printed in <later statement>", and its evidence lists both statements' facts. Figures are unchanged: they resolve to the first statement's balance row.
+  - **Where figures differ** (LD 2023-24 in the FY2023-24 and FY2024-25 statements), the two printed versions stay two insights and none is chosen. A test checks this.
+  - **Counts:** Tata R2 17 → 12; total 34 → 29 (action 10, review 19). Extended R2 9 → 7 (total 55 → 53). SYNTHETIC unchanged (19).
+- **Reports regenerated** (`scripts/insights_report.py`): Tata `510513cd…`, extended `024dbd42…`, SYNTHETIC unchanged `d9855208…`. The Tata "Reading the results" now describes the grouping.
+- **Tests:** 76 OK (72 + 4).
+- **Files changed:** `app/insights/engine.py`, `app/insights/routes.py`, `scripts/insights_report.py`, `results/insights_tata_formv_as_upload.*`, `results/insights_tata_formv_extended.*`, `tests/test_insights_fixes.py` (new), `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

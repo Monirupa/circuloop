@@ -1116,7 +1116,7 @@
   "id": "R2-357e0b8498",
   "rule_id": "R2",
   "title": "Balance review: Mill Scale, 2022-23",
-  "statement": "Mill Scale in 2022-23 (Tata Steel Jamshedpur Form V FY2022-23): Reading A (recycled separate from sold) gives a gap of 0.15 % and Reading B (recycled inside sold) 100.00 %, against a tolerance of 2.0 %. Only reading a can balance; no verdict is given.",
+  "statement": "Mill Scale in 2022-23 (Tata Steel Jamshedpur Form V FY2022-23; same stream-year, also printed in Tata Steel Jamshedpur Form V FY2023-24): Reading A (recycled separate from sold) gives a gap of 0.15 % and Reading B (recycled inside sold) 100.00 %, against a tolerance of 2.0 %. Only reading a can balance; no verdict is given.",
   "family": "mill_scale",
   "category": "review",
   "severity": "review",
@@ -1155,72 +1155,7 @@
     "page": "110",
     "basis": "OBSERVED",
     "unconfirmed": true
-   }
-  ],
-  "weakest_basis": "OBSERVED",
-  "assumptions": [
-   "A gap can come from a stock drawdown or from a record inconsistency; both stay open.",
-   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
-  ],
-  "not_claimed": [
-   "which reading is correct",
-   "that any figure is wrong",
-   "a stock drawdown or a record error (both stay open)"
-  ],
-  "what_would_change_this": [
-   "the records owner stating whether sold includes recycled",
-   "a stock figure for the period",
-   "a visual check of the printed values"
-  ],
-  "scenario_ref": null,
-  "basis_for_rule": "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)",
-  "source_values": [
-   {
-    "value": 0.15,
-    "text": "0.15",
-    "path": [
-     "stream_balance",
-     5,
-     "gap_a_pct"
-    ]
    },
-   {
-    "value": 100.0,
-    "text": "100.00",
-    "path": [
-     "stream_balance",
-     5,
-     "gap_b_pct"
-    ]
-   },
-   {
-    "value": 2.0,
-    "text": "2.0",
-    "path": [
-     "thresholds",
-     "tolerance_pct"
-    ]
-   }
-  ],
-  "labels": [
-   "Mill Scale",
-   "2022-23",
-   "Tata Steel Jamshedpur Form V FY2022-23",
-   "Only reading a can balance"
-  ]
- },
- {
-  "id": "R2-620bb9f280",
-  "rule_id": "R2",
-  "title": "Balance review: Mill Scale, 2022-23",
-  "statement": "Mill Scale in 2022-23 (Tata Steel Jamshedpur Form V FY2023-24): Reading A (recycled separate from sold) gives a gap of 0.15 % and Reading B (recycled inside sold) 100.00 %, against a tolerance of 2.0 %. Only reading a can balance; no verdict is given.",
-  "family": "mill_scale",
-  "category": "review",
-  "severity": "review",
-  "severity_before_cap": "review",
-  "audience": "process engineer (ASSUMED role)",
-  "period": "2022-23",
-  "evidence": [
    {
     "type": "fact",
     "fact_id": "r141",
@@ -1277,7 +1212,7 @@
     "text": "0.15",
     "path": [
      "stream_balance",
-     6,
+     5,
      "gap_a_pct"
     ]
    },
@@ -1286,7 +1221,7 @@
     "text": "100.00",
     "path": [
      "stream_balance",
-     6,
+     5,
      "gap_b_pct"
     ]
    },
@@ -1302,7 +1237,7 @@
   "labels": [
    "Mill Scale",
    "2022-23",
-   "Tata Steel Jamshedpur Form V FY2023-24",
+   "Tata Steel Jamshedpur Form V FY2022-23; same stream-year, also printed in Tata Steel Jamshedpur Form V FY2023-24",
    "Only reading a can balance"
   ]
  },
@@ -1937,7 +1872,7 @@
   "id": "R2-16209987b0",
   "rule_id": "R2",
   "title": "Balance review: Iron Oxide, 2024-25",
-  "statement": "Iron Oxide in 2024-25 (Tata Steel Jamshedpur Form V FY2024-25): Reading A (recycled separate from sold) gives a gap of 0.58 % and Reading B (recycled inside sold) 6.13 %, against a tolerance of 2.0 %. Only reading a can balance; no verdict is given.",
+  "statement": "Iron Oxide in 2024-25 (Tata Steel Jamshedpur Form V FY2024-25; same stream-year, also printed in Tata Steel Jamshedpur Form V FY2025-26): Reading A (recycled separate from sold) gives a gap of 0.58 % and Reading B (recycled inside sold) 6.13 %, against a tolerance of 2.0 %. Only reading a can balance; no verdict is given.",
   "family": null,
   "category": "review",
   "severity": "review",
@@ -1968,72 +1903,7 @@
     "page": "5",
     "basis": "OBSERVED",
     "unconfirmed": true
-   }
-  ],
-  "weakest_basis": "OBSERVED",
-  "assumptions": [
-   "A gap can come from a stock drawdown or from a record inconsistency; both stay open.",
-   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
-  ],
-  "not_claimed": [
-   "which reading is correct",
-   "that any figure is wrong",
-   "a stock drawdown or a record error (both stay open)"
-  ],
-  "what_would_change_this": [
-   "the records owner stating whether sold includes recycled",
-   "a stock figure for the period",
-   "a visual check of the printed values"
-  ],
-  "scenario_ref": null,
-  "basis_for_rule": "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)",
-  "source_values": [
-   {
-    "value": 0.58,
-    "text": "0.58",
-    "path": [
-     "stream_balance",
-     11,
-     "gap_a_pct"
-    ]
    },
-   {
-    "value": 6.13,
-    "text": "6.13",
-    "path": [
-     "stream_balance",
-     11,
-     "gap_b_pct"
-    ]
-   },
-   {
-    "value": 2.0,
-    "text": "2.0",
-    "path": [
-     "thresholds",
-     "tolerance_pct"
-    ]
-   }
-  ],
-  "labels": [
-   "Iron Oxide",
-   "2024-25",
-   "Tata Steel Jamshedpur Form V FY2024-25",
-   "Only reading a can balance"
-  ]
- },
- {
-  "id": "R2-d970337814",
-  "rule_id": "R2",
-  "title": "Balance review: Iron Oxide, 2024-25",
-  "statement": "Iron Oxide in 2024-25 (Tata Steel Jamshedpur Form V FY2025-26): Reading A (recycled separate from sold) gives a gap of 0.58 % and Reading B (recycled inside sold) 6.13 %, against a tolerance of 2.0 %. Only reading a can balance; no verdict is given.",
-  "family": null,
-  "category": "review",
-  "severity": "review",
-  "severity_before_cap": "review",
-  "audience": "process engineer (ASSUMED role)",
-  "period": "2024-25",
-  "evidence": [
    {
     "type": "fact",
     "fact_id": "r198",
@@ -2082,7 +1952,7 @@
     "text": "0.58",
     "path": [
      "stream_balance",
-     14,
+     11,
      "gap_a_pct"
     ]
    },
@@ -2091,7 +1961,7 @@
     "text": "6.13",
     "path": [
      "stream_balance",
-     14,
+     11,
      "gap_b_pct"
     ]
    },
@@ -2107,7 +1977,7 @@
   "labels": [
    "Iron Oxide",
    "2024-25",
-   "Tata Steel Jamshedpur Form V FY2025-26",
+   "Tata Steel Jamshedpur Form V FY2024-25; same stream-year, also printed in Tata Steel Jamshedpur Form V FY2025-26",
    "Only reading a can balance"
   ]
  },

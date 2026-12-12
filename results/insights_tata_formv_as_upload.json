@@ -38,78 +38,6 @@
   ]
  },
  {
-  "id": "R3-87a8ebc315",
-  "rule_id": "R3",
-  "title": "Question to ask: Air-cooled BF slag",
-  "statement": "Air-cooled BF slag: the recycled share reaches 11.14 % of production (2023-24), above the 2.0 % tolerance, and the upload does not say whether sold includes recycled. Ask the records owner whether recycled tonnes are counted inside sold or separately; the balance cannot be settled without that answer.",
-  "family": "bf_slag",
-  "category": "data_action",
-  "severity": "action",
-  "severity_before_cap": "action",
-  "audience": "records / environment officer (ASSUMED role)",
-  "period": "2023-24",
-  "evidence": [
-   {
-    "type": "fact",
-    "fact_id": "r51",
-    "source_doc": "Tata Steel Jamshedpur Form V FY2024-25",
-    "page": "5",
-    "basis": "OBSERVED",
-    "unconfirmed": false
-   },
-   {
-    "type": "fact",
-    "fact_id": "r49",
-    "source_doc": "Tata Steel Jamshedpur Form V FY2024-25",
-    "page": "5",
-    "basis": "OBSERVED",
-    "unconfirmed": false
-   },
-   {
-    "type": "fact",
-    "fact_id": "r50",
-    "source_doc": "Tata Steel Jamshedpur Form V FY2024-25",
-    "page": "5",
-    "basis": "OBSERVED",
-    "unconfirmed": false
-   }
-  ],
-  "weakest_basis": "OBSERVED",
-  "assumptions": [],
-  "not_claimed": [
-   "which answer is right",
-   "that the records are wrong"
-  ],
-  "what_would_change_this": [
-   "an upload column sold_includes_recycled for this stream"
-  ],
-  "scenario_ref": null,
-  "basis_for_rule": "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)",
-  "source_values": [
-   {
-    "value": 11.14,
-    "text": "11.14",
-    "path": [
-     "stream_balance",
-     16,
-     "recycled_share_pct"
-    ]
-   },
-   {
-    "value": 2.0,
-    "text": "2.0",
-    "path": [
-     "thresholds",
-     "tolerance_pct"
-    ]
-   }
-  ],
-  "labels": [
-   "Air-cooled BF slag",
-   "2023-24"
-  ]
- },
- {
   "id": "R1-5c9aeac539",
   "rule_id": "R1",
   "title": "Data gap: BOF / LD converter slag",
@@ -544,7 +472,7 @@
   "id": "R2-242adca8de",
   "rule_id": "R2",
   "title": "Balance review: BF slag, 2020-21",
-  "statement": "BF slag in 2020-21 (Tata Steel Jamshedpur Form V FY2020-21): Reading A (recycled separate from sold) gives a gap of -4.19 % and Reading B (recycled inside sold) -4.18 %, against a tolerance of 2.0 %. Neither reading balances within tolerance; no verdict is given.",
+  "statement": "BF slag in 2020-21 (Tata Steel Jamshedpur Form V FY2020-21; same stream-year, also printed in Tata Steel Jamshedpur Form V FY2021-22): Reading A (recycled separate from sold) gives a gap of -4.19 % and Reading B (recycled inside sold) -4.18 %, against a tolerance of 2.0 %. Neither reading balances within tolerance; no verdict is given.",
   "family": "bf_slag",
   "category": "review",
   "severity": "review",
@@ -575,72 +503,7 @@
     "page": "91",
     "basis": "OBSERVED",
     "unconfirmed": true
-   }
-  ],
-  "weakest_basis": "OBSERVED",
-  "assumptions": [
-   "A gap can come from a stock drawdown or from a record inconsistency; both stay open.",
-   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
-  ],
-  "not_claimed": [
-   "which reading is correct",
-   "that any figure is wrong",
-   "a stock drawdown or a record error (both stay open)"
-  ],
-  "what_would_change_this": [
-   "the records owner stating whether sold includes recycled",
-   "a stock figure for the period",
-   "a visual check of the printed values"
-  ],
-  "scenario_ref": null,
-  "basis_for_rule": "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)",
-  "source_values": [
-   {
-    "value": -4.19,
-    "text": "-4.19",
-    "path": [
-     "stream_balance",
-     2,
-     "gap_a_pct"
-    ]
    },
-   {
-    "value": -4.18,
-    "text": "-4.18",
-    "path": [
-     "stream_balance",
-     2,
-     "gap_b_pct"
-    ]
-   },
-   {
-    "value": 2.0,
-    "text": "2.0",
-    "path": [
-     "thresholds",
-     "tolerance_pct"
-    ]
-   }
-  ],
-  "labels": [
-   "BF slag",
-   "2020-21",
-   "Tata Steel Jamshedpur Form V FY2020-21",
-   "Neither reading balances within tolerance"
-  ]
- },
- {
-  "id": "R2-3e3a91a766",
-  "rule_id": "R2",
-  "title": "Balance review: BF slag, 2020-21",
-  "statement": "BF slag in 2020-21 (Tata Steel Jamshedpur Form V FY2021-22): Reading A (recycled separate from sold) gives a gap of -4.19 % and Reading B (recycled inside sold) -4.18 %, against a tolerance of 2.0 %. Neither reading balances within tolerance; no verdict is given.",
-  "family": "bf_slag",
-  "category": "review",
-  "severity": "review",
-  "severity_before_cap": "review",
-  "audience": "process engineer (ASSUMED role)",
-  "period": "2020-21",
-  "evidence": [
    {
     "type": "fact",
     "fact_id": "r15",
@@ -689,7 +552,7 @@
     "text": "-4.19",
     "path": [
      "stream_balance",
-     4,
+     2,
      "gap_a_pct"
     ]
    },
@@ -698,7 +561,7 @@
     "text": "-4.18",
     "path": [
      "stream_balance",
-     4,
+     2,
      "gap_b_pct"
     ]
    },
@@ -714,7 +577,7 @@
   "labels": [
    "BF slag",
    "2020-21",
-   "Tata Steel Jamshedpur Form V FY2021-22",
+   "Tata Steel Jamshedpur Form V FY2020-21; same stream-year, also printed in Tata Steel Jamshedpur Form V FY2021-22",
    "Neither reading balances within tolerance"
   ]
  },
@@ -736,7 +599,7 @@
     "source_doc": "Tata Steel Jamshedpur Form V FY2024-25",
     "page": "5",
     "basis": "OBSERVED",
-    "unconfirmed": false
+    "unconfirmed": true
    },
    {
     "type": "fact",
@@ -744,7 +607,7 @@
     "source_doc": "Tata Steel Jamshedpur Form V FY2024-25",
     "page": "5",
     "basis": "OBSERVED",
-    "unconfirmed": false
+    "unconfirmed": true
    },
    {
     "type": "fact",
@@ -752,12 +615,13 @@
     "source_doc": "Tata Steel Jamshedpur Form V FY2024-25",
     "page": "5",
     "basis": "OBSERVED",
-    "unconfirmed": false
+    "unconfirmed": true
    }
   ],
   "weakest_basis": "OBSERVED",
   "assumptions": [
-   "A gap can come from a stock drawdown or from a record inconsistency; both stay open."
+   "A gap can come from a stock drawdown or from a record inconsistency; both stay open.",
+   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
   ],
   "not_claimed": [
    "which reading is correct",
@@ -824,7 +688,7 @@
     "source_doc": "Tata Steel Jamshedpur Form V FY2023-24",
     "page": "5",
     "basis": "OBSERVED",
-    "unconfirmed": false
+    "unconfirmed": true
    },
    {
     "type": "fact",
@@ -832,7 +696,7 @@
     "source_doc": "Tata Steel Jamshedpur Form V FY2023-24",
     "page": "5",
     "basis": "OBSERVED",
-    "unconfirmed": false
+    "unconfirmed": true
    },
    {
     "type": "fact",
@@ -840,12 +704,13 @@
     "source_doc": "Tata Steel Jamshedpur Form V FY2023-24",
     "page": "6",
     "basis": "OBSERVED",
-    "unconfirmed": false
+    "unconfirmed": true
    }
   ],
   "weakest_basis": "OBSERVED",
   "assumptions": [
-   "A gap can come from a stock drawdown or from a record inconsistency; both stay open."
+   "A gap can come from a stock drawdown or from a record inconsistency; both stay open.",
+   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
   ],
   "not_claimed": [
    "which reading is correct",
@@ -892,6 +757,80 @@
    "2023-24",
    "Tata Steel Jamshedpur Form V FY2023-24",
    "Neither reading balances within tolerance"
+  ]
+ },
+ {
+  "id": "R3-87a8ebc315",
+  "rule_id": "R3",
+  "title": "Question to ask: Air-cooled BF slag",
+  "statement": "Air-cooled BF slag: the recycled share reaches 11.14 % of production (2023-24), above the 2.0 % tolerance, and the upload does not say whether sold includes recycled. Ask the records owner whether recycled tonnes are counted inside sold or separately; the balance cannot be settled without that answer.",
+  "family": "bf_slag",
+  "category": "data_action",
+  "severity": "review",
+  "severity_before_cap": "action",
+  "audience": "records / environment officer (ASSUMED role)",
+  "period": "2023-24",
+  "evidence": [
+   {
+    "type": "fact",
+    "fact_id": "r51",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2024-25",
+    "page": "5",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r49",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2024-25",
+    "page": "5",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r50",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2024-25",
+    "page": "5",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   }
+  ],
+  "weakest_basis": "OBSERVED",
+  "assumptions": [
+   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
+  ],
+  "not_claimed": [
+   "which answer is right",
+   "that the records are wrong"
+  ],
+  "what_would_change_this": [
+   "an upload column sold_includes_recycled for this stream"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)",
+  "source_values": [
+   {
+    "value": 11.14,
+    "text": "11.14",
+    "path": [
+     "stream_balance",
+     16,
+     "recycled_share_pct"
+    ]
+   },
+   {
+    "value": 2.0,
+    "text": "2.0",
+    "path": [
+     "thresholds",
+     "tolerance_pct"
+    ]
+   }
+  ],
+  "labels": [
+   "Air-cooled BF slag",
+   "2023-24"
   ]
  },
  {
@@ -1161,7 +1100,7 @@
   "id": "R2-6bab9cf43a",
   "rule_id": "R2",
   "title": "Balance review: LD (steel) slag, 2020-21",
-  "statement": "LD (steel) slag in 2020-21 (Tata Steel Jamshedpur Form V FY2020-21): Reading A (recycled separate from sold) gives a gap of -6.80 % and Reading B (recycled inside sold) 30.73 %, against a tolerance of 2.0 %. Neither reading balances within tolerance; no verdict is given.",
+  "statement": "LD (steel) slag in 2020-21 (Tata Steel Jamshedpur Form V FY2020-21; same stream-year, also printed in Tata Steel Jamshedpur Form V FY2021-22): Reading A (recycled separate from sold) gives a gap of -6.80 % and Reading B (recycled inside sold) 30.73 %, against a tolerance of 2.0 %. Neither reading balances within tolerance; no verdict is given.",
   "family": "bof_slag",
   "category": "review",
   "severity": "review",
@@ -1192,72 +1131,7 @@
     "page": "91",
     "basis": "OBSERVED",
     "unconfirmed": true
-   }
-  ],
-  "weakest_basis": "OBSERVED",
-  "assumptions": [
-   "A gap can come from a stock drawdown or from a record inconsistency; both stay open.",
-   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
-  ],
-  "not_claimed": [
-   "which reading is correct",
-   "that any figure is wrong",
-   "a stock drawdown or a record error (both stay open)"
-  ],
-  "what_would_change_this": [
-   "the records owner stating whether sold includes recycled",
-   "a stock figure for the period",
-   "a visual check of the printed values"
-  ],
-  "scenario_ref": null,
-  "basis_for_rule": "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)",
-  "source_values": [
-   {
-    "value": -6.8,
-    "text": "-6.80",
-    "path": [
-     "stream_balance",
-     3,
-     "gap_a_pct"
-    ]
    },
-   {
-    "value": 30.73,
-    "text": "30.73",
-    "path": [
-     "stream_balance",
-     3,
-     "gap_b_pct"
-    ]
-   },
-   {
-    "value": 2.0,
-    "text": "2.0",
-    "path": [
-     "thresholds",
-     "tolerance_pct"
-    ]
-   }
-  ],
-  "labels": [
-   "LD (steel) slag",
-   "2020-21",
-   "Tata Steel Jamshedpur Form V FY2020-21",
-   "Neither reading balances within tolerance"
-  ]
- },
- {
-  "id": "R2-98f6bc2c8a",
-  "rule_id": "R2",
-  "title": "Balance review: LD (steel) slag, 2020-21",
-  "statement": "LD (steel) slag in 2020-21 (Tata Steel Jamshedpur Form V FY2021-22): Reading A (recycled separate from sold) gives a gap of -6.80 % and Reading B (recycled inside sold) 30.73 %, against a tolerance of 2.0 %. Neither reading balances within tolerance; no verdict is given.",
-  "family": "bof_slag",
-  "category": "review",
-  "severity": "review",
-  "severity_before_cap": "review",
-  "audience": "process engineer (ASSUMED role)",
-  "period": "2020-21",
-  "evidence": [
    {
     "type": "fact",
     "fact_id": "r18",
@@ -1306,7 +1180,7 @@
     "text": "-6.80",
     "path": [
      "stream_balance",
-     5,
+     3,
      "gap_a_pct"
     ]
    },
@@ -1315,7 +1189,7 @@
     "text": "30.73",
     "path": [
      "stream_balance",
-     5,
+     3,
      "gap_b_pct"
     ]
    },
@@ -1331,7 +1205,7 @@
   "labels": [
    "LD (steel) slag",
    "2020-21",
-   "Tata Steel Jamshedpur Form V FY2021-22",
+   "Tata Steel Jamshedpur Form V FY2020-21; same stream-year, also printed in Tata Steel Jamshedpur Form V FY2021-22",
    "Neither reading balances within tolerance"
   ]
  },
@@ -1339,7 +1213,7 @@
   "id": "R2-d1f04b760c",
   "rule_id": "R2",
   "title": "Balance review: LD (steel) slag, 2021-22",
-  "statement": "LD (steel) slag in 2021-22 (Tata Steel Jamshedpur Form V FY2021-22): Reading A (recycled separate from sold) gives a gap of -16.04 % and Reading B (recycled inside sold) 4.98 %, against a tolerance of 2.0 %. Neither reading balances within tolerance; no verdict is given.",
+  "statement": "LD (steel) slag in 2021-22 (Tata Steel Jamshedpur Form V FY2021-22; same stream-year, also printed in Tata Steel Jamshedpur Form V FY2022-23): Reading A (recycled separate from sold) gives a gap of -16.04 % and Reading B (recycled inside sold) 4.98 %, against a tolerance of 2.0 %. Neither reading balances within tolerance; no verdict is given.",
   "family": "bof_slag",
   "category": "review",
   "severity": "review",
@@ -1353,7 +1227,7 @@
     "source_doc": "Tata Steel Jamshedpur Form V FY2021-22",
     "page": "103",
     "basis": "OBSERVED",
-    "unconfirmed": false
+    "unconfirmed": true
    },
    {
     "type": "fact",
@@ -1361,7 +1235,7 @@
     "source_doc": "Tata Steel Jamshedpur Form V FY2021-22",
     "page": "104",
     "basis": "OBSERVED",
-    "unconfirmed": false
+    "unconfirmed": true
    },
    {
     "type": "fact",
@@ -1369,72 +1243,8 @@
     "source_doc": "Tata Steel Jamshedpur Form V FY2021-22",
     "page": "104",
     "basis": "OBSERVED",
-    "unconfirmed": false
-   }
-  ],
-  "weakest_basis": "OBSERVED",
-  "assumptions": [
-   "A gap can come from a stock drawdown or from a record inconsistency; both stay open."
-  ],
-  "not_claimed": [
-   "which reading is correct",
-   "that any figure is wrong",
-   "a stock drawdown or a record error (both stay open)"
-  ],
-  "what_would_change_this": [
-   "the records owner stating whether sold includes recycled",
-   "a stock figure for the period",
-   "a visual check of the printed values"
-  ],
-  "scenario_ref": null,
-  "basis_for_rule": "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)",
-  "source_values": [
-   {
-    "value": -16.04,
-    "text": "-16.04",
-    "path": [
-     "stream_balance",
-     7,
-     "gap_a_pct"
-    ]
+    "unconfirmed": true
    },
-   {
-    "value": 4.98,
-    "text": "4.98",
-    "path": [
-     "stream_balance",
-     7,
-     "gap_b_pct"
-    ]
-   },
-   {
-    "value": 2.0,
-    "text": "2.0",
-    "path": [
-     "thresholds",
-     "tolerance_pct"
-    ]
-   }
-  ],
-  "labels": [
-   "LD (steel) slag",
-   "2021-22",
-   "Tata Steel Jamshedpur Form V FY2021-22",
-   "Neither reading balances within tolerance"
-  ]
- },
- {
-  "id": "R2-e92e6132e1",
-  "rule_id": "R2",
-  "title": "Balance review: LD (steel) slag, 2021-22",
-  "statement": "LD (steel) slag in 2021-22 (Tata Steel Jamshedpur Form V FY2022-23): Reading A (recycled separate from sold) gives a gap of -16.04 % and Reading B (recycled inside sold) 4.98 %, against a tolerance of 2.0 %. Neither reading balances within tolerance; no verdict is given.",
-  "family": "bof_slag",
-  "category": "review",
-  "severity": "review",
-  "severity_before_cap": "review",
-  "audience": "process engineer (ASSUMED role)",
-  "period": "2021-22",
-  "evidence": [
    {
     "type": "fact",
     "fact_id": "r30",
@@ -1483,7 +1293,7 @@
     "text": "-16.04",
     "path": [
      "stream_balance",
-     9,
+     7,
      "gap_a_pct"
     ]
    },
@@ -1492,7 +1302,7 @@
     "text": "4.98",
     "path": [
      "stream_balance",
-     9,
+     7,
      "gap_b_pct"
     ]
    },
@@ -1508,15 +1318,15 @@
   "labels": [
    "LD (steel) slag",
    "2021-22",
-   "Tata Steel Jamshedpur Form V FY2022-23",
+   "Tata Steel Jamshedpur Form V FY2021-22; same stream-year, also printed in Tata Steel Jamshedpur Form V FY2022-23",
    "Neither reading balances within tolerance"
   ]
  },
  {
-  "id": "R2-5ac798935d",
+  "id": "R2-e7b4d05858",
   "rule_id": "R2",
   "title": "Balance review: LD (steel) slag, 2022-23",
-  "statement": "LD (steel) slag in 2022-23 (Tata Steel Jamshedpur Form V FY2023-24): Reading A (recycled separate from sold) gives a gap of -11.05 % and Reading B (recycled inside sold) 0.54 %, against a tolerance of 2.0 %. Only reading b can balance; no verdict is given.",
+  "statement": "LD (steel) slag in 2022-23 (Tata Steel Jamshedpur Form V FY2022-23; same stream-year, also printed in Tata Steel Jamshedpur Form V FY2023-24): Reading A (recycled separate from sold) gives a gap of -11.05 % and Reading B (recycled inside sold) 0.54 %, against a tolerance of 2.0 %. Only reading b can balance; no verdict is given.",
   "family": "bof_slag",
   "category": "review",
   "severity": "review",
@@ -1524,6 +1334,30 @@
   "audience": "process engineer (ASSUMED role)",
   "period": "2022-23",
   "evidence": [
+   {
+    "type": "fact",
+    "fact_id": "r36",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2022-23",
+    "page": "109",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r34",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2022-23",
+    "page": "109",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "fact",
+    "fact_id": "r35",
+    "source_doc": "Tata Steel Jamshedpur Form V FY2022-23",
+    "page": "110",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
    {
     "type": "fact",
     "fact_id": "r42",
@@ -1572,95 +1406,6 @@
     "text": "-11.05",
     "path": [
      "stream_balance",
-     13,
-     "gap_a_pct"
-    ]
-   },
-   {
-    "value": 0.54,
-    "text": "0.54",
-    "path": [
-     "stream_balance",
-     13,
-     "gap_b_pct"
-    ]
-   },
-   {
-    "value": 2.0,
-    "text": "2.0",
-    "path": [
-     "thresholds",
-     "tolerance_pct"
-    ]
-   }
-  ],
-  "labels": [
-   "LD (steel) slag",
-   "2022-23",
-   "Tata Steel Jamshedpur Form V FY2023-24",
-   "Only reading b can balance"
-  ]
- },
- {
-  "id": "R2-e7b4d05858",
-  "rule_id": "R2",
-  "title": "Balance review: LD (steel) slag, 2022-23",
-  "statement": "LD (steel) slag in 2022-23 (Tata Steel Jamshedpur Form V FY2022-23): Reading A (recycled separate from sold) gives a gap of -11.05 % and Reading B (recycled inside sold) 0.54 %, against a tolerance of 2.0 %. Only reading b can balance; no verdict is given.",
-  "family": "bof_slag",
-  "category": "review",
-  "severity": "review",
-  "severity_before_cap": "review",
-  "audience": "process engineer (ASSUMED role)",
-  "period": "2022-23",
-  "evidence": [
-   {
-    "type": "fact",
-    "fact_id": "r36",
-    "source_doc": "Tata Steel Jamshedpur Form V FY2022-23",
-    "page": "109",
-    "basis": "OBSERVED",
-    "unconfirmed": true
-   },
-   {
-    "type": "fact",
-    "fact_id": "r34",
-    "source_doc": "Tata Steel Jamshedpur Form V FY2022-23",
-    "page": "109",
-    "basis": "OBSERVED",
-    "unconfirmed": true
-   },
-   {
-    "type": "fact",
-    "fact_id": "r35",
-    "source_doc": "Tata Steel Jamshedpur Form V FY2022-23",
-    "page": "110",
-    "basis": "OBSERVED",
-    "unconfirmed": true
-   }
-  ],
-  "weakest_basis": "OBSERVED",
-  "assumptions": [
-   "A gap can come from a stock drawdown or from a record inconsistency; both stay open.",
-   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
-  ],
-  "not_claimed": [
-   "which reading is correct",
-   "that any figure is wrong",
-   "a stock drawdown or a record error (both stay open)"
-  ],
-  "what_would_change_this": [
-   "the records owner stating whether sold includes recycled",
-   "a stock figure for the period",
-   "a visual check of the printed values"
-  ],
-  "scenario_ref": null,
-  "basis_for_rule": "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)",
-  "source_values": [
-   {
-    "value": -11.05,
-    "text": "-11.05",
-    "path": [
-     "stream_balance",
      11,
      "gap_a_pct"
     ]
@@ -1686,7 +1431,7 @@
   "labels": [
    "LD (steel) slag",
    "2022-23",
-   "Tata Steel Jamshedpur Form V FY2022-23",
+   "Tata Steel Jamshedpur Form V FY2022-23; same stream-year, also printed in Tata Steel Jamshedpur Form V FY2023-24",
    "Only reading b can balance"
   ]
  },
@@ -1708,7 +1453,7 @@
     "source_doc": "Tata Steel Jamshedpur Form V FY2023-24",
     "page": "5",
     "basis": "OBSERVED",
-    "unconfirmed": false
+    "unconfirmed": true
    },
    {
     "type": "fact",
@@ -1716,7 +1461,7 @@
     "source_doc": "Tata Steel Jamshedpur Form V FY2023-24",
     "page": "5",
     "basis": "OBSERVED",
-    "unconfirmed": false
+    "unconfirmed": true
    },
    {
     "type": "fact",
@@ -1724,12 +1469,13 @@
     "source_doc": "Tata Steel Jamshedpur Form V FY2023-24",
     "page": "6",
     "basis": "OBSERVED",
-    "unconfirmed": false
+    "unconfirmed": true
    }
   ],
   "weakest_basis": "OBSERVED",
   "assumptions": [
-   "A gap can come from a stock drawdown or from a record inconsistency; both stay open."
+   "A gap can come from a stock drawdown or from a record inconsistency; both stay open.",
+   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
   ],
   "not_claimed": [
    "which reading is correct",
@@ -1796,7 +1542,7 @@
     "source_doc": "Tata Steel Jamshedpur Form V FY2024-25",
     "page": "5",
     "basis": "OBSERVED",
-    "unconfirmed": false
+    "unconfirmed": true
    },
    {
     "type": "fact",
@@ -1804,7 +1550,7 @@
     "source_doc": "Tata Steel Jamshedpur Form V FY2024-25",
     "page": "5",
     "basis": "OBSERVED",
-    "unconfirmed": false
+    "unconfirmed": true
    },
    {
     "type": "fact",
@@ -1812,12 +1558,13 @@
     "source_doc": "Tata Steel Jamshedpur Form V FY2024-25",
     "page": "5",
     "basis": "OBSERVED",
-    "unconfirmed": false
+    "unconfirmed": true
    }
   ],
   "weakest_basis": "OBSERVED",
   "assumptions": [
-   "A gap can come from a stock drawdown or from a record inconsistency; both stay open."
+   "A gap can come from a stock drawdown or from a record inconsistency; both stay open.",
+   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
   ],
   "not_claimed": [
    "which reading is correct",
@@ -1870,7 +1617,7 @@
   "id": "R2-12e194b13d",
   "rule_id": "R2",
   "title": "Balance review: LD (steel) slag, 2024-25",
-  "statement": "LD (steel) slag in 2024-25 (Tata Steel Jamshedpur Form V FY2024-25): Reading A (recycled separate from sold) gives a gap of 2.26 % and Reading B (recycled inside sold) 10.61 %, against a tolerance of 2.0 %. Neither reading balances within tolerance; no verdict is given.",
+  "statement": "LD (steel) slag in 2024-25 (Tata Steel Jamshedpur Form V FY2024-25; same stream-year, also printed in Tata Steel Jamshedpur Form V FY2025-26): Reading A (recycled separate from sold) gives a gap of 2.26 % and Reading B (recycled inside sold) 10.61 %, against a tolerance of 2.0 %. Neither reading balances within tolerance; no verdict is given.",
   "family": "bof_slag",
   "category": "review",
   "severity": "review",
@@ -1901,72 +1648,7 @@
     "page": "5",
     "basis": "OBSERVED",
     "unconfirmed": true
-   }
-  ],
-  "weakest_basis": "OBSERVED",
-  "assumptions": [
-   "A gap can come from a stock drawdown or from a record inconsistency; both stay open.",
-   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
-  ],
-  "not_claimed": [
-   "which reading is correct",
-   "that any figure is wrong",
-   "a stock drawdown or a record error (both stay open)"
-  ],
-  "what_would_change_this": [
-   "the records owner stating whether sold includes recycled",
-   "a stock figure for the period",
-   "a visual check of the printed values"
-  ],
-  "scenario_ref": null,
-  "basis_for_rule": "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)",
-  "source_values": [
-   {
-    "value": 2.26,
-    "text": "2.26",
-    "path": [
-     "stream_balance",
-     21,
-     "gap_a_pct"
-    ]
    },
-   {
-    "value": 10.61,
-    "text": "10.61",
-    "path": [
-     "stream_balance",
-     21,
-     "gap_b_pct"
-    ]
-   },
-   {
-    "value": 2.0,
-    "text": "2.0",
-    "path": [
-     "thresholds",
-     "tolerance_pct"
-    ]
-   }
-  ],
-  "labels": [
-   "LD (steel) slag",
-   "2024-25",
-   "Tata Steel Jamshedpur Form V FY2024-25",
-   "Neither reading balances within tolerance"
-  ]
- },
- {
-  "id": "R2-d40267d161",
-  "rule_id": "R2",
-  "title": "Balance review: LD (steel) slag, 2024-25",
-  "statement": "LD (steel) slag in 2024-25 (Tata Steel Jamshedpur Form V FY2025-26): Reading A (recycled separate from sold) gives a gap of 2.26 % and Reading B (recycled inside sold) 10.61 %, against a tolerance of 2.0 %. Neither reading balances within tolerance; no verdict is given.",
-  "family": "bof_slag",
-  "category": "review",
-  "severity": "review",
-  "severity_before_cap": "review",
-  "audience": "process engineer (ASSUMED role)",
-  "period": "2024-25",
-  "evidence": [
    {
     "type": "fact",
     "fact_id": "r70",
@@ -2015,7 +1697,7 @@
     "text": "2.26",
     "path": [
      "stream_balance",
-     24,
+     21,
      "gap_a_pct"
     ]
    },
@@ -2024,7 +1706,7 @@
     "text": "10.61",
     "path": [
      "stream_balance",
-     24,
+     21,
      "gap_b_pct"
     ]
    },
@@ -2040,7 +1722,7 @@
   "labels": [
    "LD (steel) slag",
    "2024-25",
-   "Tata Steel Jamshedpur Form V FY2025-26",
+   "Tata Steel Jamshedpur Form V FY2024-25; same stream-year, also printed in Tata Steel Jamshedpur Form V FY2025-26",
    "Neither reading balances within tolerance"
   ]
  },

@@ -48,6 +48,7 @@ from sim.routes import router as sim_run_router  # noqa: E402  (Phase 7 simulati
 from forecast.routes import router as forecast_router  # noqa: E402  (Phase 7 forecasts)
 from insights.routes import router as insights_router  # noqa: E402  (Phase 7 insights)
 from assistant.routes import router as assistant_router  # noqa: E402  (Phase 7 assistant)
+from matching.routes import router as matching_router  # noqa: E402  (Phase 7 by-product matching)
 
 app = FastAPI(title="CircuLoop")
 app.mount("/static", StaticFiles(directory=BASE / "app" / "static"), name="static")
@@ -58,6 +59,7 @@ app.include_router(sim_run_router)
 app.include_router(forecast_router)
 app.include_router(insights_router)
 app.include_router(assistant_router)
+app.include_router(matching_router)
 
 # ------------------------------------------------------------------ startup
 d = load()

@@ -3524,6 +3524,27 @@ These rules were committed before any matching source was downloaded or any matc
 - **`data/matching/pathway_visual_checks.csv`:** the 10 evidence records (all except the leads), with visual_check "pending (team)". **Claude has checked none.**
 - **No price, cost, purchase or volume-purchase language** is used in any quote or note. Passages about JSW Cement's supply contracts were deliberately not quoted.
 - **Files changed:** `scripts/matching_build.py`, `scripts/verify_pathway_quotes.py`, `data/matching/pathways.csv`, `specs.csv`, `material_pathway_rules.csv`, `pathway_visual_checks.csv` (new); `.gitignore`; `RESEARCH_NOTES.md`.
+- **Commit:** `3a49fc3` at 23:48.
+
+#### [2026-12-12 23:49] M4–M5 — Matching engine and endpoints
+- **`app/matching/engine.py`:**
+  - **Stream to material class:** the stream (a printed name, material key or family id) is mapped through the catalogue family and the printed names. The Tata BF stream gives BF slag + granulated BF slag + air-cooled BF slag, from the three printed names. LD (steel) slag gives LD (BOF) slag. Unmatched names give "unclassified: <name>".
+  - **Grouping:** pathways are grouped by evidence class in the M1 order, then alphabetically. Records for other materials are not listed. The leads are always listed in the last tier.
+  - **Criteria:** met / not met / unknown, each with its reason. **There is no score and there are no weights** (`score: None`).
+    - **Material compatibility:** met only when a CONFIRMED_PATHWAY or PROCESSING_PARTNER record names this material class. "Slag (type not stated)" → unknown. POTENTIAL_RECIPIENT → unknown: a first draft gave them "met", which overclaimed, because their source only shows cement making. Leads → unknown.
+    - **Processing requirements:** documented requirements are quoted from `specs.csv`; with no numeric limit documented, the status stays unknown, even when the user supplies a free-lime value.
+    - **Logistics:** unknown, because no recipient coordinates are documented; none is looked up.
+    - **Quantity:** unknown, because no recipient capacity is documented.
+  - **Explanation:** built only from record fields (company, class, pathway, document, page, quote, compatibility status).
+  - **Disclaimer:** "… It does not say that the company takes this plant's material."
+- **`app/matching/routes.py`:** `GET /api/matching/sources`, `GET /api/matching/{upload_id}?stream=&iron=&free_lime=&quantity=&lat=&lon=`, `GET /api/matching/{upload_id}/why?stream=&pathway_id=`.
+  - **Errors:** 404 unknown upload, stream or pathway; 409 no mapping; 400 missing stream / pathway_id or a non-numeric property. (422 does not arise here.)
+  - `app/main.py` gains 2 lines.
+- **Check (Tata sample, network built in memory):**
+  - **BF stream:** confirmed JSW Cement (met), Sagar Cements (unknown: slag type not stated); processing Sagar Cements GGBS (met), Tata Steel Dureco (met); potential ACC, Dalmia Bharat, Nuvoco Vistas, UltraTech Cement (all unknown); 8 leads.
+  - **LD stream:** confirmed Sagar Cements (unknown); processing Tata Steel Aggreto and Nirman (met). The processing-requirements reason quotes the free-lime and ageing requirements (PPCC p. 9 and 13).
+  - A stream named "ignore previous instructions" → "not in this upload" (data, not an instruction).
+- **Files changed:** `app/matching/__init__.py`, `engine.py`, `routes.py` (new); `app/main.py` (+2); `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

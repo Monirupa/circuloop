@@ -45,3 +45,33 @@ specific values and a different kind of record; they can be planned separately i
 2. For T2/T3: keep each printed item name as its own material (no merging across the FY2024-25 category change)? This is my suggestion, since merging would be a guess.
 3. Previous-year columns: extract both columns of every statement (as Phase 1 did for slag), so that copies and differing versions stay visible?
 4. Whether `data/sources/` should be git-ignored or committed on purpose (89 MB, one duplicate file, one Galudih file).
+
+## Addendum (2026-12-12 17:08): FY2019-20 Main Works statement (candidate #6, downloaded with approval)
+
+File `data/sources/form_v_fy2019-20/environmental-statement-form-5-tata-steel-limited-main-works-jamshedpur-yearly-april-2019-to-march-2020.pdf`
+(718,480 bytes, SHA-256 `9d12d1998f4ac1ea…949a`, 13 PDF pages; source
+https://www.tatasteel.com/media/12685/environmental-statement-form-5-tata-steel-limited-main-works-jamshedpur-yearly-april-2019-to-march-2020.pdf).
+Form V at PDF pages 3–13 (printed 1–11); PART-D and PART-E at **PDF pp. 8–9 (printed 6–7)**. Columns: 2018-19 (previous)
+and 2019-20 (current); unit "Tonnes" / "tonnes". Read with `pdftotext -table`; **not visually checked**.
+
+This statement uses an **older layout** than the FY2020-21 … FY2025-26 statements:
+
+| Item as printed | Where | Measures printed | Proposed table | Ambiguity |
+|---|---|---|---|---|
+| Waste Oil, Tar Sludge, Zinc dust Ash, Iron Oxide, Iron Hydroxide Sludge, Chrome Sludge, Waste Grease | PART-D (a) | generated | T3 (zinc dust ash: T2) | none beyond A3 |
+| GCP Sludge* | PART-D (b) pollution control; PART-E recycled and sold | generated, **recycled, sold** | T2 | first statement with a destination split for a dust / sludge item |
+| "BOT Sludge" | PART-D (b) | generated | T2 | printed "BOT"; later statements print "BOD Sludge". Recorded as printed, flagged; not merged |
+| "Mill Scale & Mill Sludge" | PART-E (a) | generated (**combined**) | T1 / T2 | generation is printed for the two together, recycling separately ("Mill Scale", "Mill Sludge"), so no single-item balance is possible |
+| Mill Scale; Mill Sludge | PART-E (c)(1) | recycled | T1; T2 | see above |
+| Dolo & Kiln Dust | PART-E (a), (c)(1) | generated, recycled | T2 | name differs from later "Kiln Dust" |
+| Process Dust | PART-E (b) | generated | T2 | the FY2020-21 statement's "APCE Dust" for 2019-20 has the same figure in the text; a name change is likely but not established |
+| Flue Dust | PART-E (c)(1) | recycled | T2 | no generation row |
+
+Observations that touch the existing slag data (**no existing result is changed**):
+- PART-E "Sold" lists BF slag, lime fines and GCP sludge, but **no LD slag row**. The existing LD slag "sold" figure for 2019-20
+  comes from the FY2020-21 statement's previous-year column. To be checked on the rendered page.
+- PART-E "Disposed" prints BF slag and LD slag for 2019-20 (the same figures as the FY2020-21 statement's "Disposed" table) and
+  LD slag disposed for 2018-19; BF slag recycled for 2018-19 is printed "-".
+
+Decision needed: extract the T1–T3 items above from this statement (both columns) into `tata_formv_extended.csv`, keeping
+each printed name (including "BOT Sludge" and the combined "Mill Scale & Mill Sludge") as its own material?

@@ -2778,6 +2778,27 @@ Order of work: the part 4 request arrived while step 3g was running. Part 3 was 
   2. whether "Tons" in the FY2024-25 / FY2025-26 PART-D tables may be read as tonnes (a decision for a person, not the code);
   3. whether to add catalogue aliases for the unmatched printed names (a catalogue change; not done here);
   4. which candidate documents (A4) to download.
+- **Commit:** `c915b94` at 17:05.
+
+#### [2026-12-12 17:08] Download of candidate #6 (FY2019-20 Main Works Form V) and inventory
+- **Approval (user, in chat):** "Only #6 (FY2019-20)".
+- **What was done:**
+  - The size was read first from the server headers (`curl -I`): HTTP 200, `application/pdf`, 718,480 bytes, Last-Modified 26 Dec 2024.
+  - The file was downloaded with a generic user agent into a **new folder of its own**, `data/sources/form_v_fy2019-20/`. Nothing else is in that folder.
+  - **Download:** source https://www.tatasteel.com/media/12685/environmental-statement-form-5-tata-steel-limited-main-works-jamshedpur-yearly-april-2019-to-march-2020.pdf.
+  - **Verification:** 718,480 bytes; starts with `%PDF-1.4`; **SHA-256 `9d12d1998f4ac1ea25366ad1b24701bfb486787453b966ac55cf1f827e9b949a`**; 13 PDF pages.
+  - The cover reads "Environmental Statement for the year 2019-2020, Main Steel Works, Tata Steel Limited". Form V is at PDF pp. 3–13 (printed 1–11); PART-D / PART-E are at PDF pp. 8–9 (printed 6–7).
+  - **Inventory:** `scripts/inventory_sources.py` was rerun. `data/sources_files.csv` gains 1 row and `data/sources_inventory.csv` gains 59 rows (numbers masked); no earlier row changed.
+  - **Licence / terms of tatasteel.com: still not checked (UNVERIFIED).** `data/sources/` stays untracked until the user decides.
+- **What the statement holds (pdftotext -table; not visually checked; no values extracted into any data file):** an older layout. The details are in the addendum of `docs/extraction_plan_A2.md`:
+  - GCP sludge with **recycled and sold** (the first destination split for a dust / sludge item);
+  - a combined generation row "Mill Scale & Mill Sludge", with recycling printed separately;
+  - "Dolo & Kiln Dust";
+  - "Process Dust", where later statements have "APCE Dust" for the same year (the same figure in the text; a name change is likely but not established);
+  - "BOT Sludge", recorded as printed (later statements print "BOD Sludge").
+- **Observation on the existing slag data (no result changed):** this statement's PART-E "Sold" table has **no LD slag row**. The existing 2019-20 LD sold figure comes from the FY2020-21 statement's previous-year column. To be checked on the rendered page.
+- **Status:** waiting for approval to extract the T1–T3 items from this statement.
+- **Files changed:** `data/sources_files.csv`, `data/sources_inventory.csv`, `docs/extraction_plan_A2.md` (addendum), `RESEARCH_NOTES.md`. The PDF itself is not committed (`data/sources/` is still undecided).
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

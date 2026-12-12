@@ -2720,6 +2720,64 @@ Order of work: the part 4 request arrived while step 3g was running. Part 3 was 
   - **Not found:** no plant-level quantity table for by-product gas, waste heat, internal scrap or refractory at Main Works; no open dataset.
 - **Status:** waiting for the user's approval before any download.
 - **Files changed:** `docs/candidate_sources.md` (new), `RESEARCH_NOTES.md`.
+- **Commit:** `04d44bf` at 17:03.
+
+#### [2026-12-12 17:05] Step A5 — Wire-in check of the extended sample (and a bug found in the quality report)
+- **What was done:** uvicorn on port 8001. `data/samples/tata_formv_extended.csv` was sent to `POST /api/upload`, the suggested mapping (all 10 columns, exact) was applied with `POST /api/upload/{id}/mapping`, and then `GET /api/network/{id}`, `/coverage` and `/balance` were called. The engine and the catalogue were not altered. The test upload was deleted afterwards.
+- **Problem found: `POST /api/upload/{id}/mapping` returned HTTP 500.**
+  - **Cause:** in `app/ingest/quality.py` (written in Phase 7 part 1), the unit-plausibility check takes the median of the positive totals of each process / material / direction. Mill scale "sold" and "disposed" have ≥ 3 periods whose printed totals are all **0**, so the list was empty and `_median([])` raised IndexError.
+  - **Fix (one condition):** skip the check when there is no positive total. Outputs for every input that worked before are unchanged.
+  - **This changes an existing module**, which the request did not foresee. It is a crash fix only, recorded here for the user's attention.
+  - **Regression tests:** `tests/test_ingest_extended.py` (2 tests): a series of printed zeros does not crash; the extended sample ingests, with exactly the "Tons" rows rejected.
+- **Quality report (after the fix):**
+  - 169 rows in the upload, **136 facts accepted** (all OBSERVED), **33 rejected**.
+  - All 33 rejections are the unit "Tons" (FY2024-25 and FY2025-26 PART-D): "'tons' is ambiguous (metric tonnes or short tons)". **They were not guessed as tonnes.**
+  - 2 unit-plausibility warnings: Chrome Sludge 2020-21 (0.125 t, in two statements) against a median of 74 t (threshold 100×, ASSUMED). This matches the printed value (2.0 → 0.125 → 73.5); the warning stands for the visual check.
+  - 14 per-source balance rows, 6 flagged.
+- **Network:** 30 nodes, 156 edges, 0 unexplained inputs.
+  - **Unmatched materials** (no catalogue alias; the catalogue was not changed): BOD Sludge, Chrome Sludge, Iron Hydroxide Sludge, Iron Oxide, Kiln Dust, Mill Sludge, Waste Grease, Zinc dust Ash.
+  - **Unmatched process ids:** Main Steel Works, Use:Disposed, Use:Recycled, Use:Sold.
+  - **Roles:** Use:Recycled → recycled, Use:Sold → sold.
+- **Coverage per family (this upload alone):**
+  - **mill_scale: complete**, 2019-20 … 2025-26, weakest OBSERVED.
+  - **dust_sludge: complete**, 2019-20 … 2023-24 (via "GCP Sludge", "APCE Dust"), OBSERVED.
+  - **spent_chemicals: complete**, 2019-20 … 2023-24 (via "Waste Oil", "Used Oil", "Tar Sludge"), OBSERVED.
+  - The FY2024-25 / FY2025-26 PART-D rows of the last two families did not arrive, because they are the "Tons" rows. Their new item names ("Used or spent oil", "Decanter tank tar sludge", "Exhaust Air or Gas cleaning residue") are also not in the catalogue match lists.
+  - **Still "data needed":** byproduct_gases, waste_heat, internal_scrap, refractory, process_water.
+  - bf_slag and bof_slag are "none" in this upload only; their data are in `tata_formv_as_upload.csv`.
+  - **"Complete" means the field the catalogue asks for is present.** It says nothing about routing: PART-D items have generation only.
+- **Stream balance (from `/balance`):**
+  - **Mill scale, FY2022-23 and FY2023-24 statements (sold printed 0):**
+    - Reading A (generated − recycled − sold) gives −1.03 %, 0.15 %, 0.15 % and −0.80 %.
+    - Reading B (generated − sold) gives **100 %**, so the readings disagree and there is **no verdict**.
+    - With sold printed as 0, Reading B (recycled counted inside sold) does not fit mill scale. This is a property of the two-reading rule applied to a stream sold at 0, stated here and not changed.
+  - **Mill scale, FY2024-25 / FY2025-26 statements (sold printed "-", so only recycled):** single reading. Gaps 2023-24 −0.80 % OK; 2024-25 +8.99 % REVIEW; 2025-26 **−9.58 % REVIEW**, i.e. recycled exceeds generated (drawdown of stock or a record inconsistency; both kept open).
+  - **Iron oxide:** 2023-24 −1.88 / +1.72 OK; 2024-25 readings disagree; 2025-26 10.56 / 18.64 REVIEW.
+  - **Mill sludge:** 2023-24 3.44 % REVIEW; 2024-25 −6.49 % REVIEW.
+- **Summary:**
+  - **Families with real data now (public Main Works Form V; OBSERVED; TEXT EXTRACTION ONLY until the team's visual check):** mill_scale, dust_sludge, spent_chemicals, in addition to bf_slag and bof_slag.
+  - **Still "data needed":** byproduct_gases, waste_heat, internal_scrap, refractory, process_water.
+- **Final checks:**
+  - `venv\Scripts\python.exe -m unittest discover -s tests` → **Ran 37 tests, OK** (the 35 from part 3 + 2 new).
+  - Regression snapshot (`snap2.py` → `reg_p7d`) → **23 / 23 identical**.
+  - `GET /api/sim/state` (fixture) byte-identical.
+  - `data/kg.json` SHA-256 `e5a2a3cf…` unchanged. `app/consistency.py` and every existing result unchanged. `uploads/` empty.
+- **Files changed:** `app/ingest/quality.py` (one condition), `tests/test_ingest_extended.py` (new), `RESEARCH_NOTES.md`.
+- **Part 4 file list:**
+  - **New:** `scripts/inventory_sources.py`, `scripts/extract_form_v_extended.py`, `data/sources_inventory.csv`, `data/sources_files.csv`, `data/samples/tata_formv_extended.csv`, `data/form_v_visual_checks_extended.csv`, `data/form_v_extended_crosscheck.csv`, `docs/extraction_plan_A2.md`, `docs/candidate_sources.md`, `tests/test_ingest_extended.py`.
+  - **Changed:** `app/ingest/quality.py`, `RESEARCH_NOTES.md`.
+- **UNVERIFIED (part 4):**
+  - every extracted value (the visual check is pending with the team);
+  - the T2 / T3 item lists, and iron oxide in spent_chemicals;
+  - PART-D quantities read as "generated";
+  - process "Main Steel Works";
+  - all licences in `docs/candidate_sources.md`;
+  - the cause of the three differing 2023-24 values.
+- **Open questions for the user:**
+  1. git-ignore or commit `data/sources/`;
+  2. whether "Tons" in the FY2024-25 / FY2025-26 PART-D tables may be read as tonnes (a decision for a person, not the code);
+  3. whether to add catalogue aliases for the unmatched printed names (a catalogue change; not done here);
+  4. which candidate documents (A4) to download.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

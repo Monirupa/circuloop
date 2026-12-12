@@ -57,7 +57,7 @@ def quality_report(facts, rejected, assumed, rows_total, tolerance=TOLERANCE_PCT
         totals[(r["process_id"], r["material"], r["direction"], r["unit"])][(r["period"], r["source_doc"])] += r["quantity"]
     for key, per in totals.items():
         vals = [x for x in per.values() if x > 0]
-        if len({p for p, _ in per}) < 3:
+        if len({p for p, _ in per}) < 3 or not vals:     # no positive total (e.g. printed zeros only): nothing to compare
             continue
         med = _median(vals)
         for (period, src), x in per.items():

@@ -1,0 +1,208 @@
+# CircuLoop process catalogue: circular-economy process families in an integrated steel plant.
+#
+# Rules (see docs/ARCHITECTURE.md):
+# - Nothing here is plant-specific. Quantities come from the user's upload, never from this file.
+# - "bands" (typical ranges) are given ONLY with a cited source; otherwise bands: null and bands_basis: ASSUMED.
+# - Reuse routes describe typical practice. None has a cited source yet, so every route has basis: ASSUMED.
+# - "viz" blocks are drawing hints for the 3D twin only (0-100 grid; model_part = object name in the Blender GLB).
+#   They must never feed any model.
+# - "data_available" is computed at runtime from the upload (app/catalog/__init__.py) and is never stored here.
+# - "match" lists the material names (case-insensitive) that link an uploaded fact to a data field.
+#
+# Each data field: {material, direction (in/out/stock), unit_kind (mass/electricity/heat/volume)}.
+# unit_kind maps to the canonical units of app/ingest/schema.py: mass=t, electricity=MWh, heat=GJ, volume=m3.
+
+version: 1
+processes:
+
+  - id: bf_slag
+    name: Blast furnace slag
+    producing_unit: blast furnace
+    inputs: [iron ore, sinter, pellets, coke, fluxes]
+    outputs: [hot metal, BF slag]
+    match:
+      bf_slag: [bf slag, blast furnace slag, granulated bf slag, air cooled bf slag, gbf slag, acbf slag]
+      hot_metal: [hot metal, pig iron]
+    data_fields_needed:
+      - {material: bf_slag, direction: out, unit_kind: mass}
+      - {material: hot_metal, direction: out, unit_kind: mass}
+    reuse_routes:
+      - {id: bf_slag_granulation, name: Granulation for cement, destination: cement plant (external), basis: ASSUMED, source: null,
+         viz: {x: 30, y: 72, z: 0, model_part: slag_granulation_unit}}
+      - {id: bf_slag_aggregate, name: Air-cooled slag as aggregate (roads, construction), destination: external buyer, basis: ASSUMED, source: null,
+         viz: {x: 30, y: 86, z: 0, model_part: slag_yard}}
+    bands:
+      range: [300, 540]
+      unit: kg per t pig or crude iron
+      source: "Indian Bureau of Mines, Indian Minerals Yearbook 2018 (Part- II : Metals and Alloys), 57th Edition, 'Slag - Iron and Steel' (Advanced Release)"
+      page: "16-2"
+      note: "for ore feed containing 60 to 65 % iron; read from PDF text, not visually checked (RESEARCH_NOTES Phase 5 step 5.4)"
+    bands_basis: OBSERVED
+    viz: {x: 25, y: 55, z: 0, model_part: blast_furnace}
+
+  - id: bof_slag
+    name: BOF / LD converter slag
+    producing_unit: basic oxygen (LD) converter
+    inputs: [hot metal, scrap, lime, dolomite, oxygen]
+    outputs: [liquid steel, LD slag]
+    match:
+      ld_slag: [ld slag, bof slag, bof ld slag, steel slag, converter slag]
+      crude_steel: [crude steel, liquid steel]
+    data_fields_needed:
+      - {material: ld_slag, direction: out, unit_kind: mass}
+      - {material: crude_steel, direction: out, unit_kind: mass}
+    reuse_routes:
+      - {id: ld_slag_metal_recovery, name: Metal recovery and recycling to sinter plant / blast furnace, destination: sinter plant, basis: ASSUMED, source: null,
+         viz: {x: 55, y: 30, z: 0, model_part: sinter_plant}}
+      - {id: ld_slag_aggregate, name: Processed slag as aggregate or soil conditioner, destination: external buyer, basis: ASSUMED, source: null,
+         viz: {x: 60, y: 86, z: 0, model_part: slag_yard}}
+    bands:
+      range: [150, 200]
+      unit: kg per t liquid steel
+      source: "Indian Bureau of Mines, Indian Minerals Yearbook 2018 (Part- II : Metals and Alloys), 57th Edition, 'Slag - Iron and Steel' (Advanced Release)"
+      page: "16-2"
+      note: "read from PDF text, not visually checked (RESEARCH_NOTES Phase 5 step 5.4)"
+    bands_basis: OBSERVED
+    viz: {x: 55, y: 55, z: 0, model_part: bof_converter}
+
+  - id: dust_sludge
+    name: Dust and sludge (gas-cleaning plant sludge, ESP and bag-filter dust)
+    producing_unit: gas cleaning and dedusting systems
+    inputs: [process off-gas]
+    outputs: [GCP sludge, flue dust, ESP dust]
+    match:
+      dust_sludge: [gcp sludge, sludge, flue dust, esp dust, apce dust, bag filter dust, dust]
+    data_fields_needed:
+      - {material: dust_sludge, direction: out, unit_kind: mass}
+    reuse_routes:
+      - {id: dust_to_sinter, name: Recycling to sinter plant, destination: sinter plant, basis: ASSUMED, source: null,
+         viz: {x: 55, y: 30, z: 0, model_part: sinter_plant}}
+      - {id: dust_to_pellet, name: Recycling to pellet plant, destination: pellet plant, basis: ASSUMED, source: null,
+         viz: {x: 70, y: 30, z: 0, model_part: pellet_plant}}
+    bands: null
+    bands_basis: ASSUMED
+    viz: {x: 40, y: 42, z: 0, model_part: gas_cleaning_plant}
+
+  - id: mill_scale
+    name: Mill scale
+    producing_unit: hot rolling and casting
+    inputs: [steel slabs / billets]
+    outputs: [mill scale]
+    match:
+      mill_scale: [mill scale, scale]
+    data_fields_needed:
+      - {material: mill_scale, direction: out, unit_kind: mass}
+    reuse_routes:
+      - {id: scale_to_sinter, name: Recycling to sinter plant, destination: sinter plant, basis: ASSUMED, source: null,
+         viz: {x: 55, y: 30, z: 0, model_part: sinter_plant}}
+    bands: null
+    bands_basis: ASSUMED
+    viz: {x: 80, y: 55, z: 0, model_part: rolling_mill}
+
+  - id: internal_scrap
+    name: Internal (home) scrap
+    producing_unit: casting, rolling and finishing
+    inputs: [steel products]
+    outputs: [home scrap]
+    match:
+      internal_scrap: [internal scrap, home scrap, scrap, revert scrap]
+    data_fields_needed:
+      - {material: internal_scrap, direction: out, unit_kind: mass}
+    reuse_routes:
+      - {id: scrap_to_bof, name: Charged back into the converter, destination: BOF / LD converter, basis: ASSUMED, source: null,
+         viz: {x: 55, y: 55, z: 0, model_part: bof_converter}}
+    bands: null
+    bands_basis: ASSUMED
+    viz: {x: 80, y: 70, z: 0, model_part: scrap_yard}
+
+  - id: byproduct_gases
+    name: By-product gases (BF gas, coke oven gas, LD / converter gas)
+    producing_unit: blast furnace, coke ovens, BOF / LD converter
+    inputs: [coke, coal, hot metal]
+    outputs: [BF gas, coke oven gas, LD gas]
+    match:
+      bf_gas: [bf gas, blast furnace gas, bfg]
+      coke_oven_gas: [coke oven gas, cog]
+      ld_gas: [ld gas, ldg, converter gas, bof gas]
+    data_fields_needed:
+      - {material: bf_gas, direction: out, unit_kind: heat}
+      - {material: coke_oven_gas, direction: out, unit_kind: heat}
+      - {material: ld_gas, direction: out, unit_kind: heat}
+    reuse_routes:
+      - {id: gas_to_power, name: Fuel for captive power plant, destination: captive power plant, basis: ASSUMED, source: null,
+         viz: {x: 15, y: 20, z: 0, model_part: power_plant}}
+      - {id: gas_to_reheating, name: Fuel for reheating furnaces and stoves, destination: reheating furnaces, basis: ASSUMED, source: null,
+         viz: {x: 80, y: 40, z: 0, model_part: reheating_furnace}}
+    bands: null
+    bands_basis: ASSUMED
+    viz: {x: 15, y: 40, z: 10, model_part: gas_holder}
+
+  - id: waste_heat
+    name: Waste heat
+    producing_unit: sinter coolers, coke dry quenching, BF top pressure, hot stoves
+    inputs: [hot process gases and solids]
+    outputs: [recovered heat, recovered electricity]
+    match:
+      waste_heat: [waste heat, recovered heat, steam]
+      recovered_power: [recovered power, whr power, trt power, cdq power]
+    data_fields_needed:
+      - {material: waste_heat, direction: out, unit_kind: heat}
+      - {material: recovered_power, direction: out, unit_kind: electricity}
+    reuse_routes:
+      - {id: heat_to_power, name: Waste-heat recovery to electricity, destination: captive power plant, basis: ASSUMED, source: null,
+         viz: {x: 15, y: 20, z: 0, model_part: power_plant}}
+    bands: null
+    bands_basis: ASSUMED
+    viz: {x: 35, y: 20, z: 0, model_part: waste_heat_recovery_unit}
+
+  - id: process_water
+    name: Process and cooling water
+    producing_unit: all water-using units
+    inputs: [make-up water]
+    outputs: [effluent, recycled water]
+    match:
+      process_water: [process water, cooling water, make-up water, water]
+      effluent: [effluent, wastewater]
+    data_fields_needed:
+      - {material: process_water, direction: in, unit_kind: volume}
+      - {material: effluent, direction: out, unit_kind: volume}
+    reuse_routes:
+      - {id: water_recycle, name: Treatment and reuse in cooling circuits, destination: water treatment plant, basis: ASSUMED, source: null,
+         viz: {x: 90, y: 15, z: 0, model_part: water_treatment_plant}}
+    bands: null
+    bands_basis: ASSUMED
+    viz: {x: 90, y: 15, z: 0, model_part: water_treatment_plant}
+
+  - id: refractory
+    name: Spent refractory
+    producing_unit: furnace, converter and ladle relining
+    inputs: [refractory bricks and masses]
+    outputs: [spent refractory]
+    match:
+      spent_refractory: [spent refractory, refractory, used refractory]
+    data_fields_needed:
+      - {material: spent_refractory, direction: out, unit_kind: mass}
+    reuse_routes:
+      - {id: refractory_reuse, name: Crushing and reuse as refractory raw material or slag conditioner, destination: refractory yard, basis: ASSUMED, source: null,
+         viz: {x: 65, y: 72, z: 0, model_part: refractory_store}}
+    bands: null
+    bands_basis: ASSUMED
+    viz: {x: 65, y: 72, z: 0, model_part: refractory_store}
+
+  - id: spent_chemicals
+    name: Spent chemicals (pickling acid, used oil, tar sludge)
+    producing_unit: cold rolling, by-product plant, maintenance
+    inputs: [acids, oils, chemicals]
+    outputs: [spent pickle liquor, used oil, tar sludge]
+    match:
+      spent_chemicals: [spent pickle liquor, spent acid, used oil, waste oil, tar sludge, spent chemicals]
+    data_fields_needed:
+      - {material: spent_chemicals, direction: out, unit_kind: mass}
+    reuse_routes:
+      - {id: acid_regeneration, name: Acid regeneration, destination: acid regeneration plant, basis: ASSUMED, source: null,
+         viz: {x: 92, y: 45, z: 0, model_part: acid_regeneration_plant}}
+      - {id: tar_to_coke, name: Tar sludge mixed into coal for coke ovens, destination: coke ovens, basis: ASSUMED, source: null,
+         viz: {x: 10, y: 60, z: 0, model_part: coke_oven}}
+    bands: null
+    bands_basis: ASSUMED
+    viz: {x: 92, y: 60, z: 0, model_part: chemical_store}

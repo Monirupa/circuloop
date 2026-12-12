@@ -6,3 +6,8 @@ scikit-learn
 networkx
 shap
 joblib
+# added in Phase 7 (upload, process catalogue); pinned
+PyYAML==6.0.4
+openpyxl==3.1.5
+et-xmlfile==2.0.0
+python-multipart==0.0.34

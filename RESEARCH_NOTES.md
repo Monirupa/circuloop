@@ -1887,6 +1887,43 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
 - **Corrections made before commit:** "mtonnes" was first accepted as million tonnes (a guess) and is now rejected as ambiguous; a meaningless "mt(metric)" spelling was removed; spelling-only conversions no longer add a note.
 - **Files changed:** `app/ingest/__init__.py`, `app/ingest/schema.py` (both new), `RESEARCH_NOTES.md`. No existing file changed.
 - **UNVERIFIED items:** none (unit factors are definitional: kilo = 10³, lakh = 10⁵, mega = 10⁶).
+- **Commit:** `bc745de` at 15:55.
+
+#### [2026-12-12 15:59] Phase 7, step 1d — Packages installed; process catalogue (`app/catalog/processes.yaml`)
+- **Packages:** the user approved installing four packages from PyPI (sizes from PyPI's JSON metadata, given to the user before approval):
+  - PyYAML 6.0.4 (`pyyaml-6.0.4-cp312-cp312-win_amd64.whl`, 154,452 B);
+  - openpyxl 3.1.5 (250,910 B);
+  - et-xmlfile 2.0.0 (18,059 B, an openpyxl dependency);
+  - python-multipart 0.0.34 (32,585 B).
+
+  Command: `venv\Scripts\python.exe -m pip install PyYAML==6.0.4 openpyxl==3.1.5 et-xmlfile==2.0.0 python-multipart==0.0.34`, which reported "Successfully installed". They are appended to `requirements.txt`, pinned, under a comment; the existing lines are unchanged.
+- **Catalogue:** 10 process families: BF slag, BOF/LD slag, dust and sludge, mill scale, internal scrap, by-product gases (BF gas, COG, LDG), waste heat, process water, spent refractory, spent chemicals. Each entry has:
+  - producing unit, inputs, outputs;
+  - `match` (material names that link uploaded facts to a field);
+  - `data_fields_needed` (material, direction, unit kind);
+  - reuse routes (15 in total), each with its own `viz` block;
+  - `bands` with `bands_basis`, and a `viz` block {x, y, z, model_part}.
+- **Bands:** given only for BF slag (300–540 kg per t pig or crude iron) and BOF/LD slag (150–200 kg per t liquid steel), both cited to IMYB 2018 p. 16-2 (from PDF text, not visually checked; step 5.4). All other families have `bands: null`, `bands_basis: ASSUMED`.
+- **Routes:** all 15 are typical practice with no cited source, so each has `basis: ASSUMED`, `source: null`.
+- **Viz:** positions are on a 0–100 grid. 18 distinct `model_part` names (snake_case), e.g. `blast_furnace`, `bof_converter`, `slag_yard`, `sinter_plant`, `gas_holder`, `power_plant`. The file header says positions never feed a model.
+- **Loader (`app/catalog/__init__.py`):** Pydantic models that enforce the rules:
+  - bands need a non-empty source and a non-ASSUMED basis; null bands need ASSUMED;
+  - a non-ASSUMED route needs a source;
+  - viz within 0–100; model_part in snake_case;
+  - every data field has a match list; process ids are unique.
+
+  `coverage(catalog, facts)` computes `data_available` per field and process from canonical facts at request time. Nothing is written back.
+- **Checks:**
+  - The catalogue loads: 10 processes, 15 routes.
+  - Five deliberately broken copies were all rejected: a band with an empty source, null bands marked OBSERVED, x = 150, model_part "Blast Furnace", and an OBSERVED route without a source.
+  - Coverage on three sample facts: bf_slag 2/2 fields available; bof_slag 1/2 (no crude steel fact); dust_sludge 0/1.
+  - The string "data_available" does not appear in the YAML data (only in its header comment).
+- **Note:** by-product gases and waste heat need energy in GJ (or MWh). Uploads in Nm3 are rejected by the schema (step 1c), so gas data must be converted using a calorific value before upload.
+- **Files changed:** `requirements.txt` (+5 lines); `app/catalog/processes.yaml`, `app/catalog/__init__.py` (new); `RESEARCH_NOTES.md`.
+- **UNVERIFIED items:**
+  - The IMYB wording (text extraction only).
+  - All 15 reuse routes (ASSUMED, unsourced).
+  - The material-name match lists (chosen by Claude, not checked against any plant's naming).
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

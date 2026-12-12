@@ -2197,6 +2197,37 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
   - `network.json` written and `git check-ignore` confirms it is ignored. The test upload folder was deleted afterwards. `data/kg.json` SHA-256 unchanged.
 - **Files changed:** `app/graph/routes.py` (new), `app/main.py` (+2 lines), `RESEARCH_NOTES.md`.
 - **Known limitation:** the network is rebuilt on every request (simple, and fast at these sizes); `network.json` is a saved copy, not a cache.
+- **Commit:** `8f4629e` at 16:25.
+
+#### [2026-12-12 16:26] Phase 7, step 2g — Competency questions on the platform network
+- **What was done:** `scripts/network_competency_questions.py` implements 10 questions that apply to any upload. Each returns ANSWERED / PARTIAL / NOT_ANSWERABLE with the reason. **The questions were written by Claude and are not team-reviewed.**
+  - Run: `venv\Scripts\python.exe scripts\network_competency_questions.py` → `results/network_cq.md` and `results/network_cq.json`.
+- **Results:**
+
+  | CQ | Question (short) | Tata Form V sample | SYNTHETIC |
+  |---|---|---|---|
+  | 1 | families with / without data | ANSWERED | ANSWERED |
+  | 2 | production per period | ANSWERED | ANSWERED |
+  | 3 | destinations of each stream | ANSWERED | PARTIAL |
+  | 4 | stream imbalances, by reading | ANSWERED | ANSWERED |
+  | 5 | process input/output balance | NOT_ANSWERABLE | PARTIAL |
+  | 6 | in-plant recycled share | PARTIAL | PARTIAL |
+  | 7 | routes used; unmatched names | NOT_ANSWERABLE | ANSWERED |
+  | 8 | lineage and weakest basis of derived gaps | ANSWERED | ANSWERED |
+  | 9 | boundary flows; unexplained inputs | ANSWERED | ANSWERED |
+  | 10 | active couplings and effect | NOT_ANSWERABLE | PARTIAL |
+
+  **Totals:** Tata 6 ANSWERED / 1 PARTIAL / 3 NOT_ANSWERABLE; SYNTHETIC 6 / 4 / 0.
+- **Why each non-ANSWERED status:**
+  - **Tata CQ5:** Form V gives outputs at units and receipts at uses, never both at one process (0 of 48 groups evaluable).
+  - **Tata CQ6:** 7 rows (the FY2024-25 onward BF split materials) have no recycled destination. The recycled share over the other 21 is 0.0–44.4 %.
+  - **Tata CQ7 and CQ10:** "Use:Recycled" / "Use:Sold" are not catalogue route ids, so they are listed as unmatched, not guessed. With no route carrying flow, no coupling has data at both ends.
+  - **SYNTHETIC CQ3:** 25 produced rows have no destination: hot metal, crude steel, coke oven gas, LD gas, recovered power (5 periods each), as generated.
+  - **SYNTHETIC CQ5:** only process water is evaluable (5 REVIEW).
+  - **SYNTHETIC CQ6:** only `water_recycle` / `refractory_reuse` carry a recycled-role keyword. The other 40 rows' in-plant share is unknown, since roles come only from keywords.
+  - **SYNTHETIC CQ10:** all 14 couplings have both ends with data, but every coefficient is null, so only the direction of effect can be given.
+- **Files changed:** `scripts/network_competency_questions.py`, `results/network_cq.md`, `results/network_cq.json` (new); `RESEARCH_NOTES.md`.
+- **UNVERIFIED items:** the questions themselves (Claude-written, not team-reviewed).
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

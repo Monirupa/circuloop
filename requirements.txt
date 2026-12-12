@@ -11,3 +11,5 @@ PyYAML==6.0.4
 openpyxl==3.1.5
 et-xmlfile==2.0.0
 python-multipart==0.0.34
+# added in Phase 7 part 7 (assistant live mode); pinned. Installs httpx2, jiter, docstring_parser, distro with it
+anthropic==2.20.0

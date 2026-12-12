@@ -3414,6 +3414,18 @@ These rules were committed before `app/assistant/` existed.
   - the 403 for a wrong access code is a code outside the requested list;
   - assistant state (history, budget, proposals) lives in one local folder and is not safe for several server processes;
   - audience roles in insights are still ASSUMED.
+- **Commit:** `1c2f921` at 23:06.
+
+#### [2026-12-12 23:22] Installation of the Anthropic Python SDK (user approval: "Yes, install it")
+- **Command:** `venv\Scripts\python.exe -m pip install anthropic` → **anthropic 2.20.0**, which brings in httpx2 2.18.1, jiter 0.19.0, docstring_parser 0.18.0 and distro. anyio 4.16.0 and sniffio 1.3.1 are listed in the venv after the install.
+- **Pinned packages unchanged:** every package already pinned in `requirements.txt` keeps its version. `et-xmlfile` appears as `et_xmlfile==2.0.0` in pip's listing.
+- `requirements.txt` gains `anthropic==2.20.0`, with a comment.
+- **Checks after the install:**
+  - 88 tests OK (1 skipped: the live smoke test, not run);
+  - regression snapshot (`reg_p7j`) **23 / 23 identical**;
+  - `service.status()` now gives the only remaining reason for offline mode as "no ANTHROPIC_API_KEY in the environment".
+- **No key was set and no live call was made.** Live mode needs the owner to set `ANTHROPIC_API_KEY` themselves (or to sign in with `ant auth login`; note that the assistant's rule B1 makes live mode depend on the environment variable).
+- **Files changed:** `requirements.txt`, `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

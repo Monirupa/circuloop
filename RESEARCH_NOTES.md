@@ -2590,6 +2590,56 @@ These rules were written and committed **before** any of `app/sim/engine.py`, `s
   - Stock-overflow alerts cannot fire (no capacity field in the schema).
   - Tata destinations are not catalogue routes, so on Tata data the family levers and couplings stay inactive.
   - The scenario checks use our own synthetic data.
+- **Commit:** `ecb2b57` at 16:56.
+
+### Phase 7 (part 4) — Real public data for the families that have none
+
+Order of work: the part 4 request arrived while step 3g was running. Part 3 was finished first (3g, 3h, commit `ecb2b57`), because both parts edit `RESEARCH_NOTES.md` on the same branch.
+
+#### [2026-12-12 16:57] Step A1 — Inventory of `data/sources/` (read-only)
+- **What was done:** `scripts/inventory_sources.py` (`venv\Scripts\python.exe -I scripts\inventory_sources.py`).
+  - It lists every file in `data/sources/` with its size and SHA-256 → `data/sources_files.csv` (`d75c7d20…`).
+  - For every PDF (pdftotext -layout, one page at a time), it lists each line that matches a topic rule (water, raw material, hazardous waste, solid waste, dust / sludge, mill scale, refractory, scrap, by-product recovery, by-product gases, energy, emissions, Form V part headings). Each match has its PDF page and its section (Form V PART-A…I, or other text) → `data/sources_inventory.csv` (`8ffbeb00…`, 4,863 matches; 496 inside Form V sections, the rest in compliance-report prose).
+  - **No values were extracted:** every number in the quoted line is masked as "#". The topic rules were chosen by Claude. A match only says a page *may* hold a table.
+- **Files on disk (12 files, 89 MB, all under `data/sources/form_v/`, untracked and not git-ignored):**
+
+  | File | Bytes | SHA-256 (first 16) | PDF pages | What it is (from its text) |
+  |---|---|---|---|---|
+  | `ec-compliance-…-april-2021-to-september-2021.pdf` | 2,941,560 | 18fa027a0c418a5d | 101 | EC compliance report; Form V FY2020-21 at PDF pp. 85–94 (printed 1–10) |
+  | `1-ec-compliance-…-apr-2022-to-sep-2022_r1.pdf` | 9,244,594 | 5b51a98aa6b1c0c3 | 96 | EC compliance report; Form V FY2021-22 at pp. 86–94 (printed 1–9) |
+  | `1-20230531_eccr_fy23h2_tsj-works.pdf` | 10,328,115 | b7d88f394243f2fa | 109 | EC compliance report; Form V FY2021-22 (second copy) at pp. 99–107 |
+  | `1-20231128_eccr_tsj-works_fy24h1.pdf` | 5,918,020 | e0a0087a1529f43c | 121 | EC compliance report; Form V FY2022-23 at pp. 107–112 (printed 2–7) |
+  | `1-20240530_eccr_tsj-works_fy24h2.pdf` | 7,638,667 | 4b396768be669ca4 | 119 | EC compliance report; Form V FY2022-23 (second copy) at pp. 101–106 |
+  | `1-20240927_main-works-tsj_es_fy24.pdf` | 517,765 | 9274a172b416df3e | 8 | Standalone Form V FY2023-24 (pp. 3–7, printed 2–6) |
+  | `eccr-tsj-works-fy25h2.pdf` | 17,126,885 | aed3fa69a99547541 | 257 | EC compliance report; Form V FY2023-24 (copy) at pp. 89–93 |
+  | `es-fy25-tsj-main-works-s.pdf` | 527,191 | c8cb73d83884e0e4 | 7 | Standalone Form V FY2024-25 (pp. 3–7) |
+  | `es_fy25_tsj-main-works_s.pdf` | 527,191 | c8cb73d83884e0e4 | 7 | **Byte-identical duplicate** of the file above |
+  | `eccr-tsj-works-fy26h2.pdf` | 36,209,194 | e83992b402d6ac28 | 271 | EC compliance report; Form V FY2024-25 (copy) at pp. 239–243 |
+  | `es_fy26_tsj-main-works_s.pdf` | 490,140 | 476d085da9eded3a | 7 | Standalone Form V FY2025-26 (pp. 3–7) |
+  | `endef5-1.pdf` | 1,016,757 | 194af19c710ed013 | 8 | **Not Main Works:** Form V FY2019-20 of the Galudih LD slag site (see Phase 1). Its quantities are in kg and KL/day. |
+
+- **Form V tables found (part, PDF page in the standalone or first copy) and the families each could feed:**
+  - **PART-B "Water & raw material consumption"** (every statement):
+    - water consumption in m³/day (process & cooling, domestic) and specific process water in m³/tcs (previous and current year) → **process_water**, but as a daily rate and an intensity, not annual tonnes or m³;
+    - raw material consumption in kg/t crude steel (iron ore, coal, coke, limestone, dolomite, zinc, pellet purchased, others) → no catalogue family (specific consumption, not a flow of a family).
+  - **PART-D "Hazardous waste"** (tonnes, previous and current year):
+    - Statements FY2020-21 … FY2023-24 use named items: kiln dust, GCP sludge ("includes sludges from LD shops and blast furnaces"), mill sludge, tar sludge, zinc dust ash, iron hydroxide sludge, chrome sludge, used / waste oil, waste grease, muck waste, APCE dust, BOD sludge. In FY2020-21 and FY2021-22 the list also has **mill scale**, iron oxide and Fe-bearing muck.
+    - Statements FY2024-25 and FY2025-26 use the numbered categories of the 2016 Rules: used or spent oil, zinc fines/dust, decanter tank tar sludge, exhaust air or gas cleaning residue, spent pickling liquor (FY2025-26), chemical sludge, muck waste, APCE dust, BOD sludge, etc.
+    - Could feed **dust_sludge** (GCP sludge, APCE dust, kiln dust, mill sludge, zinc dust ash, gas cleaning residue) and **spent_chemicals** (used oil, tar sludge, spent pickling liquor, chrome / iron hydroxide sludge). Generation only: Part D gives no recycled or sold split.
+  - **PART-E "Solid wastes"** (tonnes; generated, recycled within the unit, sold, disposed):
+    - besides the slags already used: lime fines (FY2020-21 … FY2023-24);
+    - **mill scale** (in Part E from the FY2022-23 statement on, with recycled and sold) → **mill_scale**;
+    - Fe-bearing muck;
+    - **iron oxide** (FY2024-25 on, with recycled and sold) → spent_chemicals (an acid-regeneration product; the mapping is UNVERIFIED);
+    - **mill sludge** (FY2024-25 on, with recycled) → dust_sludge.
+  - **Families with no quantity table in any document on disk:** byproduct_gases, waste_heat, internal_scrap, refractory. They appear only in compliance-report prose (e.g. "Byproduct gas is recovered and used for power generation", "broken refractory mass shall be properly disposed").
+  - **Outside Form V (compliance-report tables):** specific water consumption series (m³/tcs) and energy consumption (GCal/tcs), e.g. ECCR FY24H1 pp. 28, 99, 102; half-year solid-waste utilisation status tables, e.g. ECCR FY24H1 p. 113. These are half-yearly or specific values.
+- **Observations for A2 (from the extracted text; nothing visually checked):**
+  - The FY2020-21 statement's PART-E prints a "Disposed" table: BF slag 96,800 t and LD slag 93,687 t in 2019-20, 0 in 2020-21. The existing slag facts (Phase 1) do not include a disposed measure. **This is recorded as an observation only; no existing result was changed.**
+  - The FY2023-24 statement's "Disposed" table prints the year headers "(2021-22) (2022-23)", although the statement's columns elsewhere are 2022-23 / 2023-24. This is a possible header error, to be checked on the rendered page.
+  - Layout text extraction scrambles several tables: PART-B raw material names and numbers are in separate blocks; in FY2023-24 PART-E the numbers are out of row order. The row-to-value assignment needs a visual check.
+- **Question for the user (not decided by Claude):** should `data/sources/` be git-ignored or committed on purpose? It holds 89 MB of public Tata Steel filings (CLAUDE.md rule 5 allows public filings with attribution), including one duplicate file and one non-Main-Works file (Galudih).
+- **Files changed:** `scripts/inventory_sources.py`, `data/sources_inventory.csv`, `data/sources_files.csv` (new); `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

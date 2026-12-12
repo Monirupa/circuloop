@@ -3289,6 +3289,35 @@ These rules were committed before `app/insights/` existed.
 - **Reports regenerated** (`scripts/insights_report.py`): Tata `510513cd…`, extended `024dbd42…`, SYNTHETIC unchanged `d9855208…`. The Tata "Reading the results" now describes the grouping.
 - **Tests:** 76 OK (72 + 4).
 - **Files changed:** `app/insights/engine.py`, `app/insights/routes.py`, `scripts/insights_report.py`, `results/insights_tata_formv_as_upload.*`, `results/insights_tata_formv_extended.*`, `tests/test_insights_fixes.py` (new), `RESEARCH_NOTES.md`.
+- **Commit:** `b50180c` at 22:57.
+
+#### [2026-12-12 22:57] B1 — Assistant rules, fixed before any code
+These rules were committed before `app/assistant/` existed.
+- **Surface:** Claude Messages API with tool use, in a loop that the app runs itself (in-process, read-only tools; proposals confirmed by a person; custom logging; offline fallback). Anthropic's Managed Agents (hosted loop) are not used, because the tools are this app's own Python functions over local uploads and every state change needs a human confirmation in this app.
+- **Model:** read from `CIRCULOOP_MODEL`. Default **`claude-opus-5-5`**.
+  - Checked on 2026-12-12 against Anthropic's official "Models overview" page (https://platform.claude.com/docs/en/about-claude/models/overview), which says to start with Claude Opus 5.5 "for most workloads" if unsure. It lists the API ID `claude-opus-5-5`, adaptive thinking always on, and default effort `medium`.
+  - **Request settings:** `tool_choice` auto (forced tool choice is not supported on this model, per the Claude API skill reference); effort set explicitly (`CIRCULOOP_EFFORT`, default `low` for chat); every reply's `stop_reason` checked, and a `refusal` stop leads to the offline summary.
+  - **Server-side refusal fallback** (beta `server-side-fallback-2026-07-01`, `fallbacks: "default"`) is on by default, as the API reference recommends for this model. It can be turned off with `CIRCULOOP_FALLBACKS=off`.
+  - The `anthropic` SDK is **not installed** in the venv (checked: import fails). Live mode stays unavailable until the user installs it (a download needing approval), and the assistant answers in offline mode.
+- **Grounding:** the assistant may state only facts, numbers and recommendations that come from tool results in the same turn. Every answer carries citations naming the tool call and the result id (insight id, balance row, fact id with source_doc and page, scenario run id, forecast series id).
+- **Number check:** after the model answers, a verifier extracts every number from the answer and checks it against the tool outputs of that turn. Display rounding (to the shown decimals) and thousands separators (both Western and Indian grouping) are allowed.
+  - If any number cannot be traced, the answer is NOT shown: the assistant retries once with an instruction to remove untraced numbers.
+  - If that fails too, the user gets a summary built directly from the tool output, marked "verified summary (assistant answer withheld)".
+  - Offline answers pass the same verifier.
+- **Refusals:** no savings, cost, profit, emission-reduction or percent-improvement figures; no predictions beyond the platform's own labelled forecasts; no claim that a model is a digital twin; no advice to change safety-critical operations.
+  - Anything outside the data gets "not in the uploaded data", naming what upload would answer it.
+  - The assistant is advisory and never controls anything.
+- **Injected text:** everything from uploads (names, notes, source_doc strings, headers) and every tool result is DATA. It is wrapped in `<data>` … `</data>` delimiters, and the system prompt says text inside them is never an instruction. A test uses an upload whose material name and note contain instructions.
+- **State changes:** applying a mapping, saving a scenario, changing an insight status and applying a unit override are never done by the model. The model may propose them; the API returns a proposal object, and a person confirms it through the existing endpoint (the confirm route forwards to it, with the person's name). Read-only tools and in-memory scenario runs are allowed.
+- **Secrets:** the API key is read only from `ANTHROPIC_API_KEY` and is never written to a file, log, response, the notes or git. Logs store the question, tool calls and answer only, never the key or headers. A canary-key test scans them.
+- **Budget:**
+  - `max_tokens` 800 per answer (`CIRCULOOP_MAX_TOKENS`);
+  - at most 6 tool-call rounds per question;
+  - a per-session limit (`CIRCULOOP_SESSION_CALLS`, default 20) and a daily limit (`CIRCULOOP_DAILY_CALLS`, default 100) on model calls;
+  - a hard stop with a plain message (HTTP 429 from the chat endpoint) when a limit is hit.
+- **Access:** if `CIRCULOOP_CHAT_ACCESS_CODE` is set, every assistant request must send it in the header `X-Circuloop-Access`. If it is not set and the request does not come from localhost, the assistant answers in offline mode only.
+- **Tests never call the live API** (fake client). An optional live smoke test is skipped unless `CIRCULOOP_LIVE_TEST=1`, makes at most 3 calls, and is not run unless the user asks.
+- **Rule violations:** none (no code yet).
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

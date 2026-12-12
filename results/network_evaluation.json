@@ -1,0 +1,98 @@
+{
+ "label": "SYNTHETIC: injected errors on invented data (data/samples/synthetic_factory.csv); not plant data, not a result about any real plant",
+ "sample": "data/samples/synthetic_factory.csv",
+ "baseline": {
+  "stream_rows": 50,
+  "stream_rows_ok": 27,
+  "process_groups": 130,
+  "process_groups_evaluable": 5,
+  "process_groups_review": 5
+ },
+ "tolerance_pct": 2.0,
+ "per_error": {
+  "doubled_flow": {
+   "trials": 155,
+   "detected": 66,
+   "missed": 2,
+   "not_checkable": 25,
+   "target_already_flagged": 62,
+   "not_applicable": 0,
+   "detection_rate": 0.971,
+   "trials_with_false_alarm": 0,
+   "false_alarm_rate": 0.0,
+   "missed_examples": [
+    "gap after injection within tolerance: bf slag SYN-Y3 -1.48 %",
+    "gap after injection within tolerance: gcp sludge SYN-Y1 -0.15 %"
+   ],
+   "not_checkable_materials": [
+    "coke oven gas",
+    "crude steel",
+    "hot metal",
+    "ld gas",
+    "recovered power"
+   ]
+  },
+  "unit_slip_x1000": {
+   "trials": 155,
+   "detected": 68,
+   "missed": 0,
+   "not_checkable": 25,
+   "target_already_flagged": 62,
+   "not_applicable": 0,
+   "detection_rate": 1.0,
+   "trials_with_false_alarm": 0,
+   "false_alarm_rate": 0.0,
+   "missed_examples": [],
+   "not_checkable_materials": [
+    "coke oven gas",
+    "crude steel",
+    "hot metal",
+    "ld gas",
+    "recovered power"
+   ]
+  },
+  "swapped_streams": {
+   "trials": 155,
+   "detected": 60,
+   "missed": 1,
+   "not_checkable": 5,
+   "target_already_flagged": 79,
+   "not_applicable": 10,
+   "detection_rate": 0.984,
+   "trials_with_false_alarm": 0,
+   "false_alarm_rate": 0.0,
+   "missed_examples": [
+    "gap after injection within tolerance: bf slag SYN-Y3 1.79 %, spent refractory SYN-Y3 0.3 %"
+   ],
+   "not_checkable_materials": [
+    "coke oven gas"
+   ]
+  },
+  "deleted_flow": {
+   "trials": 155,
+   "detected": 54,
+   "missed": 14,
+   "not_checkable": 25,
+   "target_already_flagged": 62,
+   "not_applicable": 0,
+   "detection_rate": 0.794,
+   "trials_with_false_alarm": 0,
+   "false_alarm_rate": 0.0,
+   "missed_examples": [
+    "gap after injection within tolerance: gcp sludge SYN-Y1 1.14 %",
+    "the covering check disappeared and nothing else flagged",
+    "the covering check disappeared and nothing else flagged",
+    "the covering check disappeared and nothing else flagged",
+    "the covering check disappeared and nothing else flagged"
+   ],
+   "not_checkable_materials": [
+    "coke oven gas",
+    "crude steel",
+    "hot metal",
+    "ld gas",
+    "recovered power"
+   ]
+  }
+ },
+ "method": "one injection per trial on a fresh copy of the canonical facts; network rebuilt; checks = stream balance, process balance, unexplained inputs (scripts/evaluate_network.py docstring)"
+}

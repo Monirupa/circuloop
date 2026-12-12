@@ -1,0 +1,621 @@
+label,error,row,process_id,material,direction,period,quantity,unit,outcome,false_alarms,detail
+SYNTHETIC,doubled_flow,1,bf_slag,bf slag,out,SYN-Y1,46158.4,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,1,bf_slag,bf slag,out,SYN-Y1,46158.4,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,1,bf_slag,bf slag,out,SYN-Y1,46158.4,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,1,bf_slag,bf slag,out,SYN-Y1,46158.4,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,2,bf_slag_granulation,bf slag,in,SYN-Y1,25416.5,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,2,bf_slag_granulation,bf slag,in,SYN-Y1,25416.5,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,2,bf_slag_granulation,bf slag,in,SYN-Y1,25416.5,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,2,bf_slag_granulation,bf slag,in,SYN-Y1,25416.5,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,3,bf_slag_aggregate,bf slag,in,SYN-Y1,19334.6,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,3,bf_slag_aggregate,bf slag,in,SYN-Y1,19334.6,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,3,bf_slag_aggregate,bf slag,in,SYN-Y1,19334.6,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,3,bf_slag_aggregate,bf slag,in,SYN-Y1,19334.6,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,4,bf_slag,bf slag,out,SYN-Y2,49075.5,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,4,bf_slag,bf slag,out,SYN-Y2,49075.5,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,4,bf_slag,bf slag,out,SYN-Y2,49075.5,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,4,bf_slag,bf slag,out,SYN-Y2,49075.5,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,5,bf_slag_granulation,bf slag,in,SYN-Y2,1249.9,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,5,bf_slag_granulation,bf slag,in,SYN-Y2,1249.9,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,5,bf_slag_granulation,bf slag,in,SYN-Y2,1249.9,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,5,bf_slag_granulation,bf slag,in,SYN-Y2,1249.9,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,6,bf_slag_aggregate,bf slag,in,SYN-Y2,46236.2,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,6,bf_slag_aggregate,bf slag,in,SYN-Y2,46236.2,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,6,bf_slag_aggregate,bf slag,in,SYN-Y2,46236.2,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,6,bf_slag_aggregate,bf slag,in,SYN-Y2,46236.2,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,7,bf_slag,bf slag,out,SYN-Y3,46042.8,t,detected,0,stream bf slag SYN-Y3: REVIEW (50.64 %)
+SYNTHETIC,unit_slip_x1000,7,bf_slag,bf slag,out,SYN-Y3,46042.8,t,detected,0,stream bf slag SYN-Y3: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,7,bf_slag,bf slag,out,SYN-Y3,46042.8,t,detected,0,stream bf slag SYN-Y3: REVIEW (69.69 %)
+SYNTHETIC,deleted_flow,7,bf_slag,bf slag,out,SYN-Y3,46042.8,t,detected,0,unexplained input bf slag SYN-Y3
+SYNTHETIC,doubled_flow,8,bf_slag_granulation,bf slag,in,SYN-Y3,44175.5,t,detected,0,stream bf slag SYN-Y3: REVIEW (-94.65 %)
+SYNTHETIC,unit_slip_x1000,8,bf_slag_granulation,bf slag,in,SYN-Y3,44175.5,t,detected,0,stream bf slag SYN-Y3: REVIEW (-95847.19 %)
+SYNTHETIC,swapped_streams,8,bf_slag_granulation,bf slag,in,SYN-Y3,44175.5,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,8,bf_slag_granulation,bf slag,in,SYN-Y3,44175.5,t,detected,0,stream bf slag SYN-Y3: REVIEW (97.23 %)
+SYNTHETIC,doubled_flow,9,bf_slag_aggregate,bf slag,in,SYN-Y3,1273.5,t,missed,0,gap after injection within tolerance: bf slag SYN-Y3 -1.48 %
+SYNTHETIC,unit_slip_x1000,9,bf_slag_aggregate,bf slag,in,SYN-Y3,1273.5,t,detected,0,stream bf slag SYN-Y3: REVIEW (-2761.85 %)
+SYNTHETIC,swapped_streams,9,bf_slag_aggregate,bf slag,in,SYN-Y3,1273.5,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,9,bf_slag_aggregate,bf slag,in,SYN-Y3,1273.5,t,detected,0,stream bf slag SYN-Y3: REVIEW (4.06 %)
+SYNTHETIC,doubled_flow,10,bf_slag,bf slag,out,SYN-Y4,44066.5,t,detected,0,stream bf slag SYN-Y4: REVIEW (50.19 %)
+SYNTHETIC,unit_slip_x1000,10,bf_slag,bf slag,out,SYN-Y4,44066.5,t,detected,0,stream bf slag SYN-Y4: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,10,bf_slag,bf slag,out,SYN-Y4,44066.5,t,detected,0,stream bf slag SYN-Y4: REVIEW (74.37 %)
+SYNTHETIC,deleted_flow,10,bf_slag,bf slag,out,SYN-Y4,44066.5,t,detected,0,unexplained input bf slag SYN-Y4
+SYNTHETIC,doubled_flow,11,bf_slag_granulation,bf slag,in,SYN-Y4,19061.5,t,detected,0,stream bf slag SYN-Y4: REVIEW (-42.88 %)
+SYNTHETIC,unit_slip_x1000,11,bf_slag_granulation,bf slag,in,SYN-Y4,19061.5,t,detected,0,stream bf slag SYN-Y4: REVIEW (-43212.58 %)
+SYNTHETIC,swapped_streams,11,bf_slag_granulation,bf slag,in,SYN-Y4,19061.5,t,detected,0,stream bf slag SYN-Y4: REVIEW (-117.67 %); stream gcp sludge SYN-Y4: REVIEW (44.37 %)
+SYNTHETIC,deleted_flow,11,bf_slag_granulation,bf slag,in,SYN-Y4,19061.5,t,detected,0,stream bf slag SYN-Y4: REVIEW (43.63 %)
+SYNTHETIC,doubled_flow,12,bf_slag_aggregate,bf slag,in,SYN-Y4,24838.1,t,detected,0,stream bf slag SYN-Y4: REVIEW (-55.99 %)
+SYNTHETIC,unit_slip_x1000,12,bf_slag_aggregate,bf slag,in,SYN-Y4,24838.1,t,detected,0,stream bf slag SYN-Y4: REVIEW (-56308.3 %)
+SYNTHETIC,swapped_streams,12,bf_slag_aggregate,bf slag,in,SYN-Y4,24838.1,t,detected,0,stream bf slag SYN-Y4: REVIEW (-104.56 %); stream gcp sludge SYN-Y4: REVIEW (39.53 %)
+SYNTHETIC,deleted_flow,12,bf_slag_aggregate,bf slag,in,SYN-Y4,24838.1,t,detected,0,stream bf slag SYN-Y4: REVIEW (56.74 %)
+SYNTHETIC,doubled_flow,13,bf_slag,bf slag,out,SYN-Y5,44895.6,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,13,bf_slag,bf slag,out,SYN-Y5,44895.6,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,13,bf_slag,bf slag,out,SYN-Y5,44895.6,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,13,bf_slag,bf slag,out,SYN-Y5,44895.6,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,14,bf_slag_granulation,bf slag,in,SYN-Y5,15190.2,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,14,bf_slag_granulation,bf slag,in,SYN-Y5,15190.2,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,14,bf_slag_granulation,bf slag,in,SYN-Y5,15190.2,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,14,bf_slag_granulation,bf slag,in,SYN-Y5,15190.2,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,15,bf_slag_aggregate,bf slag,in,SYN-Y5,28191.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,15,bf_slag_aggregate,bf slag,in,SYN-Y5,28191.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,15,bf_slag_aggregate,bf slag,in,SYN-Y5,28191.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,15,bf_slag_aggregate,bf slag,in,SYN-Y5,28191.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,16,bf_slag,hot metal,out,SYN-Y1,64240.8,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,16,bf_slag,hot metal,out,SYN-Y1,64240.8,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,16,bf_slag,hot metal,out,SYN-Y1,64240.8,t,detected,0,stream internal scrap SYN-Y1: REVIEW (-899.11 %)
+SYNTHETIC,deleted_flow,16,bf_slag,hot metal,out,SYN-Y1,64240.8,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,17,bf_slag,hot metal,out,SYN-Y2,59914.4,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,17,bf_slag,hot metal,out,SYN-Y2,59914.4,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,17,bf_slag,hot metal,out,SYN-Y2,59914.4,t,detected,0,stream internal scrap SYN-Y2: REVIEW (-812.62 %)
+SYNTHETIC,deleted_flow,17,bf_slag,hot metal,out,SYN-Y2,59914.4,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,18,bf_slag,hot metal,out,SYN-Y3,57041.3,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,18,bf_slag,hot metal,out,SYN-Y3,57041.3,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,18,bf_slag,hot metal,out,SYN-Y3,57041.3,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,18,bf_slag,hot metal,out,SYN-Y3,57041.3,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,19,bf_slag,hot metal,out,SYN-Y4,65488.6,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,19,bf_slag,hot metal,out,SYN-Y4,65488.6,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,19,bf_slag,hot metal,out,SYN-Y4,65488.6,t,detected,0,stream internal scrap SYN-Y4: REVIEW (-739.35 %)
+SYNTHETIC,deleted_flow,19,bf_slag,hot metal,out,SYN-Y4,65488.6,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,20,bf_slag,hot metal,out,SYN-Y5,56948.7,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,20,bf_slag,hot metal,out,SYN-Y5,56948.7,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,20,bf_slag,hot metal,out,SYN-Y5,56948.7,t,detected,0,stream internal scrap SYN-Y5: REVIEW (-988.81 %)
+SYNTHETIC,deleted_flow,20,bf_slag,hot metal,out,SYN-Y5,56948.7,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,21,bof_slag,ld slag,out,SYN-Y1,36971.3,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,21,bof_slag,ld slag,out,SYN-Y1,36971.3,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,21,bof_slag,ld slag,out,SYN-Y1,36971.3,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,21,bof_slag,ld slag,out,SYN-Y1,36971.3,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,22,ld_slag_metal_recovery,ld slag,in,SYN-Y1,11618.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,22,ld_slag_metal_recovery,ld slag,in,SYN-Y1,11618.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,22,ld_slag_metal_recovery,ld slag,in,SYN-Y1,11618.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,22,ld_slag_metal_recovery,ld slag,in,SYN-Y1,11618.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,23,ld_slag_aggregate,ld slag,in,SYN-Y1,23889.3,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,23,ld_slag_aggregate,ld slag,in,SYN-Y1,23889.3,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,23,ld_slag_aggregate,ld slag,in,SYN-Y1,23889.3,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,23,ld_slag_aggregate,ld slag,in,SYN-Y1,23889.3,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,24,bof_slag,ld slag,out,SYN-Y2,37716.1,t,detected,0,stream ld slag SYN-Y2: REVIEW (50.38 %)
+SYNTHETIC,unit_slip_x1000,24,bof_slag,ld slag,out,SYN-Y2,37716.1,t,detected,0,stream ld slag SYN-Y2: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,24,bof_slag,ld slag,out,SYN-Y2,37716.1,t,detected,0,stream ld slag SYN-Y2: REVIEW (-122.98 %); stream mill scale SYN-Y2: REVIEW (56.13 %)
+SYNTHETIC,deleted_flow,24,bof_slag,ld slag,out,SYN-Y2,37716.1,t,detected,0,unexplained input ld slag SYN-Y2
+SYNTHETIC,doubled_flow,25,ld_slag_metal_recovery,ld slag,in,SYN-Y2,27343.2,t,detected,0,stream ld slag SYN-Y2: REVIEW (-71.75 %)
+SYNTHETIC,unit_slip_x1000,25,ld_slag_metal_recovery,ld slag,in,SYN-Y2,27343.2,t,detected,0,stream ld slag SYN-Y2: REVIEW (-72424.17 %)
+SYNTHETIC,swapped_streams,25,ld_slag_metal_recovery,ld slag,in,SYN-Y2,27343.2,t,detected,0,stream ld slag SYN-Y2: REVIEW (29.38 %); stream mill scale SYN-Y2: REVIEW (-62.88 %)
+SYNTHETIC,deleted_flow,25,ld_slag_metal_recovery,ld slag,in,SYN-Y2,27343.2,t,detected,0,stream ld slag SYN-Y2: REVIEW (73.25 %)
+SYNTHETIC,doubled_flow,26,ld_slag_aggregate,ld slag,in,SYN-Y2,10089.4,t,detected,0,stream ld slag SYN-Y2: REVIEW (-26.0 %)
+SYNTHETIC,unit_slip_x1000,26,ld_slag_aggregate,ld slag,in,SYN-Y2,10089.4,t,detected,0,stream ld slag SYN-Y2: REVIEW (-26723.41 %)
+SYNTHETIC,swapped_streams,26,ld_slag_aggregate,ld slag,in,SYN-Y2,10089.4,t,detected,0,stream ld slag SYN-Y2: REVIEW (-16.36 %); stream mill scale SYN-Y2: REVIEW (39.9 %)
+SYNTHETIC,deleted_flow,26,ld_slag_aggregate,ld slag,in,SYN-Y2,10089.4,t,detected,0,stream ld slag SYN-Y2: REVIEW (27.5 %)
+SYNTHETIC,doubled_flow,27,bof_slag,ld slag,out,SYN-Y3,33491.9,t,detected,0,stream ld slag SYN-Y3: REVIEW (50.17 %)
+SYNTHETIC,unit_slip_x1000,27,bof_slag,ld slag,out,SYN-Y3,33491.9,t,detected,0,stream ld slag SYN-Y3: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,27,bof_slag,ld slag,out,SYN-Y3,33491.9,t,detected,0,stream ld slag SYN-Y3: REVIEW (-96.36 %); stream mill scale SYN-Y3: REVIEW (49.82 %)
+SYNTHETIC,deleted_flow,27,bof_slag,ld slag,out,SYN-Y3,33491.9,t,detected,0,unexplained input ld slag SYN-Y3
+SYNTHETIC,doubled_flow,28,ld_slag_metal_recovery,ld slag,in,SYN-Y3,25290.6,t,detected,0,stream ld slag SYN-Y3: REVIEW (-75.17 %)
+SYNTHETIC,unit_slip_x1000,28,ld_slag_metal_recovery,ld slag,in,SYN-Y3,25290.6,t,detected,0,stream ld slag SYN-Y3: REVIEW (-75436.73 %)
+SYNTHETIC,swapped_streams,28,ld_slag_metal_recovery,ld slag,in,SYN-Y3,25290.6,t,detected,0,stream ld slag SYN-Y3: REVIEW (25.68 %); stream mill scale SYN-Y3: REVIEW (-48.79 %)
+SYNTHETIC,deleted_flow,28,ld_slag_metal_recovery,ld slag,in,SYN-Y3,25290.6,t,detected,0,stream ld slag SYN-Y3: REVIEW (75.86 %)
+SYNTHETIC,doubled_flow,29,ld_slag_aggregate,ld slag,in,SYN-Y3,8085.4,t,detected,0,stream ld slag SYN-Y3: REVIEW (-23.8 %)
+SYNTHETIC,unit_slip_x1000,29,ld_slag_aggregate,ld slag,in,SYN-Y3,8085.4,t,detected,0,stream ld slag SYN-Y3: REVIEW (-24116.87 %)
+SYNTHETIC,swapped_streams,29,ld_slag_aggregate,ld slag,in,SYN-Y3,8085.4,t,detected,0,stream ld slag SYN-Y3: REVIEW (-25.69 %); stream mill scale SYN-Y3: REVIEW (52.43 %)
+SYNTHETIC,deleted_flow,29,ld_slag_aggregate,ld slag,in,SYN-Y3,8085.4,t,detected,0,stream ld slag SYN-Y3: REVIEW (24.49 %)
+SYNTHETIC,doubled_flow,30,bof_slag,ld slag,out,SYN-Y4,34646.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,30,bof_slag,ld slag,out,SYN-Y4,34646.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,30,bof_slag,ld slag,out,SYN-Y4,34646.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,30,bof_slag,ld slag,out,SYN-Y4,34646.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,31,ld_slag_metal_recovery,ld slag,in,SYN-Y4,12326.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,31,ld_slag_metal_recovery,ld slag,in,SYN-Y4,12326.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,31,ld_slag_metal_recovery,ld slag,in,SYN-Y4,12326.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,31,ld_slag_metal_recovery,ld slag,in,SYN-Y4,12326.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,32,ld_slag_aggregate,ld slag,in,SYN-Y4,21329.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,32,ld_slag_aggregate,ld slag,in,SYN-Y4,21329.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,32,ld_slag_aggregate,ld slag,in,SYN-Y4,21329.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,32,ld_slag_aggregate,ld slag,in,SYN-Y4,21329.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,33,bof_slag,ld slag,out,SYN-Y5,36002.9,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,33,bof_slag,ld slag,out,SYN-Y5,36002.9,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,33,bof_slag,ld slag,out,SYN-Y5,36002.9,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,33,bof_slag,ld slag,out,SYN-Y5,36002.9,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,34,ld_slag_metal_recovery,ld slag,in,SYN-Y5,16303.9,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,34,ld_slag_metal_recovery,ld slag,in,SYN-Y5,16303.9,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,34,ld_slag_metal_recovery,ld slag,in,SYN-Y5,16303.9,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,34,ld_slag_metal_recovery,ld slag,in,SYN-Y5,16303.9,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,35,ld_slag_aggregate,ld slag,in,SYN-Y5,18404.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,35,ld_slag_aggregate,ld slag,in,SYN-Y5,18404.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,35,ld_slag_aggregate,ld slag,in,SYN-Y5,18404.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,35,ld_slag_aggregate,ld slag,in,SYN-Y5,18404.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,36,bof_slag,crude steel,out,SYN-Y1,163862.0,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,36,bof_slag,crude steel,out,SYN-Y1,163862.0,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,36,bof_slag,crude steel,out,SYN-Y1,163862.0,t,detected,0,stream gcp sludge SYN-Y1: REVIEW (31.54 %)
+SYNTHETIC,deleted_flow,36,bof_slag,crude steel,out,SYN-Y1,163862.0,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,37,bof_slag,crude steel,out,SYN-Y2,170320.8,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,37,bof_slag,crude steel,out,SYN-Y2,170320.8,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,37,bof_slag,crude steel,out,SYN-Y2,170320.8,t,detected,0,stream gcp sludge SYN-Y2: REVIEW (26.42 %)
+SYNTHETIC,deleted_flow,37,bof_slag,crude steel,out,SYN-Y2,170320.8,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,38,bof_slag,crude steel,out,SYN-Y3,149938.6,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,38,bof_slag,crude steel,out,SYN-Y3,149938.6,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,38,bof_slag,crude steel,out,SYN-Y3,149938.6,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,38,bof_slag,crude steel,out,SYN-Y3,149938.6,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,39,bof_slag,crude steel,out,SYN-Y4,171282.6,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,39,bof_slag,crude steel,out,SYN-Y4,171282.6,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,39,bof_slag,crude steel,out,SYN-Y4,171282.6,t,detected,0,stream gcp sludge SYN-Y4: REVIEW (30.85 %)
+SYNTHETIC,deleted_flow,39,bof_slag,crude steel,out,SYN-Y4,171282.6,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,40,bof_slag,crude steel,out,SYN-Y5,165718.0,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,40,bof_slag,crude steel,out,SYN-Y5,165718.0,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,40,bof_slag,crude steel,out,SYN-Y5,165718.0,t,detected,0,stream gcp sludge SYN-Y5: REVIEW (27.59 %)
+SYNTHETIC,deleted_flow,40,bof_slag,crude steel,out,SYN-Y5,165718.0,t,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,41,dust_sludge,gcp sludge,out,SYN-Y1,112735.9,t,detected,0,stream gcp sludge SYN-Y1: REVIEW (50.25 %)
+SYNTHETIC,unit_slip_x1000,41,dust_sludge,gcp sludge,out,SYN-Y1,112735.9,t,detected,0,stream gcp sludge SYN-Y1: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,41,dust_sludge,gcp sludge,out,SYN-Y1,112735.9,t,detected,0,stream gcp sludge SYN-Y1: REVIEW (-74.62 %)
+SYNTHETIC,deleted_flow,41,dust_sludge,gcp sludge,out,SYN-Y1,112735.9,t,detected,0,unexplained input gcp sludge SYN-Y1
+SYNTHETIC,doubled_flow,42,dust_to_sinter,gcp sludge,in,SYN-Y1,111454.2,t,detected,0,stream gcp sludge SYN-Y1: REVIEW (-98.37 %)
+SYNTHETIC,unit_slip_x1000,42,dust_to_sinter,gcp sludge,in,SYN-Y1,111454.2,t,detected,0,stream gcp sludge SYN-Y1: REVIEW (-98763.74 %)
+SYNTHETIC,swapped_streams,42,dust_to_sinter,gcp sludge,in,SYN-Y1,111454.2,t,detected,0,stream gcp sludge SYN-Y1: REVIEW (-469.97 %); stream internal scrap SYN-Y1: REVIEW (82.9 %)
+SYNTHETIC,deleted_flow,42,dust_to_sinter,gcp sludge,in,SYN-Y1,111454.2,t,detected,0,stream gcp sludge SYN-Y1: REVIEW (99.36 %)
+SYNTHETIC,doubled_flow,43,dust_to_pellet,gcp sludge,in,SYN-Y1,724.8,t,missed,0,gap after injection within tolerance: gcp sludge SYN-Y1 -0.15 %
+SYNTHETIC,unit_slip_x1000,43,dust_to_pellet,gcp sludge,in,SYN-Y1,724.8,t,detected,0,stream gcp sludge SYN-Y1: REVIEW (-641.78 %)
+SYNTHETIC,swapped_streams,43,dust_to_pellet,gcp sludge,in,SYN-Y1,724.8,t,detected,0,stream gcp sludge SYN-Y1: REVIEW (-568.19 %); stream internal scrap SYN-Y1: REVIEW (99.89 %)
+SYNTHETIC,deleted_flow,43,dust_to_pellet,gcp sludge,in,SYN-Y1,724.8,t,missed,0,gap after injection within tolerance: gcp sludge SYN-Y1 1.14 %
+SYNTHETIC,doubled_flow,44,dust_sludge,gcp sludge,out,SYN-Y2,127513.7,t,detected,0,stream gcp sludge SYN-Y2: REVIEW (50.86 %)
+SYNTHETIC,unit_slip_x1000,44,dust_sludge,gcp sludge,out,SYN-Y2,127513.7,t,detected,0,stream gcp sludge SYN-Y2: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,44,dust_sludge,gcp sludge,out,SYN-Y2,127513.7,t,detected,0,stream gcp sludge SYN-Y2: REVIEW (-109.16 %)
+SYNTHETIC,deleted_flow,44,dust_sludge,gcp sludge,out,SYN-Y2,127513.7,t,detected,0,unexplained input gcp sludge SYN-Y2
+SYNTHETIC,doubled_flow,45,dust_to_sinter,gcp sludge,in,SYN-Y2,21289.4,t,detected,0,stream gcp sludge SYN-Y2: REVIEW (-14.97 %)
+SYNTHETIC,unit_slip_x1000,45,dust_to_sinter,gcp sludge,in,SYN-Y2,21289.4,t,detected,0,stream gcp sludge SYN-Y2: REVIEW (-16677.36 %)
+SYNTHETIC,swapped_streams,45,dust_to_sinter,gcp sludge,in,SYN-Y2,21289.4,t,detected,0,stream gcp sludge SYN-Y2: REVIEW (-410.39 %); stream internal scrap SYN-Y2: REVIEW (96.14 %)
+SYNTHETIC,deleted_flow,45,dust_to_sinter,gcp sludge,in,SYN-Y2,21289.4,t,detected,0,stream gcp sludge SYN-Y2: REVIEW (18.42 %)
+SYNTHETIC,doubled_flow,46,dust_to_pellet,gcp sludge,in,SYN-Y2,104027.6,t,detected,0,stream gcp sludge SYN-Y2: REVIEW (-79.86 %)
+SYNTHETIC,unit_slip_x1000,46,dust_to_pellet,gcp sludge,in,SYN-Y2,104027.6,t,detected,0,stream gcp sludge SYN-Y2: REVIEW (-81498.2 %)
+SYNTHETIC,swapped_streams,46,dust_to_pellet,gcp sludge,in,SYN-Y2,104027.6,t,detected,0,stream gcp sludge SYN-Y2: REVIEW (-345.51 %); stream internal scrap SYN-Y2: REVIEW (81.16 %)
+SYNTHETIC,deleted_flow,46,dust_to_pellet,gcp sludge,in,SYN-Y2,104027.6,t,detected,0,stream gcp sludge SYN-Y2: REVIEW (83.3 %)
+SYNTHETIC,doubled_flow,47,dust_sludge,gcp sludge,out,SYN-Y3,121835.3,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,47,dust_sludge,gcp sludge,out,SYN-Y3,121835.3,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,47,dust_sludge,gcp sludge,out,SYN-Y3,121835.3,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,47,dust_sludge,gcp sludge,out,SYN-Y3,121835.3,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,48,dust_to_sinter,gcp sludge,in,SYN-Y3,37297.3,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,48,dust_to_sinter,gcp sludge,in,SYN-Y3,37297.3,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,48,dust_to_sinter,gcp sludge,in,SYN-Y3,37297.3,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,48,dust_to_sinter,gcp sludge,in,SYN-Y3,37297.3,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,49,dust_to_pellet,gcp sludge,in,SYN-Y3,80945.2,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,49,dust_to_pellet,gcp sludge,in,SYN-Y3,80945.2,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,49,dust_to_pellet,gcp sludge,in,SYN-Y3,80945.2,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,49,dust_to_pellet,gcp sludge,in,SYN-Y3,80945.2,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,50,dust_sludge,gcp sludge,out,SYN-Y4,119406.9,t,detected,0,stream gcp sludge SYN-Y4: REVIEW (50.4 %)
+SYNTHETIC,unit_slip_x1000,50,dust_sludge,gcp sludge,out,SYN-Y4,119406.9,t,detected,0,stream gcp sludge SYN-Y4: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,50,dust_sludge,gcp sludge,out,SYN-Y4,119406.9,t,detected,0,stream gcp sludge SYN-Y4: REVIEW (-80.86 %)
+SYNTHETIC,deleted_flow,50,dust_sludge,gcp sludge,out,SYN-Y4,119406.9,t,detected,0,unexplained input gcp sludge SYN-Y4
+SYNTHETIC,doubled_flow,51,dust_to_sinter,gcp sludge,in,SYN-Y4,71082.1,t,detected,0,stream gcp sludge SYN-Y4: REVIEW (-58.72 %)
+SYNTHETIC,unit_slip_x1000,51,dust_to_sinter,gcp sludge,in,SYN-Y4,71082.1,t,detected,0,stream gcp sludge SYN-Y4: REVIEW (-59468.97 %)
+SYNTHETIC,swapped_streams,51,dust_to_sinter,gcp sludge,in,SYN-Y4,71082.1,t,detected,0,stream gcp sludge SYN-Y4: REVIEW (-400.01 %); stream internal scrap SYN-Y4: REVIEW (87.09 %)
+SYNTHETIC,deleted_flow,51,dust_to_sinter,gcp sludge,in,SYN-Y4,71082.1,t,detected,0,stream gcp sludge SYN-Y4: REVIEW (60.34 %)
+SYNTHETIC,doubled_flow,52,dust_to_pellet,gcp sludge,in,SYN-Y4,47362.1,t,detected,0,stream gcp sludge SYN-Y4: REVIEW (-38.86 %)
+SYNTHETIC,unit_slip_x1000,52,dust_to_pellet,gcp sludge,in,SYN-Y4,47362.1,t,detected,0,stream gcp sludge SYN-Y4: REVIEW (-39623.99 %)
+SYNTHETIC,swapped_streams,52,dust_to_pellet,gcp sludge,in,SYN-Y4,47362.1,t,detected,0,stream gcp sludge SYN-Y4: REVIEW (-419.87 %); stream internal scrap SYN-Y4: REVIEW (91.4 %)
+SYNTHETIC,deleted_flow,52,dust_to_pellet,gcp sludge,in,SYN-Y4,47362.1,t,detected,0,stream gcp sludge SYN-Y4: REVIEW (40.47 %)
+SYNTHETIC,doubled_flow,53,dust_sludge,gcp sludge,out,SYN-Y5,122184.9,t,detected,0,stream gcp sludge SYN-Y5: REVIEW (50.9 %)
+SYNTHETIC,unit_slip_x1000,53,dust_sludge,gcp sludge,out,SYN-Y5,122184.9,t,detected,0,stream gcp sludge SYN-Y5: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,53,dust_sludge,gcp sludge,out,SYN-Y5,122184.9,t,detected,0,stream gcp sludge SYN-Y5: REVIEW (-110.7 %)
+SYNTHETIC,deleted_flow,53,dust_sludge,gcp sludge,out,SYN-Y5,122184.9,t,detected,0,unexplained input gcp sludge SYN-Y5
+SYNTHETIC,doubled_flow,54,dust_to_sinter,gcp sludge,in,SYN-Y5,65385.1,t,detected,0,stream gcp sludge SYN-Y5: REVIEW (-51.72 %)
+SYNTHETIC,unit_slip_x1000,54,dust_to_sinter,gcp sludge,in,SYN-Y5,65385.1,t,detected,0,stream gcp sludge SYN-Y5: REVIEW (-53457.93 %)
+SYNTHETIC,swapped_streams,54,dust_to_sinter,gcp sludge,in,SYN-Y5,65385.1,t,detected,0,stream gcp sludge SYN-Y5: REVIEW (-452.17 %); stream internal scrap SYN-Y5: REVIEW (89.52 %)
+SYNTHETIC,deleted_flow,54,dust_to_sinter,gcp sludge,in,SYN-Y5,65385.1,t,detected,0,stream gcp sludge SYN-Y5: REVIEW (55.31 %)
+SYNTHETIC,doubled_flow,55,dust_to_pellet,gcp sludge,in,SYN-Y5,54604.5,t,detected,0,stream gcp sludge SYN-Y5: REVIEW (-42.89 %)
+SYNTHETIC,unit_slip_x1000,55,dust_to_pellet,gcp sludge,in,SYN-Y5,54604.5,t,detected,0,stream gcp sludge SYN-Y5: REVIEW (-44643.57 %)
+SYNTHETIC,swapped_streams,55,dust_to_pellet,gcp sludge,in,SYN-Y5,54604.5,t,detected,0,stream gcp sludge SYN-Y5: REVIEW (-460.99 %); stream internal scrap SYN-Y5: REVIEW (91.24 %)
+SYNTHETIC,deleted_flow,55,dust_to_pellet,gcp sludge,in,SYN-Y5,54604.5,t,detected,0,stream gcp sludge SYN-Y5: REVIEW (46.49 %)
+SYNTHETIC,doubled_flow,56,mill_scale,mill scale,out,SYN-Y1,17090.0,t,detected,0,stream mill scale SYN-Y1: REVIEW (50.02 %)
+SYNTHETIC,unit_slip_x1000,56,mill_scale,mill scale,out,SYN-Y1,17090.0,t,detected,0,stream mill scale SYN-Y1: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,56,mill_scale,mill scale,out,SYN-Y1,17090.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,56,mill_scale,mill scale,out,SYN-Y1,17090.0,t,detected,0,unexplained input mill scale SYN-Y1
+SYNTHETIC,doubled_flow,57,scale_to_sinter,mill scale,in,SYN-Y1,17082.4,t,detected,0,stream mill scale SYN-Y1: REVIEW (-99.91 %)
+SYNTHETIC,unit_slip_x1000,57,scale_to_sinter,mill scale,in,SYN-Y1,17082.4,t,detected,0,stream mill scale SYN-Y1: REVIEW (-99855.53 %)
+SYNTHETIC,swapped_streams,57,scale_to_sinter,mill scale,in,SYN-Y1,17082.4,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,57,scale_to_sinter,mill scale,in,SYN-Y1,17082.4,t,missed,0,the covering check disappeared and nothing else flagged
+SYNTHETIC,doubled_flow,58,mill_scale,mill scale,out,SYN-Y2,16787.4,t,detected,0,stream mill scale SYN-Y2: REVIEW (50.72 %)
+SYNTHETIC,unit_slip_x1000,58,mill_scale,mill scale,out,SYN-Y2,16787.4,t,detected,0,stream mill scale SYN-Y2: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,58,mill_scale,mill scale,out,SYN-Y2,16787.4,t,detected,0,stream mill scale SYN-Y2: REVIEW (88.61 %); stream spent pickle liquor SYN-Y2: REVIEW (-757.05 %)
+SYNTHETIC,deleted_flow,58,mill_scale,mill scale,out,SYN-Y2,16787.4,t,detected,0,unexplained input mill scale SYN-Y2
+SYNTHETIC,doubled_flow,59,scale_to_sinter,mill scale,in,SYN-Y2,16544.2,t,detected,0,stream mill scale SYN-Y2: REVIEW (-97.1 %)
+SYNTHETIC,unit_slip_x1000,59,scale_to_sinter,mill scale,in,SYN-Y2,16544.2,t,detected,0,stream mill scale SYN-Y2: REVIEW (-98451.29 %)
+SYNTHETIC,swapped_streams,59,scale_to_sinter,mill scale,in,SYN-Y2,16544.2,t,detected,0,stream mill scale SYN-Y2: REVIEW (8.95 %)
+SYNTHETIC,deleted_flow,59,scale_to_sinter,mill scale,in,SYN-Y2,16544.2,t,missed,0,the covering check disappeared and nothing else flagged
+SYNTHETIC,doubled_flow,60,mill_scale,mill scale,out,SYN-Y3,16997.1,t,detected,0,stream mill scale SYN-Y3: REVIEW (50.56 %)
+SYNTHETIC,unit_slip_x1000,60,mill_scale,mill scale,out,SYN-Y3,16997.1,t,detected,0,stream mill scale SYN-Y3: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,60,mill_scale,mill scale,out,SYN-Y3,16997.1,t,detected,0,stream mill scale SYN-Y3: REVIEW (88.73 %); stream spent pickle liquor SYN-Y3: REVIEW (-760.29 %)
+SYNTHETIC,deleted_flow,60,mill_scale,mill scale,out,SYN-Y3,16997.1,t,detected,0,unexplained input mill scale SYN-Y3
+SYNTHETIC,doubled_flow,61,scale_to_sinter,mill scale,in,SYN-Y3,16805.3,t,detected,0,stream mill scale SYN-Y3: REVIEW (-97.74 %)
+SYNTHETIC,unit_slip_x1000,61,scale_to_sinter,mill scale,in,SYN-Y3,16805.3,t,detected,0,stream mill scale SYN-Y3: REVIEW (-98771.57 %)
+SYNTHETIC,swapped_streams,61,scale_to_sinter,mill scale,in,SYN-Y3,16805.3,t,detected,0,stream mill scale SYN-Y3: REVIEW (-108.0 %); stream spent pickle liquor SYN-Y3: REVIEW (14.35 %)
+SYNTHETIC,deleted_flow,61,scale_to_sinter,mill scale,in,SYN-Y3,16805.3,t,missed,0,the covering check disappeared and nothing else flagged
+SYNTHETIC,doubled_flow,62,mill_scale,mill scale,out,SYN-Y4,15214.8,t,detected,0,stream mill scale SYN-Y4: REVIEW (50.39 %)
+SYNTHETIC,unit_slip_x1000,62,mill_scale,mill scale,out,SYN-Y4,15214.8,t,detected,0,stream mill scale SYN-Y4: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,62,mill_scale,mill scale,out,SYN-Y4,15214.8,t,detected,0,stream mill scale SYN-Y4: REVIEW (89.28 %); stream spent pickle liquor SYN-Y4: REVIEW (-813.23 %)
+SYNTHETIC,deleted_flow,62,mill_scale,mill scale,out,SYN-Y4,15214.8,t,detected,0,unexplained input mill scale SYN-Y4
+SYNTHETIC,doubled_flow,63,scale_to_sinter,mill scale,in,SYN-Y4,15096.5,t,detected,0,stream mill scale SYN-Y4: REVIEW (-98.44 %)
+SYNTHETIC,unit_slip_x1000,63,scale_to_sinter,mill scale,in,SYN-Y4,15096.5,t,detected,0,stream mill scale SYN-Y4: REVIEW (-99122.47 %)
+SYNTHETIC,swapped_streams,63,scale_to_sinter,mill scale,in,SYN-Y4,15096.5,t,detected,0,stream mill scale SYN-Y4: REVIEW (-138.56 %); stream spent pickle liquor SYN-Y4: REVIEW (16.41 %)
+SYNTHETIC,deleted_flow,63,scale_to_sinter,mill scale,in,SYN-Y4,15096.5,t,missed,0,the covering check disappeared and nothing else flagged
+SYNTHETIC,doubled_flow,64,mill_scale,mill scale,out,SYN-Y5,16222.3,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,64,mill_scale,mill scale,out,SYN-Y5,16222.3,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,64,mill_scale,mill scale,out,SYN-Y5,16222.3,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,64,mill_scale,mill scale,out,SYN-Y5,16222.3,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,65,scale_to_sinter,mill scale,in,SYN-Y5,15575.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,65,scale_to_sinter,mill scale,in,SYN-Y5,15575.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,65,scale_to_sinter,mill scale,in,SYN-Y5,15575.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,65,scale_to_sinter,mill scale,in,SYN-Y5,15575.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,66,internal_scrap,internal scrap,out,SYN-Y1,651952.0,t,detected,0,stream internal scrap SYN-Y1: REVIEW (50.78 %)
+SYNTHETIC,unit_slip_x1000,66,internal_scrap,internal scrap,out,SYN-Y1,651952.0,t,detected,0,stream internal scrap SYN-Y1: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,66,internal_scrap,internal scrap,out,SYN-Y1,651952.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,66,internal_scrap,internal scrap,out,SYN-Y1,651952.0,t,detected,0,unexplained input internal scrap SYN-Y1
+SYNTHETIC,doubled_flow,67,scrap_to_bof,internal scrap,in,SYN-Y1,641837.9,t,detected,0,stream internal scrap SYN-Y1: REVIEW (-96.9 %)
+SYNTHETIC,unit_slip_x1000,67,scrap_to_bof,internal scrap,in,SYN-Y1,641837.9,t,detected,0,stream internal scrap SYN-Y1: REVIEW (-98348.64 %)
+SYNTHETIC,swapped_streams,67,scrap_to_bof,internal scrap,in,SYN-Y1,641837.9,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,67,scrap_to_bof,internal scrap,in,SYN-Y1,641837.9,t,missed,0,the covering check disappeared and nothing else flagged
+SYNTHETIC,doubled_flow,68,internal_scrap,internal scrap,out,SYN-Y2,552111.8,t,detected,0,stream internal scrap SYN-Y2: REVIEW (50.48 %)
+SYNTHETIC,unit_slip_x1000,68,internal_scrap,internal scrap,out,SYN-Y2,552111.8,t,detected,0,stream internal scrap SYN-Y2: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,68,internal_scrap,internal scrap,out,SYN-Y2,552111.8,t,detected,0,stream internal scrap SYN-Y2: REVIEW (-1349.76 %); stream ld slag SYN-Y2: REVIEW (93.22 %)
+SYNTHETIC,deleted_flow,68,internal_scrap,internal scrap,out,SYN-Y2,552111.8,t,detected,0,unexplained input internal scrap SYN-Y2
+SYNTHETIC,doubled_flow,69,scrap_to_bof,internal scrap,in,SYN-Y2,546793.1,t,detected,0,stream internal scrap SYN-Y2: REVIEW (-98.07 %)
+SYNTHETIC,unit_slip_x1000,69,scrap_to_bof,internal scrap,in,SYN-Y2,546793.1,t,detected,0,stream internal scrap SYN-Y2: REVIEW (-98936.66 %)
+SYNTHETIC,swapped_streams,69,scrap_to_bof,internal scrap,in,SYN-Y2,546793.1,t,detected,0,stream internal scrap SYN-Y2: REVIEW (95.05 %); stream ld slag SYN-Y2: REVIEW (-1376.51 %)
+SYNTHETIC,deleted_flow,69,scrap_to_bof,internal scrap,in,SYN-Y2,546793.1,t,missed,0,the covering check disappeared and nothing else flagged
+SYNTHETIC,doubled_flow,70,internal_scrap,internal scrap,out,SYN-Y3,652189.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,70,internal_scrap,internal scrap,out,SYN-Y3,652189.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,70,internal_scrap,internal scrap,out,SYN-Y3,652189.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,70,internal_scrap,internal scrap,out,SYN-Y3,652189.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,71,scrap_to_bof,internal scrap,in,SYN-Y3,635660.8,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,71,scrap_to_bof,internal scrap,in,SYN-Y3,635660.8,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,71,scrap_to_bof,internal scrap,in,SYN-Y3,635660.8,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,71,scrap_to_bof,internal scrap,in,SYN-Y3,635660.8,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,72,internal_scrap,internal scrap,out,SYN-Y4,550689.8,t,detected,0,stream internal scrap SYN-Y4: REVIEW (50.09 %)
+SYNTHETIC,unit_slip_x1000,72,internal_scrap,internal scrap,out,SYN-Y4,550689.8,t,detected,0,stream internal scrap SYN-Y4: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,72,internal_scrap,internal scrap,out,SYN-Y4,550689.8,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,72,internal_scrap,internal scrap,out,SYN-Y4,550689.8,t,detected,0,unexplained input internal scrap SYN-Y4
+SYNTHETIC,doubled_flow,73,scrap_to_bof,internal scrap,in,SYN-Y4,549680.5,t,detected,0,stream internal scrap SYN-Y4: REVIEW (-99.63 %)
+SYNTHETIC,unit_slip_x1000,73,scrap_to_bof,internal scrap,in,SYN-Y4,549680.5,t,detected,0,stream internal scrap SYN-Y4: REVIEW (-99716.72 %)
+SYNTHETIC,swapped_streams,73,scrap_to_bof,internal scrap,in,SYN-Y4,549680.5,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,73,scrap_to_bof,internal scrap,in,SYN-Y4,549680.5,t,missed,0,the covering check disappeared and nothing else flagged
+SYNTHETIC,doubled_flow,74,internal_scrap,internal scrap,out,SYN-Y5,623675.8,t,detected,0,stream internal scrap SYN-Y5: REVIEW (50.29 %)
+SYNTHETIC,unit_slip_x1000,74,internal_scrap,internal scrap,out,SYN-Y5,623675.8,t,detected,0,stream internal scrap SYN-Y5: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,74,internal_scrap,internal scrap,out,SYN-Y5,623675.8,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,74,internal_scrap,internal scrap,out,SYN-Y5,623675.8,t,detected,0,unexplained input internal scrap SYN-Y5
+SYNTHETIC,doubled_flow,75,scrap_to_bof,internal scrap,in,SYN-Y5,620064.9,t,detected,0,stream internal scrap SYN-Y5: REVIEW (-98.84 %)
+SYNTHETIC,unit_slip_x1000,75,scrap_to_bof,internal scrap,in,SYN-Y5,620064.9,t,detected,0,stream internal scrap SYN-Y5: REVIEW (-99321.03 %)
+SYNTHETIC,swapped_streams,75,scrap_to_bof,internal scrap,in,SYN-Y5,620064.9,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,75,scrap_to_bof,internal scrap,in,SYN-Y5,620064.9,t,missed,0,the covering check disappeared and nothing else flagged
+SYNTHETIC,doubled_flow,76,byproduct_gases,bf gas,out,SYN-Y1,246918.4,GJ,detected,0,stream bf gas SYN-Y1: REVIEW (50.27 %)
+SYNTHETIC,unit_slip_x1000,76,byproduct_gases,bf gas,out,SYN-Y1,246918.4,GJ,detected,0,stream bf gas SYN-Y1: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,76,byproduct_gases,bf gas,out,SYN-Y1,246918.4,GJ,detected,0,stream bf gas SYN-Y1: REVIEW (-46.11 %)
+SYNTHETIC,deleted_flow,76,byproduct_gases,bf gas,out,SYN-Y1,246918.4,GJ,detected,0,unexplained input bf gas SYN-Y1
+SYNTHETIC,doubled_flow,77,gas_to_power,bf gas,in,SYN-Y1,128765.0,GJ,detected,0,stream bf gas SYN-Y1: REVIEW (-51.6 %)
+SYNTHETIC,unit_slip_x1000,77,gas_to_power,bf gas,in,SYN-Y1,128765.0,GJ,detected,0,stream bf gas SYN-Y1: REVIEW (-52096.11 %)
+SYNTHETIC,swapped_streams,77,gas_to_power,bf gas,in,SYN-Y1,128765.0,GJ,detected,0,stream bf gas SYN-Y1: REVIEW (-3531.15 %); stream waste heat SYN-Y1: REVIEW (98.56 %)
+SYNTHETIC,deleted_flow,77,gas_to_power,bf gas,in,SYN-Y1,128765.0,GJ,detected,0,stream bf gas SYN-Y1: REVIEW (52.7 %)
+SYNTHETIC,doubled_flow,78,gas_to_reheating,bf gas,in,SYN-Y1,116798.5,GJ,detected,0,stream bf gas SYN-Y1: REVIEW (-46.75 %)
+SYNTHETIC,unit_slip_x1000,78,gas_to_reheating,bf gas,in,SYN-Y1,116798.5,GJ,detected,0,stream bf gas SYN-Y1: REVIEW (-47254.62 %)
+SYNTHETIC,swapped_streams,78,gas_to_reheating,bf gas,in,SYN-Y1,116798.5,GJ,detected,0,stream bf gas SYN-Y1: REVIEW (-3536.0 %); stream waste heat SYN-Y1: REVIEW (98.69 %)
+SYNTHETIC,deleted_flow,78,gas_to_reheating,bf gas,in,SYN-Y1,116798.5,GJ,detected,0,stream bf gas SYN-Y1: REVIEW (47.85 %)
+SYNTHETIC,doubled_flow,79,byproduct_gases,bf gas,out,SYN-Y2,240525.8,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,79,byproduct_gases,bf gas,out,SYN-Y2,240525.8,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,79,byproduct_gases,bf gas,out,SYN-Y2,240525.8,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,79,byproduct_gases,bf gas,out,SYN-Y2,240525.8,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,80,gas_to_power,bf gas,in,SYN-Y2,155439.6,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,80,gas_to_power,bf gas,in,SYN-Y2,155439.6,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,80,gas_to_power,bf gas,in,SYN-Y2,155439.6,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,80,gas_to_power,bf gas,in,SYN-Y2,155439.6,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,81,gas_to_reheating,bf gas,in,SYN-Y2,76556.3,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,81,gas_to_reheating,bf gas,in,SYN-Y2,76556.3,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,81,gas_to_reheating,bf gas,in,SYN-Y2,76556.3,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,81,gas_to_reheating,bf gas,in,SYN-Y2,76556.3,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,82,byproduct_gases,bf gas,out,SYN-Y3,217476.4,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,82,byproduct_gases,bf gas,out,SYN-Y3,217476.4,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,82,byproduct_gases,bf gas,out,SYN-Y3,217476.4,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,82,byproduct_gases,bf gas,out,SYN-Y3,217476.4,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,83,gas_to_power,bf gas,in,SYN-Y3,83813.6,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,83,gas_to_power,bf gas,in,SYN-Y3,83813.6,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,83,gas_to_power,bf gas,in,SYN-Y3,83813.6,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,83,gas_to_power,bf gas,in,SYN-Y3,83813.6,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,84,gas_to_reheating,bf gas,in,SYN-Y3,125690.6,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,84,gas_to_reheating,bf gas,in,SYN-Y3,125690.6,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,84,gas_to_reheating,bf gas,in,SYN-Y3,125690.6,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,84,gas_to_reheating,bf gas,in,SYN-Y3,125690.6,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,85,byproduct_gases,bf gas,out,SYN-Y4,238401.6,GJ,detected,0,stream bf gas SYN-Y4: REVIEW (50.4 %)
+SYNTHETIC,unit_slip_x1000,85,byproduct_gases,bf gas,out,SYN-Y4,238401.6,GJ,detected,0,stream bf gas SYN-Y4: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,85,byproduct_gases,bf gas,out,SYN-Y4,238401.6,GJ,detected,0,stream bf gas SYN-Y4: REVIEW (-24.99 %)
+SYNTHETIC,deleted_flow,85,byproduct_gases,bf gas,out,SYN-Y4,238401.6,GJ,detected,0,unexplained input bf gas SYN-Y4
+SYNTHETIC,doubled_flow,86,gas_to_power,bf gas,in,SYN-Y4,31129.0,GJ,detected,0,stream bf gas SYN-Y4: REVIEW (-12.26 %)
+SYNTHETIC,unit_slip_x1000,86,gas_to_power,bf gas,in,SYN-Y4,31129.0,GJ,detected,0,stream bf gas SYN-Y4: REVIEW (-13043.52 %)
+SYNTHETIC,swapped_streams,86,gas_to_power,bf gas,in,SYN-Y4,31129.0,GJ,detected,0,stream bf gas SYN-Y4: REVIEW (-3256.63 %); stream waste heat SYN-Y4: REVIEW (99.61 %)
+SYNTHETIC,deleted_flow,86,gas_to_power,bf gas,in,SYN-Y4,31129.0,GJ,detected,0,stream bf gas SYN-Y4: REVIEW (13.86 %)
+SYNTHETIC,doubled_flow,87,gas_to_reheating,bf gas,in,SYN-Y4,205366.7,GJ,detected,0,stream bf gas SYN-Y4: REVIEW (-85.34 %)
+SYNTHETIC,unit_slip_x1000,87,gas_to_reheating,bf gas,in,SYN-Y4,205366.7,GJ,detected,0,stream bf gas SYN-Y4: REVIEW (-86056.23 %)
+SYNTHETIC,swapped_streams,87,gas_to_reheating,bf gas,in,SYN-Y4,205366.7,GJ,detected,0,stream bf gas SYN-Y4: REVIEW (-3183.54 %); stream waste heat SYN-Y4: REVIEW (97.42 %)
+SYNTHETIC,deleted_flow,87,gas_to_reheating,bf gas,in,SYN-Y4,205366.7,GJ,detected,0,stream bf gas SYN-Y4: REVIEW (86.94 %)
+SYNTHETIC,doubled_flow,88,byproduct_gases,bf gas,out,SYN-Y5,227534.1,GJ,detected,0,stream bf gas SYN-Y5: REVIEW (50.28 %)
+SYNTHETIC,unit_slip_x1000,88,byproduct_gases,bf gas,out,SYN-Y5,227534.1,GJ,detected,0,stream bf gas SYN-Y5: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,88,byproduct_gases,bf gas,out,SYN-Y5,227534.1,GJ,detected,0,stream bf gas SYN-Y5: REVIEW (-13.71 %)
+SYNTHETIC,deleted_flow,88,byproduct_gases,bf gas,out,SYN-Y5,227534.1,GJ,detected,0,unexplained input bf gas SYN-Y5
+SYNTHETIC,doubled_flow,89,gas_to_power,bf gas,in,SYN-Y5,147098.0,GJ,detected,0,stream bf gas SYN-Y5: REVIEW (-64.09 %)
+SYNTHETIC,unit_slip_x1000,89,gas_to_power,bf gas,in,SYN-Y5,147098.0,GJ,detected,0,stream bf gas SYN-Y5: REVIEW (-64583.57 %)
+SYNTHETIC,swapped_streams,89,gas_to_power,bf gas,in,SYN-Y5,147098.0,GJ,detected,0,stream bf gas SYN-Y5: REVIEW (-3769.24 %); stream waste heat SYN-Y5: REVIEW (98.33 %)
+SYNTHETIC,deleted_flow,89,gas_to_power,bf gas,in,SYN-Y5,147098.0,GJ,detected,0,stream bf gas SYN-Y5: REVIEW (65.2 %)
+SYNTHETIC,doubled_flow,90,gas_to_reheating,bf gas,in,SYN-Y5,79176.0,GJ,detected,0,stream bf gas SYN-Y5: REVIEW (-34.24 %)
+SYNTHETIC,unit_slip_x1000,90,gas_to_reheating,bf gas,in,SYN-Y5,79176.0,GJ,detected,0,stream bf gas SYN-Y5: REVIEW (-34762.07 %)
+SYNTHETIC,swapped_streams,90,gas_to_reheating,bf gas,in,SYN-Y5,79176.0,GJ,detected,0,stream bf gas SYN-Y5: REVIEW (-3799.09 %); stream waste heat SYN-Y5: REVIEW (99.1 %)
+SYNTHETIC,deleted_flow,90,gas_to_reheating,bf gas,in,SYN-Y5,79176.0,GJ,detected,0,stream bf gas SYN-Y5: REVIEW (35.35 %)
+SYNTHETIC,doubled_flow,91,byproduct_gases,coke oven gas,out,SYN-Y1,168070.8,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,91,byproduct_gases,coke oven gas,out,SYN-Y1,168070.8,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,91,byproduct_gases,coke oven gas,out,SYN-Y1,168070.8,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,deleted_flow,91,byproduct_gases,coke oven gas,out,SYN-Y1,168070.8,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,92,byproduct_gases,coke oven gas,out,SYN-Y2,191038.1,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,92,byproduct_gases,coke oven gas,out,SYN-Y2,191038.1,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,92,byproduct_gases,coke oven gas,out,SYN-Y2,191038.1,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,deleted_flow,92,byproduct_gases,coke oven gas,out,SYN-Y2,191038.1,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,93,byproduct_gases,coke oven gas,out,SYN-Y3,168979.5,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,93,byproduct_gases,coke oven gas,out,SYN-Y3,168979.5,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,93,byproduct_gases,coke oven gas,out,SYN-Y3,168979.5,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,deleted_flow,93,byproduct_gases,coke oven gas,out,SYN-Y3,168979.5,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,94,byproduct_gases,coke oven gas,out,SYN-Y4,189211.4,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,94,byproduct_gases,coke oven gas,out,SYN-Y4,189211.4,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,94,byproduct_gases,coke oven gas,out,SYN-Y4,189211.4,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,deleted_flow,94,byproduct_gases,coke oven gas,out,SYN-Y4,189211.4,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,95,byproduct_gases,coke oven gas,out,SYN-Y5,198998.9,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,95,byproduct_gases,coke oven gas,out,SYN-Y5,198998.9,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,95,byproduct_gases,coke oven gas,out,SYN-Y5,198998.9,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,deleted_flow,95,byproduct_gases,coke oven gas,out,SYN-Y5,198998.9,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,96,byproduct_gases,ld gas,out,SYN-Y1,267300.3,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,96,byproduct_gases,ld gas,out,SYN-Y1,267300.3,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,96,byproduct_gases,ld gas,out,SYN-Y1,267300.3,GJ,detected,0,stream waste heat SYN-Y1: REVIEW (-3210.58 %)
+SYNTHETIC,deleted_flow,96,byproduct_gases,ld gas,out,SYN-Y1,267300.3,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,97,byproduct_gases,ld gas,out,SYN-Y2,262870.1,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,97,byproduct_gases,ld gas,out,SYN-Y2,262870.1,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,97,byproduct_gases,ld gas,out,SYN-Y2,262870.1,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,97,byproduct_gases,ld gas,out,SYN-Y2,262870.1,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,98,byproduct_gases,ld gas,out,SYN-Y3,309564.2,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,98,byproduct_gases,ld gas,out,SYN-Y3,309564.2,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,98,byproduct_gases,ld gas,out,SYN-Y3,309564.2,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,98,byproduct_gases,ld gas,out,SYN-Y3,309564.2,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,99,byproduct_gases,ld gas,out,SYN-Y4,270593.8,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,99,byproduct_gases,ld gas,out,SYN-Y4,270593.8,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,99,byproduct_gases,ld gas,out,SYN-Y4,270593.8,GJ,detected,0,stream waste heat SYN-Y4: REVIEW (-2781.4 %)
+SYNTHETIC,deleted_flow,99,byproduct_gases,ld gas,out,SYN-Y4,270593.8,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,100,byproduct_gases,ld gas,out,SYN-Y5,298310.0,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,100,byproduct_gases,ld gas,out,SYN-Y5,298310.0,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,100,byproduct_gases,ld gas,out,SYN-Y5,298310.0,GJ,detected,0,stream waste heat SYN-Y5: REVIEW (-2824.69 %)
+SYNTHETIC,deleted_flow,100,byproduct_gases,ld gas,out,SYN-Y5,298310.0,GJ,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,101,waste_heat,waste heat,out,SYN-Y1,8919852.7,GJ,detected,0,stream waste heat SYN-Y1: REVIEW (50.4 %)
+SYNTHETIC,unit_slip_x1000,101,waste_heat,waste heat,out,SYN-Y1,8919852.7,GJ,detected,0,stream waste heat SYN-Y1: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,101,waste_heat,waste heat,out,SYN-Y1,8919852.7,GJ,detected,0,stream bf gas SYN-Y1: REVIEW (97.25 %); stream waste heat SYN-Y1: REVIEW (-3483.85 %)
+SYNTHETIC,deleted_flow,101,waste_heat,waste heat,out,SYN-Y1,8919852.7,GJ,detected,0,unexplained input waste heat SYN-Y1
+SYNTHETIC,doubled_flow,102,heat_to_power,waste heat,in,SYN-Y1,8849183.8,GJ,detected,0,stream waste heat SYN-Y1: REVIEW (-98.42 %)
+SYNTHETIC,unit_slip_x1000,102,heat_to_power,waste heat,in,SYN-Y1,8849183.8,GJ,detected,0,stream waste heat SYN-Y1: REVIEW (-99107.73 %)
+SYNTHETIC,swapped_streams,102,heat_to_power,waste heat,in,SYN-Y1,8849183.8,GJ,detected,0,stream bf gas SYN-Y1: REVIEW (-3531.15 %); stream waste heat SYN-Y1: REVIEW (98.56 %)
+SYNTHETIC,deleted_flow,102,heat_to_power,waste heat,in,SYN-Y1,8849183.8,GJ,missed,0,the covering check disappeared and nothing else flagged
+SYNTHETIC,doubled_flow,103,waste_heat,waste heat,out,SYN-Y2,8862379.7,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,103,waste_heat,waste heat,out,SYN-Y2,8862379.7,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,103,waste_heat,waste heat,out,SYN-Y2,8862379.7,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,103,waste_heat,waste heat,out,SYN-Y2,8862379.7,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,104,heat_to_power,waste heat,in,SYN-Y2,8531566.6,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,104,heat_to_power,waste heat,in,SYN-Y2,8531566.6,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,104,heat_to_power,waste heat,in,SYN-Y2,8531566.6,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,104,heat_to_power,waste heat,in,SYN-Y2,8531566.6,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,105,waste_heat,waste heat,out,SYN-Y3,8893978.4,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,105,waste_heat,waste heat,out,SYN-Y3,8893978.4,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,105,waste_heat,waste heat,out,SYN-Y3,8893978.4,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,105,waste_heat,waste heat,out,SYN-Y3,8893978.4,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,106,heat_to_power,waste heat,in,SYN-Y3,8585851.1,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,106,heat_to_power,waste heat,in,SYN-Y3,8585851.1,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,106,heat_to_power,waste heat,in,SYN-Y3,8585851.1,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,106,heat_to_power,waste heat,in,SYN-Y3,8585851.1,GJ,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,107,waste_heat,waste heat,out,SYN-Y4,7952655.4,GJ,detected,0,stream waste heat SYN-Y4: REVIEW (50.98 %)
+SYNTHETIC,unit_slip_x1000,107,waste_heat,waste heat,out,SYN-Y4,7952655.4,GJ,detected,0,stream waste heat SYN-Y4: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,107,waste_heat,waste heat,out,SYN-Y4,7952655.4,GJ,detected,0,stream bf gas SYN-Y4: REVIEW (97.03 %); stream waste heat SYN-Y4: REVIEW (-3170.48 %)
+SYNTHETIC,deleted_flow,107,waste_heat,waste heat,out,SYN-Y4,7952655.4,GJ,detected,0,unexplained input waste heat SYN-Y4
+SYNTHETIC,doubled_flow,108,heat_to_power,waste heat,in,SYN-Y4,7796882.3,GJ,detected,0,stream waste heat SYN-Y4: REVIEW (-96.08 %)
+SYNTHETIC,unit_slip_x1000,108,heat_to_power,waste heat,in,SYN-Y4,7796882.3,GJ,detected,0,stream waste heat SYN-Y4: REVIEW (-97941.24 %)
+SYNTHETIC,swapped_streams,108,heat_to_power,waste heat,in,SYN-Y4,7796882.3,GJ,detected,0,stream bf gas SYN-Y4: REVIEW (-3256.63 %); stream waste heat SYN-Y4: REVIEW (99.61 %)
+SYNTHETIC,deleted_flow,108,heat_to_power,waste heat,in,SYN-Y4,7796882.3,GJ,missed,0,the covering check disappeared and nothing else flagged
+SYNTHETIC,doubled_flow,109,waste_heat,waste heat,out,SYN-Y5,8805348.3,GJ,detected,0,stream waste heat SYN-Y5: REVIEW (50.46 %)
+SYNTHETIC,unit_slip_x1000,109,waste_heat,waste heat,out,SYN-Y5,8805348.3,GJ,detected,0,stream waste heat SYN-Y5: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,109,waste_heat,waste heat,out,SYN-Y5,8805348.3,GJ,detected,0,stream bf gas SYN-Y5: REVIEW (97.43 %); stream waste heat SYN-Y5: REVIEW (-3734.44 %)
+SYNTHETIC,deleted_flow,109,waste_heat,waste heat,out,SYN-Y5,8805348.3,GJ,detected,0,unexplained input waste heat SYN-Y5
+SYNTHETIC,doubled_flow,110,heat_to_power,waste heat,in,SYN-Y5,8724653.6,GJ,detected,0,stream waste heat SYN-Y5: REVIEW (-98.17 %)
+SYNTHETIC,unit_slip_x1000,110,heat_to_power,waste heat,in,SYN-Y5,8724653.6,GJ,detected,0,stream waste heat SYN-Y5: REVIEW (-98983.57 %)
+SYNTHETIC,swapped_streams,110,heat_to_power,waste heat,in,SYN-Y5,8724653.6,GJ,detected,0,stream bf gas SYN-Y5: REVIEW (-3769.24 %); stream waste heat SYN-Y5: REVIEW (98.33 %)
+SYNTHETIC,deleted_flow,110,heat_to_power,waste heat,in,SYN-Y5,8724653.6,GJ,missed,0,the covering check disappeared and nothing else flagged
+SYNTHETIC,doubled_flow,111,waste_heat,recovered power,out,SYN-Y1,220546.1,MWh,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,111,waste_heat,recovered power,out,SYN-Y1,220546.1,MWh,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,111,waste_heat,recovered power,out,SYN-Y1,220546.1,MWh,not_applicable,0,changes no figure
+SYNTHETIC,deleted_flow,111,waste_heat,recovered power,out,SYN-Y1,220546.1,MWh,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,112,waste_heat,recovered power,out,SYN-Y2,244591.4,MWh,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,112,waste_heat,recovered power,out,SYN-Y2,244591.4,MWh,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,112,waste_heat,recovered power,out,SYN-Y2,244591.4,MWh,not_applicable,0,changes no figure
+SYNTHETIC,deleted_flow,112,waste_heat,recovered power,out,SYN-Y2,244591.4,MWh,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,113,waste_heat,recovered power,out,SYN-Y3,217084.2,MWh,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,113,waste_heat,recovered power,out,SYN-Y3,217084.2,MWh,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,113,waste_heat,recovered power,out,SYN-Y3,217084.2,MWh,not_applicable,0,changes no figure
+SYNTHETIC,deleted_flow,113,waste_heat,recovered power,out,SYN-Y3,217084.2,MWh,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,114,waste_heat,recovered power,out,SYN-Y4,247830.9,MWh,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,114,waste_heat,recovered power,out,SYN-Y4,247830.9,MWh,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,114,waste_heat,recovered power,out,SYN-Y4,247830.9,MWh,not_applicable,0,changes no figure
+SYNTHETIC,deleted_flow,114,waste_heat,recovered power,out,SYN-Y4,247830.9,MWh,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,115,waste_heat,recovered power,out,SYN-Y5,239247.4,MWh,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,unit_slip_x1000,115,waste_heat,recovered power,out,SYN-Y5,239247.4,MWh,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,swapped_streams,115,waste_heat,recovered power,out,SYN-Y5,239247.4,MWh,not_applicable,0,changes no figure
+SYNTHETIC,deleted_flow,115,waste_heat,recovered power,out,SYN-Y5,239247.4,MWh,not_checkable,0,fact is in no stream-balance row and no evaluable process group
+SYNTHETIC,doubled_flow,116,process_water,process water,in,SYN-Y1,318965.4,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,116,process_water,process water,in,SYN-Y1,318965.4,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,116,process_water,process water,in,SYN-Y1,318965.4,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,116,process_water,process water,in,SYN-Y1,318965.4,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,117,process_water,process water,in,SYN-Y2,356797.9,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,117,process_water,process water,in,SYN-Y2,356797.9,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,117,process_water,process water,in,SYN-Y2,356797.9,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,117,process_water,process water,in,SYN-Y2,356797.9,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,118,process_water,process water,in,SYN-Y3,313144.5,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,118,process_water,process water,in,SYN-Y3,313144.5,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,118,process_water,process water,in,SYN-Y3,313144.5,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,118,process_water,process water,in,SYN-Y3,313144.5,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,119,process_water,process water,in,SYN-Y4,357123.5,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,119,process_water,process water,in,SYN-Y4,357123.5,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,119,process_water,process water,in,SYN-Y4,357123.5,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,119,process_water,process water,in,SYN-Y4,357123.5,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,120,process_water,process water,in,SYN-Y5,303621.8,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,120,process_water,process water,in,SYN-Y5,303621.8,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,120,process_water,process water,in,SYN-Y5,303621.8,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,120,process_water,process water,in,SYN-Y5,303621.8,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,121,process_water,effluent,out,SYN-Y1,331436.7,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,121,process_water,effluent,out,SYN-Y1,331436.7,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,121,process_water,effluent,out,SYN-Y1,331436.7,m3,not_applicable,0,changes no figure
+SYNTHETIC,deleted_flow,121,process_water,effluent,out,SYN-Y1,331436.7,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,122,water_recycle,effluent,in,SYN-Y1,320538.5,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,122,water_recycle,effluent,in,SYN-Y1,320538.5,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,122,water_recycle,effluent,in,SYN-Y1,320538.5,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,122,water_recycle,effluent,in,SYN-Y1,320538.5,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,123,process_water,effluent,out,SYN-Y2,347158.4,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,123,process_water,effluent,out,SYN-Y2,347158.4,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,123,process_water,effluent,out,SYN-Y2,347158.4,m3,not_applicable,0,changes no figure
+SYNTHETIC,deleted_flow,123,process_water,effluent,out,SYN-Y2,347158.4,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,124,water_recycle,effluent,in,SYN-Y2,335378.1,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,124,water_recycle,effluent,in,SYN-Y2,335378.1,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,124,water_recycle,effluent,in,SYN-Y2,335378.1,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,124,water_recycle,effluent,in,SYN-Y2,335378.1,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,125,process_water,effluent,out,SYN-Y3,361332.8,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,125,process_water,effluent,out,SYN-Y3,361332.8,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,125,process_water,effluent,out,SYN-Y3,361332.8,m3,not_applicable,0,changes no figure
+SYNTHETIC,deleted_flow,125,process_water,effluent,out,SYN-Y3,361332.8,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,126,water_recycle,effluent,in,SYN-Y3,352377.5,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,126,water_recycle,effluent,in,SYN-Y3,352377.5,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,126,water_recycle,effluent,in,SYN-Y3,352377.5,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,126,water_recycle,effluent,in,SYN-Y3,352377.5,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,127,process_water,effluent,out,SYN-Y4,367644.2,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,127,process_water,effluent,out,SYN-Y4,367644.2,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,127,process_water,effluent,out,SYN-Y4,367644.2,m3,not_applicable,0,changes no figure
+SYNTHETIC,deleted_flow,127,process_water,effluent,out,SYN-Y4,367644.2,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,128,water_recycle,effluent,in,SYN-Y4,357611.5,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,128,water_recycle,effluent,in,SYN-Y4,357611.5,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,128,water_recycle,effluent,in,SYN-Y4,357611.5,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,128,water_recycle,effluent,in,SYN-Y4,357611.5,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,129,process_water,effluent,out,SYN-Y5,328577.3,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,129,process_water,effluent,out,SYN-Y5,328577.3,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,129,process_water,effluent,out,SYN-Y5,328577.3,m3,not_applicable,0,changes no figure
+SYNTHETIC,deleted_flow,129,process_water,effluent,out,SYN-Y5,328577.3,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,130,water_recycle,effluent,in,SYN-Y5,316717.9,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,130,water_recycle,effluent,in,SYN-Y5,316717.9,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,130,water_recycle,effluent,in,SYN-Y5,316717.9,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,130,water_recycle,effluent,in,SYN-Y5,316717.9,m3,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,131,refractory,spent refractory,out,SYN-Y1,48829.7,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,131,refractory,spent refractory,out,SYN-Y1,48829.7,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,131,refractory,spent refractory,out,SYN-Y1,48829.7,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,131,refractory,spent refractory,out,SYN-Y1,48829.7,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,132,refractory_reuse,spent refractory,in,SYN-Y1,47139.8,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,132,refractory_reuse,spent refractory,in,SYN-Y1,47139.8,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,132,refractory_reuse,spent refractory,in,SYN-Y1,47139.8,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,132,refractory_reuse,spent refractory,in,SYN-Y1,47139.8,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,133,refractory,spent refractory,out,SYN-Y2,49927.6,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,133,refractory,spent refractory,out,SYN-Y2,49927.6,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,133,refractory,spent refractory,out,SYN-Y2,49927.6,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,133,refractory,spent refractory,out,SYN-Y2,49927.6,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,134,refractory_reuse,spent refractory,in,SYN-Y2,48466.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,134,refractory_reuse,spent refractory,in,SYN-Y2,48466.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,134,refractory_reuse,spent refractory,in,SYN-Y2,48466.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,134,refractory_reuse,spent refractory,in,SYN-Y2,48466.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,135,refractory,spent refractory,out,SYN-Y3,46278.7,t,detected,0,stream spent refractory SYN-Y3: REVIEW (50.4 %)
+SYNTHETIC,unit_slip_x1000,135,refractory,spent refractory,out,SYN-Y3,46278.7,t,detected,0,stream spent refractory SYN-Y3: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,135,refractory,spent refractory,out,SYN-Y3,46278.7,t,missed,0,"gap after injection within tolerance: bf slag SYN-Y3 1.79 %, spent refractory SYN-Y3 0.3 %"
+SYNTHETIC,deleted_flow,135,refractory,spent refractory,out,SYN-Y3,46278.7,t,detected,0,unexplained input spent refractory SYN-Y3
+SYNTHETIC,doubled_flow,136,refractory_reuse,spent refractory,in,SYN-Y3,45906.2,t,detected,0,stream spent refractory SYN-Y3: REVIEW (-98.39 %)
+SYNTHETIC,unit_slip_x1000,136,refractory_reuse,spent refractory,in,SYN-Y3,45906.2,t,detected,0,stream spent refractory SYN-Y3: REVIEW (-99095.09 %)
+SYNTHETIC,swapped_streams,136,refractory_reuse,spent refractory,in,SYN-Y3,45906.2,t,detected,0,stream bf slag SYN-Y3: REVIEW (-2.47 %); stream spent refractory SYN-Y3: REVIEW (4.54 %)
+SYNTHETIC,deleted_flow,136,refractory_reuse,spent refractory,in,SYN-Y3,45906.2,t,missed,0,the covering check disappeared and nothing else flagged
+SYNTHETIC,doubled_flow,137,refractory,spent refractory,out,SYN-Y4,50239.9,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,137,refractory,spent refractory,out,SYN-Y4,50239.9,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,137,refractory,spent refractory,out,SYN-Y4,50239.9,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,137,refractory,spent refractory,out,SYN-Y4,50239.9,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,138,refractory_reuse,spent refractory,in,SYN-Y4,48720.6,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,138,refractory_reuse,spent refractory,in,SYN-Y4,48720.6,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,138,refractory_reuse,spent refractory,in,SYN-Y4,48720.6,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,138,refractory_reuse,spent refractory,in,SYN-Y4,48720.6,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,139,refractory,spent refractory,out,SYN-Y5,49526.0,t,detected,0,stream spent refractory SYN-Y5: REVIEW (50.95 %)
+SYNTHETIC,unit_slip_x1000,139,refractory,spent refractory,out,SYN-Y5,49526.0,t,detected,0,stream spent refractory SYN-Y5: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,139,refractory,spent refractory,out,SYN-Y5,49526.0,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,139,refractory,spent refractory,out,SYN-Y5,49526.0,t,detected,0,unexplained input spent refractory SYN-Y5
+SYNTHETIC,doubled_flow,140,refractory_reuse,spent refractory,in,SYN-Y5,48584.1,t,detected,0,stream spent refractory SYN-Y5: REVIEW (-96.2 %)
+SYNTHETIC,unit_slip_x1000,140,refractory_reuse,spent refractory,in,SYN-Y5,48584.1,t,detected,0,stream spent refractory SYN-Y5: REVIEW (-97998.17 %)
+SYNTHETIC,swapped_streams,140,refractory_reuse,spent refractory,in,SYN-Y5,48584.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,140,refractory_reuse,spent refractory,in,SYN-Y5,48584.1,t,missed,0,the covering check disappeared and nothing else flagged
+SYNTHETIC,doubled_flow,141,spent_chemicals,spent pickle liquor,out,SYN-Y1,135534.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,141,spent_chemicals,spent pickle liquor,out,SYN-Y1,135534.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,141,spent_chemicals,spent pickle liquor,out,SYN-Y1,135534.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,141,spent_chemicals,spent pickle liquor,out,SYN-Y1,135534.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,142,acid_regeneration,spent pickle liquor,in,SYN-Y1,105762.4,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,142,acid_regeneration,spent pickle liquor,in,SYN-Y1,105762.4,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,142,acid_regeneration,spent pickle liquor,in,SYN-Y1,105762.4,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,142,acid_regeneration,spent pickle liquor,in,SYN-Y1,105762.4,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,143,tar_to_coke,spent pickle liquor,in,SYN-Y1,25519.7,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,143,tar_to_coke,spent pickle liquor,in,SYN-Y1,25519.7,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,143,tar_to_coke,spent pickle liquor,in,SYN-Y1,25519.7,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,143,tar_to_coke,spent pickle liquor,in,SYN-Y1,25519.7,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,144,spent_chemicals,spent pickle liquor,out,SYN-Y2,145211.4,t,detected,0,stream spent pickle liquor SYN-Y2: REVIEW (50.46 %)
+SYNTHETIC,unit_slip_x1000,144,spent_chemicals,spent pickle liquor,out,SYN-Y2,145211.4,t,detected,0,stream spent pickle liquor SYN-Y2: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,144,spent_chemicals,spent pickle liquor,out,SYN-Y2,145211.4,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,144,spent_chemicals,spent pickle liquor,out,SYN-Y2,145211.4,t,detected,0,unexplained input spent pickle liquor SYN-Y2
+SYNTHETIC,doubled_flow,145,acid_regeneration,spent pickle liquor,in,SYN-Y2,15284.8,t,detected,0,stream spent pickle liquor SYN-Y2: REVIEW (-9.61 %)
+SYNTHETIC,unit_slip_x1000,145,acid_regeneration,spent pickle liquor,in,SYN-Y2,15284.8,t,detected,0,stream spent pickle liquor SYN-Y2: REVIEW (-10514.45 %)
+SYNTHETIC,swapped_streams,145,acid_regeneration,spent pickle liquor,in,SYN-Y2,15284.8,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,145,acid_regeneration,spent pickle liquor,in,SYN-Y2,15284.8,t,detected,0,stream spent pickle liquor SYN-Y2: REVIEW (11.45 %)
+SYNTHETIC,doubled_flow,146,tar_to_coke,spent pickle liquor,in,SYN-Y2,128590.9,t,detected,0,stream spent pickle liquor SYN-Y2: REVIEW (-87.63 %)
+SYNTHETIC,unit_slip_x1000,146,tar_to_coke,spent pickle liquor,in,SYN-Y2,128590.9,t,detected,0,stream spent pickle liquor SYN-Y2: REVIEW (-88464.8 %)
+SYNTHETIC,swapped_streams,146,tar_to_coke,spent pickle liquor,in,SYN-Y2,128590.9,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,146,tar_to_coke,spent pickle liquor,in,SYN-Y2,128590.9,t,detected,0,stream spent pickle liquor SYN-Y2: REVIEW (89.47 %)
+SYNTHETIC,doubled_flow,147,spent_chemicals,spent pickle liquor,out,SYN-Y3,149061.3,t,detected,0,stream spent pickle liquor SYN-Y3: REVIEW (50.95 %)
+SYNTHETIC,unit_slip_x1000,147,spent_chemicals,spent pickle liquor,out,SYN-Y3,149061.3,t,detected,0,stream spent pickle liquor SYN-Y3: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,147,spent_chemicals,spent pickle liquor,out,SYN-Y3,149061.3,t,detected,0,stream spent pickle liquor SYN-Y3: REVIEW (-215.96 %); stream spent refractory SYN-Y3: REVIEW (69.2 %)
+SYNTHETIC,deleted_flow,147,spent_chemicals,spent pickle liquor,out,SYN-Y3,149061.3,t,detected,0,unexplained input spent pickle liquor SYN-Y3
+SYNTHETIC,doubled_flow,148,acid_regeneration,spent pickle liquor,in,SYN-Y3,35353.4,t,detected,0,stream spent pickle liquor SYN-Y3: REVIEW (-21.81 %)
+SYNTHETIC,unit_slip_x1000,148,acid_regeneration,spent pickle liquor,in,SYN-Y3,35353.4,t,detected,0,stream spent pickle liquor SYN-Y3: REVIEW (-23691.74 %)
+SYNTHETIC,swapped_streams,148,acid_regeneration,spent pickle liquor,in,SYN-Y3,35353.4,t,detected,0,stream spent pickle liquor SYN-Y3: REVIEW (-5.18 %); stream spent refractory SYN-Y3: REVIEW (23.61 %)
+SYNTHETIC,deleted_flow,148,acid_regeneration,spent pickle liquor,in,SYN-Y3,35353.4,t,detected,0,stream spent pickle liquor SYN-Y3: REVIEW (25.62 %)
+SYNTHETIC,doubled_flow,149,tar_to_coke,spent pickle liquor,in,SYN-Y3,110870.3,t,detected,0,stream spent pickle liquor SYN-Y3: REVIEW (-72.48 %)
+SYNTHETIC,unit_slip_x1000,149,tar_to_coke,spent pickle liquor,in,SYN-Y3,110870.3,t,detected,0,stream spent pickle liquor SYN-Y3: REVIEW (-74302.71 %)
+SYNTHETIC,swapped_streams,149,tar_to_coke,spent pickle liquor,in,SYN-Y3,110870.3,t,detected,0,stream spent pickle liquor SYN-Y3: REVIEW (45.49 %); stream spent refractory SYN-Y3: REVIEW (-139.57 %)
+SYNTHETIC,deleted_flow,149,tar_to_coke,spent pickle liquor,in,SYN-Y3,110870.3,t,detected,0,stream spent pickle liquor SYN-Y3: REVIEW (76.28 %)
+SYNTHETIC,doubled_flow,150,spent_chemicals,spent pickle liquor,out,SYN-Y4,140857.1,t,detected,0,stream spent pickle liquor SYN-Y4: REVIEW (50.68 %)
+SYNTHETIC,unit_slip_x1000,150,spent_chemicals,spent pickle liquor,out,SYN-Y4,140857.1,t,detected,0,stream spent pickle liquor SYN-Y4: REVIEW (99.9 %)
+SYNTHETIC,swapped_streams,150,spent_chemicals,spent pickle liquor,out,SYN-Y4,140857.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,150,spent_chemicals,spent pickle liquor,out,SYN-Y4,140857.1,t,detected,0,unexplained input spent pickle liquor SYN-Y4
+SYNTHETIC,doubled_flow,151,acid_regeneration,spent pickle liquor,in,SYN-Y4,36296.1,t,detected,0,stream spent pickle liquor SYN-Y4: REVIEW (-24.41 %)
+SYNTHETIC,unit_slip_x1000,151,acid_regeneration,spent pickle liquor,in,SYN-Y4,36296.1,t,detected,0,stream spent pickle liquor SYN-Y4: REVIEW (-25740.91 %)
+SYNTHETIC,swapped_streams,151,acid_regeneration,spent pickle liquor,in,SYN-Y4,36296.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,151,acid_regeneration,spent pickle liquor,in,SYN-Y4,36296.1,t,detected,0,stream spent pickle liquor SYN-Y4: REVIEW (27.12 %)
+SYNTHETIC,doubled_flow,152,tar_to_coke,spent pickle liquor,in,SYN-Y4,102650.4,t,detected,0,stream spent pickle liquor SYN-Y4: REVIEW (-71.52 %)
+SYNTHETIC,unit_slip_x1000,152,tar_to_coke,spent pickle liquor,in,SYN-Y4,102650.4,t,detected,0,stream spent pickle liquor SYN-Y4: REVIEW (-72801.33 %)
+SYNTHETIC,swapped_streams,152,tar_to_coke,spent pickle liquor,in,SYN-Y4,102650.4,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,152,tar_to_coke,spent pickle liquor,in,SYN-Y4,102650.4,t,detected,0,stream spent pickle liquor SYN-Y4: REVIEW (74.23 %)
+SYNTHETIC,doubled_flow,153,spent_chemicals,spent pickle liquor,out,SYN-Y5,148793.2,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,153,spent_chemicals,spent pickle liquor,out,SYN-Y5,148793.2,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,153,spent_chemicals,spent pickle liquor,out,SYN-Y5,148793.2,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,153,spent_chemicals,spent pickle liquor,out,SYN-Y5,148793.2,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,154,acid_regeneration,spent pickle liquor,in,SYN-Y5,108971.8,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,154,acid_regeneration,spent pickle liquor,in,SYN-Y5,108971.8,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,154,acid_regeneration,spent pickle liquor,in,SYN-Y5,108971.8,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,154,acid_regeneration,spent pickle liquor,in,SYN-Y5,108971.8,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,doubled_flow,155,tar_to_coke,spent pickle liquor,in,SYN-Y5,36413.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,unit_slip_x1000,155,tar_to_coke,spent pickle liquor,in,SYN-Y5,36413.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,swapped_streams,155,tar_to_coke,spent pickle liquor,in,SYN-Y5,36413.1,t,target_already_flagged,0,a covering check was already not OK on clean data
+SYNTHETIC,deleted_flow,155,tar_to_coke,spent pickle liquor,in,SYN-Y5,36413.1,t,target_already_flagged,0,a covering check was already not OK on clean data

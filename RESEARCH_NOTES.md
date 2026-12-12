@@ -2228,6 +2228,46 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
   - **SYNTHETIC CQ10:** all 14 couplings have both ends with data, but every coefficient is null, so only the direction of effect can be given.
 - **Files changed:** `scripts/network_competency_questions.py`, `results/network_cq.md`, `results/network_cq.json` (new); `RESEARCH_NOTES.md`.
 - **UNVERIFIED items:** the questions themselves (Claude-written, not team-reviewed).
+- **Commit:** `e446bd7` at 16:26.
+
+#### [2026-12-12 16:27] Phase 7, step 2h — Injected errors at process level (SYNTHETIC only)
+- **What was done:** `scripts/evaluate_network.py` follows the approach of `scripts/evaluate_consistency.py`: one injection per trial into a fresh copy, rerun the checks, compare with clean. Here the copy is of the **SYNTHETIC** sample's canonical facts, and the network is rebuilt per trial.
+  - **Error types**, each applied to every one of the 155 facts:
+    - doubled flow (×2);
+    - ×1000 unit slip;
+    - swapped streams: material swapped with the next material alphabetically, same source, period, direction and unit; not applicable when the quantities are equal;
+    - deleted flow.
+  - **Checks:** the network's own only. Stream balance (verdict not OK), process balance (REVIEW), new unexplained inputs.
+  - **Trial classes:**
+    - not_applicable;
+    - not_checkable (at baseline the fact is in no stream-balance row and no evaluable process group);
+    - target_already_flagged (a covering check was already not OK on clean data, so detection cannot be measured);
+    - detected / missed.
+
+    The detection rate is detected / (detected + missed). A false alarm is a check on an unaffected row turning not OK.
+  - Run: `venv\Scripts\python.exe -I scripts\evaluate_network.py` (4.3 s) → `results/network_evaluation.json`, `results/network_evaluation.csv` (620 trials, every row labelled SYNTHETIC).
+- **Baseline (clean SYNTHETIC):** 50 stream rows (27 OK, 23 REVIEW, from the generator's 0–4 % unrouted remainder); 130 process groups, 5 evaluable, all 5 REVIEW (process water).
+- **Results (SYNTHETIC, tolerance 2.0 %):**
+
+  | Error | detected | missed | rate | not checkable | already flagged | n/a | trials with false alarm |
+  |---|---|---|---|---|---|---|---|
+  | doubled flow | 66 | 2 | 0.971 | 25 | 62 | 0 | 0 |
+  | ×1000 unit slip | 68 | 0 | 1.000 | 25 | 62 | 0 | 0 |
+  | swapped streams | 60 | 1 | 0.984 | 5 | 79 | 10 | 0 |
+  | deleted flow | 54 | 14 | 0.794 | 25 | 62 | 0 | 0 |
+
+- **What cannot be detected, and why:**
+  - **Not checkable (25 per type):** facts of hot metal, crude steel, coke oven gas, LD gas and recovered power (5 periods each). They have production but no destination in the upload, so no balance covers them; any error in them is invisible to these checks. Swaps drop this to 5 because a swap partner usually is in a checked group.
+  - **Doubled small flows (2 missed):** doubling a destination that is a small share of its stream changes the gap by less than the 2 % tolerance (bf slag SYN-Y3 → −1.48 %; gcp sludge SYN-Y1 → −0.15 %).
+  - **Swap (1 missed):** spent refractory and BF slag production in SYN-Y3 have close synthetic values, so both gaps stay within tolerance (1.79 %, 0.30 %). This is a coincidence of the invented data.
+  - **Deleted flows (14 missed):**
+    - 13: deleting the **only** destination of a stream (e.g. mill scale → `scale_to_sinter`, internal scrap → `scrap_to_bof`) removes the stream-balance row itself, and nothing else flags. A missing destination looks like "no destination reported", the same state as the not-checkable streams.
+    - 1: a small destination, within tolerance.
+    - Deleting a produced fact is caught, because its destinations become unexplained inputs.
+  - **Already flagged (62–79):** facts in the 23 REVIEW stream rows and the process-water groups; detection cannot be measured there.
+  - **False alarms: 0** in all 620 trials. Each balance is per source, period and material, so an error cannot spill into another row.
+- **Limitations:** a synthetic sample from our own generator, invented data, one plant layout, one seed. The rates describe the checks on this sample only and are not a claim about real plant records.
+- **Files changed:** `scripts/evaluate_network.py`, `results/network_evaluation.json`, `results/network_evaluation.csv` (new); `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

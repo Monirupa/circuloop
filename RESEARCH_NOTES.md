@@ -2925,6 +2925,25 @@ Order of work: the part 4 request arrived while step 3g was running. Part 3 was 
 
   46 tests OK.
 - **Files changed:** `app/catalog/__init__.py`, `app/catalog/processes.yaml`, `app/graph/builder.py`, `app/graph/coverage.py`, `app/sim/engine.py` (one function), `tests/test_family_aliases.py` (new), `RESEARCH_NOTES.md`.
+- **Commit:** `bc37c7e` at 20:42.
+
+#### [2026-12-12 20:43] Item 4 (no more downloads), the priority-1 check, and the final checks
+- **Item 4:** no further candidate document was downloaded (user decision). `docs/candidate_sources.md` stays as the record.
+- **Priority 1 in the visual-check list:**
+  - `scripts/extract_form_v_extended.py` now writes a `priority` column. Its first row (priority **1**) is the existing **LD slag sold 2019-20** fact, **read from `data/samples/tata_formv_as_upload.csv`** (not retyped): "11,64,258" tonnes, FY2020-21 statement previous-year column, `form_v/ec-compliance-…-april-2021-to-september-2021.pdf` (SHA-256 `18fa027a…`), PDF p. 91, printed p. 7, Phase 1 visual check "NO".
+  - The row's flag states that **the FY2019-20 statement (PDF p. 9, printed p. 7) prints no LD slag row in its "Total Quantity Sold" table**, so the value exists only in the FY2020-21 statement.
+  - The row is marked "already in data/kg.json (Phase 1); not part of the extended sample".
+  - The other 212 rows are unchanged apart from an empty `priority` cell. `data/samples/tata_formv_extended.csv` is unchanged (no diff). The check file's SHA-256 is now `89113da3…` (213 rows).
+- **Final checks:**
+  - `venv\Scripts\python.exe -m unittest discover -s tests` → **Ran 46 tests, OK** (37 + 5 unit-override + 4 family-alias).
+  - Regression snapshot (`snap2.py` → `reg_p7f`) → **23 / 23 identical**.
+  - `GET /api/sim/state` (fixture) byte-identical.
+  - `data/kg.json` `e5a2a3cf…` unchanged. `uploads/` empty. `data/sources/` ignored. Nothing pushed.
+- **Open questions for the user:**
+  1. families of the unclear names (table in item 3);
+  2. whether the pre-existing key-level grouping (GCP Sludge + APCE Dust + Flue Dust; Waste Oil + Used Oil + Tar Sludge) should stop being summed into one simulation series (the BF slag split must stay summed for the Phase 5 reproduction);
+  3. who confirms a "Tons" override, if anyone.
+- **Files changed:** `scripts/extract_form_v_extended.py`, `data/form_v_visual_checks_extended.csv`, `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

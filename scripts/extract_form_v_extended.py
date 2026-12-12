@@ -162,6 +162,29 @@ def parse(path, pages):
     return out
 
 
+def priority_ld_sold_2019_20():
+    """User decision 2026-12-12: the existing LD slag sold 2019-20 fact goes to the top of the check list as priority 1,
+    because the FY2019-20 statement prints no LD slag row in its Sold table. Read from the Phase 1 sample (not retyped)."""
+    with open(ROOT / "data/samples/tata_formv_as_upload.csv", newline="", encoding="utf-8") as fh:
+        hit = [r for r in csv.DictReader(fh) if r["period"] == "2019-20" and r["process_id"] == "Use:Sold"
+               and r["material"] == "LD (steel) slag" and r["source_doc"].endswith("FY2020-21")]
+    assert len(hit) == 1, hit
+    r = hit[0]
+    m = re.search(r"file (\S+); printed page (\S+); printed text '([^']*)'; visual check (\S+)", r["note"])
+    fname, printed_page, printed, vc = m.groups()
+    path = SRC / fname
+    return {"priority": "1", "statement": "FY2020-21", "file": f"form_v/{fname}", "sha256": sha256(path), "pdf_page": r["page"],
+            "printed_page": printed_page, "table": "existing slag fact (Phase 1, data/kg.json)", "part": "PART-E",
+            "section": "(c)(2) Total Quantity Sold", "measure": "sold", "item_as_printed": "LD Slag", "column": "previous",
+            "material_in_sample": r["material"], "period_header_as_printed": r["period"], "value_as_printed": printed,
+            "unit_as_printed": "tonnes", "printed_text": printed,
+            "flags": "The FY2019-20 statement (form_v_fy2019-20/..., PDF p. 9, printed p. 7) prints NO LD slag row in its "
+                     "'Total Quantity Sold' table; this value exists only in the FY2020-21 statement's previous-year column",
+            "extracted": "already in data/kg.json (Phase 1); not part of the extended sample",
+            "reason": "priority 1: check this value on the rendered FY2020-21 page and confirm the FY2019-20 Sold table has no LD row",
+            "visual_check": f"pending (team); Phase 1 status: visual check {vc}"}
+
+
 def main():
     facts, checks, cross = [], [], []
     for fy, (fname, url, pages) in STATEMENTS.items():
@@ -222,7 +245,8 @@ def main():
         w = csv.DictWriter(fh, fieldnames=COLUMNS)
         w.writeheader()
         w.writerows(facts)
-    fields = list(checks[0])
+    checks = [priority_ld_sold_2019_20()] + [{"priority": "", **c} for c in checks]
+    fields = list(checks[1])
     with open(ROOT / "data/form_v_visual_checks_extended.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=fields)
         w.writeheader()

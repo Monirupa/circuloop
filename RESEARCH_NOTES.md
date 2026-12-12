@@ -2127,6 +2127,31 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in �
   - **Synthetic sample:** all 10 families **complete**, every field in all 5 periods, weakest basis ASSUMED.
 - **Files changed:** `app/graph/coverage.py` (new), `RESEARCH_NOTES.md`.
 - **UNVERIFIED items:** none new.
+- **Commit:** `4bc8223` at 16:21.
+
+#### [2026-12-12 16:22] Phase 7, step 2d — Process-level and stream-level balance (`app/graph/balance.py`)
+- **What was done:** both balances run per source document, so documents are never summed.
+  - **`process_balance(G)`:** per process, period, source and unit. Inputs (RECEIVES and SUPPLIES into the process) = outputs (PRODUCES) + stock change + declared losses (PRODUCES whose material name contains the word "loss" or "losses"), within `TOLERANCE_PCT` = 2.0 of inputs. A process reporting only outputs, or only inputs, gives **NOT_EVALUABLE** with the reason. Each row lists the facts on every side (fact id, row, quantity, basis, page).
+  - **`stream_balance(G, reading_flags)`:** per source, period, material and unit: produced vs received.
+    - **Two-reading treatment** when the stream is received both by a "recycled"-role and a "sold"-role process:
+      - Reading A = produced − recycled − sold − other;
+      - Reading B = produced − sold − other;
+      - each status via `consistency.status`; `consistency.reading_interpretation` (both / A only / B only / neither, forced-out flag) — **both imported; `app/consistency.py` unchanged**;
+      - verdict only when the readings agree, otherwise None, "readings disagree: no verdict".
+    - **`sold_includes_recycled`** (from the upload, keyed by source, period and material): true → Reading B decides, false → Reading A; the result says "upload column sold_includes_recycled = …".
+    - Otherwise a single reading, produced − received.
+    - Facts per side are listed.
+- **Checks on the Tata sample:**
+  - **FY2021-22, FY2021-22 statement:** BF slag A **0.74 %** OK, B 1.06 % OK → verdict OK. LD slag A **−16.04 %** REVIEW, B +4.98 % REVIEW → verdict REVIEW. Same as the dashboard.
+  - **Against `consistency.balance`:** of the 20 two-reading rows, 13 are in `consistency.balance`'s results and are **equal** (gap A % and gap B %). The other 7 are previous-year copies that `consistency.balance` lists only as identical to their own statement. Their values (e.g. BF 2020-21 −4.19 / −4.18; LD 2024-25 2.26 / 10.61) equal the own-statement results, checked directly.
+  - Verdicts over the 28 stream rows: REVIEW 13, OK 10, **None 5** (readings disagree). 7 rows use the single reading: the FY2024-25 onward BF split materials (granulated, air-cooled), which have no recycled-and-sold pair.
+  - `sold_includes_recycled = true` for LD FY2021-22 → reading B, verdict REVIEW, source stated.
+  - **Process level:** all 48 groups NOT_EVALUABLE ("no inputs reported for this process"). The Form V data gives outputs at the units and receipts at the uses, never both at one process.
+- **Synthetic sample:**
+  - Process level: 125 NOT_EVALUABLE, 5 REVIEW. The 5 are the process-water process (make-up water in vs effluent out, random synthetic values, no declared losses such as evaporation).
+  - Stream level: OK 27, REVIEW 23 (unrouted remainder 0–4 % by design); 0 two-reading rows.
+- **Files changed:** `app/graph/balance.py` (new), `RESEARCH_NOTES.md`.
+- **UNVERIFIED items:** the loss keyword rule (word "loss" / "losses" in the material name) is a convention chosen by Claude, not a standard.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

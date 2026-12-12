@@ -3126,6 +3126,30 @@ These rules were committed before `scripts/energy_walkforward.py`, `energy_physi
   - SHAP is dominated by lag1, so the model is close to a smoothed persistence;
   - the generic forecasts of annual series rest on ≤ 7 points;
   - the fold models are git-ignored, so the SHAP test is skipped on a fresh checkout until `scripts/energy_walkforward.py` is rerun.
+- **Commit:** `3d90ca1` at 21:16.
+
+### Phase 7 (part 6) — Insight engine
+
+#### [2026-12-12 22:28] 5a — Insight rules, fixed before any code
+These rules were committed before `app/insights/` existed.
+- **No money or savings:** no insight contains a rupee, cost, percent-saved or tonnes-saved figure. Scenario differences are quoted only as tonnes of material moved, with the 90 % interval, labelled ASSUMED.
+- **Traceable numbers:** every number in an insight's statement is a formatted source value. The insight stores the value with the path where it was read in the platform outputs (`source_values`), and a test resolves each path again and compares (5f). Names and period labels inserted into the text are stored in `labels`; they are not quantities.
+- **Fields of every insight:**
+  - id (deterministic, from rule and key), title, statement (two sentences at most), family, category (data_action / review / operations / monitoring), severity (info / review / action);
+  - audience: a role label, **ASSUMED**, because a plant's real roles are unknown. The mapping by category is data_action → "records / environment officer", review → "process engineer", operations → "shift supervisor", monitoring → "energy manager";
+  - evidence (facts with source_doc, page, basis, visual-check status; or result files / modules), weakest_basis (via `consistency.weakest_basis`);
+  - assumptions, not_claimed, what_would_change_this, and scenario_ref when a scenario run backs the insight.
+- **Severity cap:** severity is capped at "review" when the weakest basis on the evidence is ASSUMED, or when any evidence fact is text-extraction-only or not visually confirmed. "Confirmed" means a note saying "visual check VISUAL_MATCH" or "YES"; "visual check NO", "pending" or "TEXT EXTRACTION ONLY" count as unconfirmed.
+- **Anomalies:** raw anomaly flags are never shown as alerts. The walk-forward run showed the 2 × MAE rule firing on 12–22 % of readings.
+  - An anomaly insight appears only when the flag holds for **N = 4 consecutive readings** (one hour of 15-minute readings). **N is a design choice; it was not tuned on any data.**
+  - The insight always quotes the fold's flag rate as context.
+- **Negative forecasts** are shown floored at 0 with the note "forecast was negative; shown as 0". The stored value is unchanged.
+- **Unclassified names:** the unclassified group always produces one data_action insight listing the names and asking a domain expert to classify them.
+- **Rule bases (`basis_for_rule`):** either a source already in `docs/DESIGN_TRACEABILITY.md`, for the use stated there, or "team heuristic (ASSUMED)".
+  - R2 and R3 (balance with tolerance) cite Tamhane & Mah (1985), whose listed intended use is "flow-conservation (mass-balance) checks with tolerance". Full text not read.
+  - All other rules are team heuristics.
+- **Deterministic order:** severity (action, review, info), then family, then rule id, then period.
+- **Rule violations:** none (no code yet).
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

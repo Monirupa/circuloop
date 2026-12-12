@@ -9,7 +9,10 @@ view is a "simulation-based digital model prototype", not a digital twin connect
 1. Fetch `GET /api/sim/state` (JSON, schema `app/sim/state_schema.py`).
 2. Load `models/plant.glb` (this folder; one file, built in Blender by the team).
 3. For each node, find the GLB object whose name equals the node's `model_part` (exact, case-sensitive match).
-   A node with no matching object is listed as "not in model", never guessed or drawn from `x, y, z`.
+   **Fallback (Phase 7 step 3e):** a node whose `model_part` is missing from `plant.glb` (or when there is no
+   `plant.glb` yet) is drawn as a **labelled generic box** at its `x, y, z`, with its `label` and `model_part` shown,
+   and listed as "not in model". It is never matched to another object by a similar name. The state lists these parts
+   in `missing_model_parts`.
 4. Draw each flow between its two nodes' objects; step through `timeline` to animate flows, stocks and alerts.
 5. Show each flow's evidence (OBSERVED / DERIVED / ASSUMED), and show `data_label` prominently. While the state
    is the fixture it says SYNTHETIC.
@@ -39,11 +42,25 @@ view is a "simulation-based digital model prototype", not a digital twin connect
 | `timeline[].stocks` | object | `{node id: tonnes}` for nodes that hold stock. |
 | `timeline[].alerts[]` | list | `{node, message, level}`, level one of info, warning, alarm. |
 | `evidence` | object | `{flow id: "OBSERVED" \| "DERIVED" \| "ASSUMED"}` for every flow id. |
+| `timeline[].kind` | string, optional | calibration, validation or forecast (simulation runs only). |
+| `timeline[].intervals` | object, optional | Forecast steps: `{flow id: {median, lo, hi}}`, 90 % interval. |
+| `upload_id`, `scenario`, `run_id`, `generated_at` | optional | Which upload and scenario produced the state (simulation runs only). |
+| `validated` | optional | `true` = checked against held-out periods (not "passed"), `false`, or `"unvalidated"`. |
+| `version_set`, `distribution` | optional | Which printed version set and share distribution the state shows; others exist and none is preferred. |
+| `required_model_parts`, `missing_model_parts` | optional | Parts this state needs, and those not found in `plant.glb` (drawn as generic boxes). |
+| `not_modelled` | optional | Families or streams not modelled, with the reason ("not modelled: data needed") and missing fields. |
+| `notes` | optional | Plain-language caveats to show with the state. |
+
+Since step 3e the units are per stream: `units["stream:<id>"]` (t, MWh, GJ or m3).
+With no query parameters `GET /api/sim/state` still returns the SYNTHETIC fixture, unchanged.
 
 `model_part` names used so far (from `app/catalog/processes.yaml` and the fixture): `blast_furnace`,
 `bof_converter`, `slag_yard`, `slag_granulation_unit`, `sinter_plant`, `pellet_plant`, `rolling_mill`, `scrap_yard`,
 `gas_cleaning_plant`, `gas_holder`, `power_plant`, `reheating_furnace`, `waste_heat_recovery_unit`,
 `water_treatment_plant`, `refractory_store`, `acid_regeneration_plant`, `chemical_store`, `coke_oven`.
+The full list, with the catalogue process or route each part belongs to, is generated from the catalogue into
+`models/parts_manifest.json` (18 parts). Stock nodes and destinations that are not catalogue routes get generic
+part names (e.g. `stock_bf_slag_bf_slag`, `use_sold`): they are expected to be missing and are drawn as boxes.
 
 ## Blender export checklist
 

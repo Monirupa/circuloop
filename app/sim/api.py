@@ -20,4 +20,5 @@ def sim_state():
         state = SimState.model_validate(json.loads(FIXTURE.read_text(encoding="utf-8")))
     except Exception as e:
         raise HTTPException(500, f"simulation state fixture is invalid: {e}")
-    return state.model_dump(by_alias=True)
+    # exclude_none: the optional fields added in step 3e are absent from the fixture, so the response stays byte-identical
+    return state.model_dump(by_alias=True, exclude_none=True)

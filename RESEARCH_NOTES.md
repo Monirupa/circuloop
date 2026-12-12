@@ -2465,6 +2465,48 @@ These rules were written and committed **before** any of `app/sim/engine.py`, `s
 - **Rule violations:** none. Only calibration periods reach `fit_stream` (assertion); nothing was tuned after the run.
 - **Files changed:** `app/sim/validate.py`, `scripts/sim_validate_upload.py`, `results/sim_validation_tata_formv_as_upload.md`, `.csv`, `results/sim_validation_synthetic_factory.md`, `.csv` (new); `RESEARCH_NOTES.md`.
 - **Note:** `results/sim_validation_tata_formv_as_upload.*` is built from the public Form V filings sample, which is already committed (CLAUDE.md rule 5: public filings with attribution are fine).
+- **Commit:** `d459011` at 16:40.
+
+#### [2026-12-12 16:43] Phase 7, step 3e — Viewer state (`app/sim/state.py`)
+- **What was done:**
+  - **Schema** (`app/sim/state_schema.py`), extended with optional fields only:
+    - top level: `upload_id`, `scenario`, `run_id`, `generated_at`, `validated` (true / false / "unvalidated"), `version_set`, `distribution`, `required_model_parts`, `missing_model_parts`, `not_modelled`, `notes`;
+    - per step: `kind` and `intervals`.
+
+    The old fixture still validates. `app/sim/api.py` now dumps with `exclude_none=True`. Without that, the new None fields would have changed the response. The fixture response was rendered with the **old** schema (from `git show HEAD:…`) and with the new code: **byte-identical, 3,506 bytes**.
+  - **`build_state(G, model, upload_id, scenario, version_set, dist)`:**
+    - **Nodes:**
+      - one producer node per modelled stream (catalogue family viz: model_part, x, y, z);
+      - one node per destination (catalogue route viz, or a generic slug part with a fallback position on the bottom row);
+      - one stock node per stream (generic part `stock_<stream>`, placed near its producer).
+    - **Flows:** keyed "from->to"; route flows plus producer->stock (the positive part of the stock change).
+    - **Timeline:** calibration and validation periods (printed values of the chosen version set), then **5 forecast periods** ("<last>+1" … "+5") from the scenario run (median, with `intervals` 5th–95th).
+    - **Alerts:**
+      - balance REVIEW or no verdict (from `graph.balance.stream_balance`, both readings quoted);
+      - routed > generated ("drawdown of stock, or a record inconsistency: both explanations kept open");
+      - destination with no fact (shown as 0 and flagged as not a printed zero);
+      - "ASSUMED scenario '<name>'" on touched streams;
+      - the forecast carry-forward flag, plus UNVALIDATED when relevant.
+      - **Stock overflow never fires:** the canonical schema has no capacity field, so no upload can carry one.
+    - **Stocks:** the opening stock is unknown. The level shown starts from the smallest opening that keeps it ≥ 0 over the timeline, and an alert states this value as ASSUMED. Changes come from the data; the level does not.
+    - **Evidence:** per flow, the weakest basis on the lineage of its printed facts (`graph.lineage.flow_lineage`). Stock flows are at best DERIVED. **Every flow of a stream touched by a lever, or coupled to a user coefficient, is ASSUMED.**
+    - **Units** are per stream (`units["stream:<id>"]`): the synthetic sample has GJ and m³ streams, so a single "t" would be wrong. The request said "flows in tonnes"; that holds for mass streams only.
+    - `run_id` = SHA-256 of {upload, scenario, version set, distribution}, first 16 hex characters. `generated_at` is UTC.
+    - `missing_model_parts`: parts not found in `models/plant.glb`, read from the GLB's JSON chunk. Since there is no plant.glb yet, all required parts are listed.
+  - **`app/static/twin/models/parts_manifest.json`**, generated from the catalogue by `write_parts_manifest()`: **18 model_part names**, each with the families / routes it belongs to.
+  - **`app/static/twin/README.md`:** the old rule ("not in model, never drawn from x, y, z") is replaced by the **labelled generic box fallback**, as the request asked. Parts are never matched by a similar name. The new fields are documented.
+- **Checks:**
+  - **Tata baseline state** (first version set): 6 nodes, 6 flows, 12 steps (3 calibration, 4 validation, 5 forecast), `validated` true, evidence OBSERVED on the 4 route flows and DERIVED on the 2 stock flows.
+    - Required parts: blast_furnace, bof_converter, use_recycled, use_sold, and two stock parts.
+    - Step 0 alerts include "balance REVIEW: BF slag 2019-20 (reading A 3.16 % / B 3.35 %)" and the LD drawdown of 216,688 t.
+    - Smallest openings that keep the levels ≥ 0 (ASSUMED): BF 630,251 t, LD 1,847,304 t.
+  - **SYNTHETIC with water recycle 90 % and a user coefficient:** 35 nodes, 25 flows, 10 steps, `synthetic` true, and the data_label starts with "SYNTHETIC". All evidence is ASSUMED (the data itself is ASSUMED).
+  - The existing tests pass (26 OK).
+- **Files changed:** `app/sim/state.py`, `app/static/twin/models/parts_manifest.json` (new); `app/sim/state_schema.py`, `app/sim/api.py` (one dump argument), `app/static/twin/README.md`, `RESEARCH_NOTES.md`.
+- **Known limitations:**
+  - Boundary supply flows (make-up water) are not drawn; only modelled streams are.
+  - The forecast is drawn as medians.
+  - The fallback positions and the stock positions are drawing hints made up by the code (they feed no calculation).
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

@@ -9,8 +9,13 @@ app/static/twin/README.md.
             alerts [{node, message, level}]
   evidence  {flow id: OBSERVED | DERIVED | ASSUMED}
   synthetic true for the fixture; then the data_label must contain "SYNTHETIC"
+
+Optional fields added in Phase 7 step 3e (the fixture omits them and still validates):
+  upload_id, scenario, run_id, generated_at, validated (true / false / "unvalidated"), version_set, distribution,
+  required_model_parts, missing_model_parts, not_modelled, notes; per step: kind (calibration / validation / forecast)
+  and intervals {flow id: {median, lo, hi}} for simulated steps.
 """
-from typing import Dict, List, Literal
+from typing import Any, Dict, List, Literal, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -47,6 +52,8 @@ class Step(BaseModel):
     flows: Dict[str, float]
     stocks: Dict[str, float]
     alerts: List[Alert] = []
+    kind: Optional[Literal["calibration", "validation", "forecast"]] = None
+    intervals: Optional[Dict[str, Dict[str, float]]] = None
 
 
 class SimState(BaseModel):
@@ -59,6 +66,17 @@ class SimState(BaseModel):
     flows: List[Flow] = Field(min_length=1)
     timeline: List[Step] = Field(min_length=1)
     evidence: Dict[str, Basis]
+    upload_id: Optional[str] = None
+    scenario: Optional[Dict[str, Any]] = None
+    run_id: Optional[str] = None
+    generated_at: Optional[str] = None
+    validated: Optional[Union[bool, Literal["unvalidated"]]] = None
+    version_set: Optional[str] = None
+    distribution: Optional[str] = None
+    required_model_parts: Optional[List[str]] = None
+    missing_model_parts: Optional[List[str]] = None
+    not_modelled: Optional[List[Dict[str, Any]]] = None
+    notes: Optional[List[str]] = None
 
     @model_validator(mode="after")
     def _consistent(self):

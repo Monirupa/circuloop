@@ -1,0 +1,236 @@
+{
+ "generated_from": "app/catalog/processes.yaml (by app/sim/state.py parts_manifest)",
+ "note": "Name each Blender object exactly after its model_part. Any part missing from plant.glb is drawn as a labelled generic box by the viewer.",
+ "parts": [
+  {
+   "model_part": "acid_regeneration_plant",
+   "belongs_to": [
+    {
+     "kind": "reuse route",
+     "id": "acid_regeneration",
+     "family": "spent_chemicals",
+     "name": "Acid regeneration"
+    }
+   ]
+  },
+  {
+   "model_part": "blast_furnace",
+   "belongs_to": [
+    {
+     "kind": "process family",
+     "id": "bf_slag",
+     "name": "Blast furnace slag"
+    }
+   ]
+  },
+  {
+   "model_part": "bof_converter",
+   "belongs_to": [
+    {
+     "kind": "process family",
+     "id": "bof_slag",
+     "name": "BOF / LD converter slag"
+    },
+    {
+     "kind": "reuse route",
+     "id": "scrap_to_bof",
+     "family": "internal_scrap",
+     "name": "Charged back into the converter"
+    }
+   ]
+  },
+  {
+   "model_part": "chemical_store",
+   "belongs_to": [
+    {
+     "kind": "process family",
+     "id": "spent_chemicals",
+     "name": "Spent chemicals (pickling acid, used oil, tar sludge)"
+    }
+   ]
+  },
+  {
+   "model_part": "coke_oven",
+   "belongs_to": [
+    {
+     "kind": "reuse route",
+     "id": "tar_to_coke",
+     "family": "spent_chemicals",
+     "name": "Tar sludge mixed into coal for coke ovens"
+    }
+   ]
+  },
+  {
+   "model_part": "gas_cleaning_plant",
+   "belongs_to": [
+    {
+     "kind": "process family",
+     "id": "dust_sludge",
+     "name": "Dust and sludge (gas-cleaning plant sludge, ESP and bag-filter dust)"
+    }
+   ]
+  },
+  {
+   "model_part": "gas_holder",
+   "belongs_to": [
+    {
+     "kind": "process family",
+     "id": "byproduct_gases",
+     "name": "By-product gases (BF gas, coke oven gas, LD / converter gas)"
+    }
+   ]
+  },
+  {
+   "model_part": "pellet_plant",
+   "belongs_to": [
+    {
+     "kind": "reuse route",
+     "id": "dust_to_pellet",
+     "family": "dust_sludge",
+     "name": "Recycling to pellet plant"
+    }
+   ]
+  },
+  {
+   "model_part": "power_plant",
+   "belongs_to": [
+    {
+     "kind": "reuse route",
+     "id": "gas_to_power",
+     "family": "byproduct_gases",
+     "name": "Fuel for captive power plant"
+    },
+    {
+     "kind": "reuse route",
+     "id": "heat_to_power",
+     "family": "waste_heat",
+     "name": "Waste-heat recovery to electricity"
+    }
+   ]
+  },
+  {
+   "model_part": "refractory_store",
+   "belongs_to": [
+    {
+     "kind": "process family",
+     "id": "refractory",
+     "name": "Spent refractory"
+    },
+    {
+     "kind": "reuse route",
+     "id": "refractory_reuse",
+     "family": "refractory",
+     "name": "Crushing and reuse as refractory raw material or slag conditioner"
+    }
+   ]
+  },
+  {
+   "model_part": "reheating_furnace",
+   "belongs_to": [
+    {
+     "kind": "reuse route",
+     "id": "gas_to_reheating",
+     "family": "byproduct_gases",
+     "name": "Fuel for reheating furnaces and stoves"
+    }
+   ]
+  },
+  {
+   "model_part": "rolling_mill",
+   "belongs_to": [
+    {
+     "kind": "process family",
+     "id": "mill_scale",
+     "name": "Mill scale"
+    }
+   ]
+  },
+  {
+   "model_part": "scrap_yard",
+   "belongs_to": [
+    {
+     "kind": "process family",
+     "id": "internal_scrap",
+     "name": "Internal (home) scrap"
+    }
+   ]
+  },
+  {
+   "model_part": "sinter_plant",
+   "belongs_to": [
+    {
+     "kind": "reuse route",
+     "id": "ld_slag_metal_recovery",
+     "family": "bof_slag",
+     "name": "Metal recovery and recycling to sinter plant / blast furnace"
+    },
+    {
+     "kind": "reuse route",
+     "id": "dust_to_sinter",
+     "family": "dust_sludge",
+     "name": "Recycling to sinter plant"
+    },
+    {
+     "kind": "reuse route",
+     "id": "scale_to_sinter",
+     "family": "mill_scale",
+     "name": "Recycling to sinter plant"
+    }
+   ]
+  },
+  {
+   "model_part": "slag_granulation_unit",
+   "belongs_to": [
+    {
+     "kind": "reuse route",
+     "id": "bf_slag_granulation",
+     "family": "bf_slag",
+     "name": "Granulation for cement"
+    }
+   ]
+  },
+  {
+   "model_part": "slag_yard",
+   "belongs_to": [
+    {
+     "kind": "reuse route",
+     "id": "bf_slag_aggregate",
+     "family": "bf_slag",
+     "name": "Air-cooled slag as aggregate (roads"
+    },
+    {
+     "kind": "reuse route",
+     "id": "ld_slag_aggregate",
+     "family": "bof_slag",
+     "name": "Processed slag as aggregate or soil conditioner"
+    }
+   ]
+  },
+  {
+   "model_part": "waste_heat_recovery_unit",
+   "belongs_to": [
+    {
+     "kind": "process family",
+     "id": "waste_heat",
+     "name": "Waste heat"
+    }
+   ]
+  },
+  {
+   "model_part": "water_treatment_plant",
+   "belongs_to": [
+    {
+     "kind": "process family",
+     "id": "process_water",
+     "name": "Process and cooling water"
+    },
+    {
+     "kind": "reuse route",
+     "id": "water_recycle",
+     "family": "process_water",
+     "name": "Treatment and reuse in cooling circuits"
+    }
+   ]
+  }
+ ]
+}

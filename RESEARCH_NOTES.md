@@ -2111,6 +2111,22 @@ Baseline only (Phase 0 audit): single 80/20 time-ordered split. Numbers are in Â
   - Existing tests: 18 OK.
 - **Files changed:** `app/graph/__init__.py`, `app/graph/builder.py` (new); `app/catalog/__init__.py` (DataField boundary fields); `app/catalog/processes.yaml` (make-up water boundary; LD alias); `RESEARCH_NOTES.md`.
 - **UNVERIFIED items:** the role keyword lists (chosen by Claude); the LD alias choice.
+- **Commit:** `6757b87` at 16:21.
+
+#### [2026-12-12 16:22] Phase 7, step 2c â€” Coverage report (`app/graph/coverage.py`)
+- **What was done:** `network_coverage(G)` computes, at runtime from the network's printed fact edges only, for each catalogue family:
+  - status complete / partial / none;
+  - fields present (with fact count and periods) and fields missing;
+  - periods covered, and the periods with all fields (complete families);
+  - the weakest basis among the facts used, via `consistency.weakest_basis` (the project's OBSERVED > DERIVED > ASSUMED rule, imported, not copied);
+  - the number of facts used.
+
+  A field counts as present when a fact's material node matches the family and material key, with the same direction and the field's canonical unit. Family nodes get `status`, `data_needed` and `label_status` ("data needed" for none). **They are never removed.** Nothing is stored outside the in-memory network.
+- **Results:**
+  - **Tata sample:** bf_slag and bof_slag **partial**: slag present in 7 periods (16 and 12 facts), weakest basis OBSERVED; missing hot metal and crude steel, which are not in this Form V-only sample. The other 8 families are **none**, and their family nodes stay in the network marked "data needed".
+  - **Synthetic sample:** all 10 families **complete**, every field in all 5 periods, weakest basis ASSUMED.
+- **Files changed:** `app/graph/coverage.py` (new), `RESEARCH_NOTES.md`.
+- **UNVERIFIED items:** none new.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

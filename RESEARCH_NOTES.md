@@ -2662,6 +2662,48 @@ Order of work: the part 4 request arrived while step 3g was running. Part 3 was 
   4. git-ignore or commit `data/sources/`.
 - **Status:** stopped here, as instructed. A3–A5 wait for approval.
 - **Files changed:** `docs/extraction_plan_A2.md` (new), `RESEARCH_NOTES.md`.
+- **Commit:** `72e372f` at 16:58.
+
+#### [2026-12-12 17:02] Step A3 — Extraction of the approved tables T1, T2, T3
+- **Approval (user, in chat):** "T1, T2, T3". The user did not answer decisions 2–4 of the plan, so Claude used the plan's own suggestions and states them here:
+  - each printed item is its own material (no merging across the FY2024-25 category change);
+  - both year columns of every statement are extracted;
+  - `data/sources/` stays untracked and untouched until the user decides.
+- **What was done:** `scripts/extract_form_v_extended.py` (`venv\Scripts\python.exe -I scripts\extract_form_v_extended.py`) reads the PDFs with `pdftotext -table` (xpdf 4.06), one page at a time. **No value was typed by hand.**
+  - **Why `-table`:** in `-layout` mode several tables were scrambled (FY2022-23 and FY2023-24 PART-E). In `-table` mode each row's values sit on that row.
+  - **Files:** the same statement files as Phase 1 (PDF pages: FY2020-21 90–91, FY2021-22 103–104, FY2022-23 109–110, FY2023-24 5–6, FY2024-25 4–5, FY2025-26 4–5).
+  - **Rows written:** the T1 / T2 / T3 items of PART-D and PART-E.
+    - **Material:** the printed name without its list number ("4. ") and footnote marker ("*"). The printed text keeps both.
+    - **Period:** the year printed in that table's column header, **as printed**.
+    - **Unit:** as printed ("Tonnes", "tonnes", "Tons").
+    - **Direction and process:** generated → `out` at process "Main Steel Works" (the name printed in the page footers); recycled / sold / disposed → `in` at Use:Recycled / Use:Sold / Use:Disposed.
+    - **Basis:** OBSERVED.
+    - **Note:** the statement, column, table, part / section / measure, file, **SHA-256**, URL, PDF page, **printed page**, **printed text**, value and unit as printed, "TEXT EXTRACTION ONLY (pdftotext -table), visual check pending", and the flags.
+  - **"-" is not a value:** 7 such entries are not extracted, and are listed as printed: mill scale sold FY2024-25 ×2 and FY2025-26 ×2, mill sludge sold ×2, spent pickling liquor 2024-25. "No solid waste is being disposed of" is text, not a number, so it is not extracted.
+- **Outputs:**
+  - `data/samples/tata_formv_extended.csv`: **169 facts** (`34a23111…`), periods 2019-20 … 2025-26. 143 generated (out), 14 recycled, 8 sold, 4 disposed.
+    - Materials: Mill Scale 28, Iron Oxide 16, Mill Sludge 12, APCE Dust 12, BOD Sludge 12, Kiln Dust 8, GCP Sludge 8, Waste Grease 8, Tar Sludge 8, Zinc dust Ash 8, Iron Hydroxide Sludge 8, Chrome Sludge 8, Waste Oil 4, Used Oil 4, Used or spent oil 4, Wastes or residues containing oil 4, Zinc fines or dust or ash or skimming in dispersible form 4, Decanter tank tar sludge 4, Exhaust Air or Gas cleaning residue 4, Inorganic Acid/Mixed Chemical 4, Spent pickling liquor 1.
+  - `data/form_v_visual_checks_extended.csv`: 176 rows (`d66812b7…`). One row per printed value, including the 7 "-" entries. Each row has the file, SHA-256, PDF and printed page, table, item as printed, material used, column, period header, value and unit as printed, printed text, flags, and **visual_check "pending (team)"**. **Claude has not visually checked any value.**
+  - `data/form_v_extended_crosscheck.csv` (`53728600…`).
+- **Checks:**
+  1. **Second copies:** the four second copies (FY2021-22 `_r1` pp. 90–91, FY2022-23 `fy24h2` pp. 103–104, FY2023-24 `fy25h2` pp. 91–92, FY2024-25 `fy26h2` pp. 240–241) parse to **identical** rows for every T1–T3 item.
+  2. **Parser sanity:** the same parser reads the BF / LD slag rows on the same pages. **All 77 Phase 1 slag facts were found with equal values** (0 differences, 0 unmatched). This is evidence the table parsing is right, not a visual check.
+  3. **Same period printed by two statements:** 55 identical, **3 differing**. All are 2023-24, the FY2023-24 statement vs the FY2024-25 statement's previous-year column:
+     - **APCE Dust 4,19,955 vs 67,836**;
+     - **BOD Sludge 35 vs 294**;
+     - **Mill Scale 1,12,542 vs 1,12,543**.
+
+     These are recorded as printed. The cause is open (a category change, a different printed version, or a typing difference). Nothing is chosen or corrected.
+- **Flags carried in the notes and the check file:**
+  - **33 rows print the unit "Tons"** (FY2024-25 and FY2025-26 PART-D). The canonical schema rejects "Tons" as ambiguous (metric or short tons). It is recorded as printed, so these rows will be rejected at upload (A5).
+  - **FY2023-24 "Disposed" headers** print "(2021-22) (2022-23)". The mill-scale disposed zeros carry those periods, as printed, with a flag.
+  - **Items printed over several lines:** "Iron Hydroxide / Sludge"; zinc fines in FY2025-26, whose second value is on the continuation line.
+- **Judgements (UNVERIFIED, for the team):**
+  - which printed items belong to T2 vs T3 (the item lists in the script);
+  - treating PART-D quantities as "generated";
+  - process "Main Steel Works" for generation (Form V does not name the producing unit).
+- **Files changed:** `scripts/extract_form_v_extended.py`, `data/samples/tata_formv_extended.csv`, `data/form_v_visual_checks_extended.csv`, `data/form_v_extended_crosscheck.csv` (new); `RESEARCH_NOTES.md`.
+- Public filings with attribution (CLAUDE.md rule 5). Main Works only; the Galudih file is not used.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

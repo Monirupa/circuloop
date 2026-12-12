@@ -99,8 +99,18 @@ def _as_dates(periods):
         return None
 
 
-def forecast(G, series_id):
-    ser = _series(G).get(series_id)
+def forecast(G, series_id, series_map=None):
+    """series_map: the result of _series(G), to avoid recomputing it for every series (same output)."""
+    r = _forecast(G, series_id, series_map)
+    raw = r.get("forecast_raw", r.get("forecast"))
+    r.setdefault("forecast_raw", raw)
+    if raw is not None and raw < 0:
+        r["display_note"] = "forecast was negative; shown as 0"
+    return r
+
+
+def _forecast(G, series_id, series_map=None):
+    ser = (series_map if series_map is not None else _series(G)).get(series_id)
     if ser is None:
         raise KeyError(f"unknown series {series_id!r}")
     periods = [p for p, _ in ser["points"]]
@@ -108,7 +118,8 @@ def forecast(G, series_id):
     n = len(y)
     base = {"series": series_id, "unit": ser["unit"], "kind": ser["kind"], "version_set": ser["version_set"], "length": n,
             "periods": periods, "method_class": method_class(n), "evidence": "ASSUMED",
-            "too_short_to_trust": n < TOO_SHORT, "note": "Every forecast extrapolates and is ASSUMED."}
+            "too_short_to_trust": n < TOO_SHORT, "note": "Every forecast extrapolates and is ASSUMED.",
+            "last_value": float(y[-1]) if n else None}
     if n < 2:
         return {**base, "forecast": float(y[-1]) if n else None, "interval_90": None, "method": "last value" if n else None,
                 "selection": "fewer than 2 points: no method can be compared"}
@@ -141,7 +152,7 @@ def forecast(G, series_id):
     lo, hi = (None, None) if half is None else (p - half, p + half)
     if lo is not None and lo < 0:
         lo = 0.0                                 # tonnes and shares cannot be negative
-    return {**base, "forecast": max(p, 0.0), "interval_90": None if lo is None else [lo, hi], "method": m,
+    return {**base, "forecast": max(p, 0.0), "forecast_raw": p, "interval_90": None if lo is None else [lo, hi], "method": m,
             "selection": {k: v[0] for k, v in scores.items()}, "selection_rule": "lowest rolling-origin one-step MAE on earlier points only"}
 
 
@@ -185,6 +196,6 @@ def _boosting(periods, y):
         nxt.update(month=t.month, dow=t.dayofweek, hour=t.hour)
     p = float(m.predict(pd.DataFrame([nxt])[feats])[0])
     half = float(np.quantile(np.abs(errs), 0.90))
-    return {"forecast": max(p, 0.0), "interval_90": [max(p - half, 0.0), p + half], "method": "HistGradientBoosting (lags 1-3"
+    return {"forecast": max(p, 0.0), "forecast_raw": p, "interval_90": [max(p - half, 0.0), p + half], "method": "HistGradientBoosting (lags 1-3"
             + (", calendar)" if d is not None else ", no calendar: periods are not dates)"),
             "selection": f"rule: n > 200; interval from the last 20 % held out in time order ({len(errs)} errors)"}

@@ -1,0 +1,115 @@
+# Insight rules (Phase 7 part 6, step 5b). Rules fixed in RESEARCH_NOTES 5a before this file was written.
+# Each rule: rule_id, trigger (named predicate in app/insights/engine.py), title, template ({0}, {1}... are filled with
+# traced numbers or labels), category, severity (before the cap of 5a), basis_for_rule, not_claimed, what_would_change_this.
+# basis_for_rule: a source listed in docs/DESIGN_TRACEABILITY.md for the use stated there, or "team heuristic (ASSUMED)".
+# No template contains a currency, cost or savings figure.
+rules:
+  - rule_id: R1
+    trigger: family_data_gap
+    title: "Data gap: {0}"
+    template: "{0} is {1} in this upload: the missing data fields are {2}. Collect these quantities per period, with their source document and page."
+    category: data_action
+    severity: action
+    basis_for_rule: team heuristic (ASSUMED)
+    not_claimed: ["that the plant does not produce this material", "how large the missing quantities are"]
+    what_would_change_this: ["an upload that includes the missing fields"]
+  - rule_id: R2
+    trigger: balance_readings_conflict
+    title: "Balance review: {0}, {1}"
+    template: "{0} in {1} ({2}): Reading A (recycled separate from sold) gives a gap of {3} % and Reading B (recycled inside sold) {4} %, against a tolerance of {5} %. {6}; no verdict is given."
+    category: review
+    severity: review
+    basis_for_rule: "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)"
+    not_claimed: ["which reading is correct", "that any figure is wrong", "a stock drawdown or a record error (both stay open)"]
+    what_would_change_this: ["the records owner stating whether sold includes recycled", "a stock figure for the period", "a visual check of the printed values"]
+  - rule_id: R3
+    trigger: reading_question_open
+    title: "Question to ask: {0}"
+    template: "{0}: the recycled share reaches {1} % of production ({2}), above the {3} % tolerance, and the upload does not say whether sold includes recycled. Ask the records owner whether recycled tonnes are counted inside sold or separately; the balance cannot be settled without that answer."
+    category: data_action
+    severity: action
+    basis_for_rule: "Tamhane & Mah (1985), intended use as listed in docs/DESIGN_TRACEABILITY.md: flow-conservation checks with tolerance (full text not read)"
+    not_claimed: ["which answer is right", "that the records are wrong"]
+    what_would_change_this: ["an upload column sold_includes_recycled for this stream"]
+  - rule_id: R4
+    trigger: stock_accumulating
+    title: "Stock may be building up: {0}"
+    template: "{0}: the unrouted quantity was positive in {1} ({2} t) and in {3} ({4} t), so the yard may be filling. The upload has no capacity field, so overflow cannot be checked."
+    category: operations
+    severity: review
+    basis_for_rule: team heuristic (ASSUMED)
+    not_claimed: ["the stock level (the opening stock is unknown)", "that material was lost"]
+    what_would_change_this: ["a stock or capacity figure", "destination records for the unrouted quantity"]
+  - rule_id: R5
+    trigger: scenario_routing_shift
+    title: "Scenario (ASSUMED): {0}"
+    template: "Scenario {0} (ASSUMED): moving {1} percentage points of {2} from {3} to {4} moves {5} t (90 % interval {6} to {7} t) to {4} in {8}. Declared effects: {9}."
+    category: operations
+    severity: info
+    basis_for_rule: team heuristic (ASSUMED)
+    not_claimed: ["any saving, cost or price", "that the shift is feasible at the plant", "the size of any coupled effect unless a sourced coefficient exists"]
+    what_would_change_this: ["validated routing shares", "sourced coupling coefficients"]
+  - rule_id: R6
+    trigger: forecast_outlook
+    title: "Forecast outlook: {0}"
+    template: "{0}: the 90 % interval for the next period, {1} to {2} {3}, lies {4} the last observed value of {5} {3} (method: {6}). Every forecast extrapolates and is ASSUMED."
+    category: monitoring
+    severity: info
+    basis_for_rule: team heuristic (ASSUMED)
+    not_claimed: ["what will happen", "why the series moves"]
+    what_would_change_this: ["the next observed period", "a longer series"]
+  - rule_id: R7
+    trigger: series_too_short
+    title: "Too short to forecast: {0}"
+    template: "{0}: {1} forecastable series have fewer than {2} points. Do not plan on their forecasts."
+    category: monitoring
+    severity: info
+    basis_for_rule: team heuristic (ASSUMED)
+    not_claimed: ["that the forecasts are wrong"]
+    what_would_change_this: ["more periods of data"]
+  - rule_id: R8
+    trigger: persistent_anomaly
+    title: "Persistent deviation: {0}"
+    template: "{0}: the forecast error exceeded {1} kWh for {2} consecutive readings, from {3} to {4}. For context, this rule flags {5} % of single readings in this fold, so single flags are not shown."
+    category: monitoring
+    severity: review
+    basis_for_rule: team heuristic (ASSUMED)
+    not_claimed: ["a fault or a confirmed anomaly (no labels exist)", "the cause of the deviation"]
+    what_would_change_this: ["a shift log or maintenance record for that hour"]
+  - rule_id: R9
+    trigger: model_worse_than_baseline
+    title: "Model weakness: {0}"
+    template: "{0}: in held-out validation ({1}) the routing model's error is {2} %, worse than a naive baseline at {3} %. Do not use the model to plan this stream; see {4}."
+    category: review
+    severity: review
+    basis_for_rule: team heuristic (ASSUMED)
+    not_claimed: ["that the records are wrong", "that a different model would do better"]
+    what_would_change_this: ["more validation periods", "a model that beats the baselines"]
+  - rule_id: R10
+    trigger: unclassified_names
+    title: "Names to classify"
+    template: "These printed names match no catalogue family and are shown as unclassified: {0}. A domain expert should assign each to a family."
+    category: data_action
+    severity: action
+    basis_for_rule: team heuristic (ASSUMED)
+    not_claimed: ["which family any name belongs to", "that two names are the same item"]
+    what_would_change_this: ["a classification by a domain expert"]
+  - rule_id: R11
+    trigger: unit_override_used
+    title: "Unit assumed: {0}"
+    template: "The unit '{0}' was read as '{1}' on {2} rows ({3}), confirmed by {4}. If it meant US short tons, those values would be {5} % lower."
+    category: data_action
+    severity: review
+    basis_for_rule: team heuristic (ASSUMED)
+    not_claimed: ["that the unit reading is correct"]
+    what_would_change_this: ["the unit as defined by the filing's author"]
+  - rule_id: R12
+    trigger: text_extraction_only_evidence
+    title: ""
+    template: ""          # not an insight of its own: it adds an assumption (and the severity cap) to other insights
+    category: review
+    severity: info
+    basis_for_rule: team heuristic (ASSUMED)
+    assumption_text: "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
+    not_claimed: []
+    what_would_change_this: ["a visual check of the cited values"]

@@ -3150,6 +3150,33 @@ These rules were committed before `app/insights/` existed.
   - All other rules are team heuristics.
 - **Deterministic order:** severity (action, review, info), then family, then rule id, then period.
 - **Rule violations:** none (no code yet).
+- **Commit:** `87d335b` at 22:28.
+
+#### [2026-12-12 22:33] 5b — Rule library and engine
+- **What was done:**
+  - **`app/insights/rules.yaml`:** 12 declarative rules. Each has rule_id, trigger (a named predicate), title, template with numbered placeholders, category, severity before the cap, basis_for_rule, not_claimed and what_would_change_this. R12 adds an assumption to other insights instead of producing its own.
+  - **`app/insights/engine.py`:**
+    - `compute_outputs(facts, scenarios, unit_overrides, anomaly_series, reading_flags, validation_doc)` gathers coverage, stream balance, stocks (per version set), held-out validation summary, generic forecasts, short-series counts, scenario runs, unit overrides and anomaly runs;
+    - `insights(G, M, out, family, severity, audience)` applies the rules, caps severity, adds R12, and sorts deterministically;
+    - `resolve(out, path)` reads a source value again.
+  - **Number tracing:** every number in a statement comes from a numbered placeholder filled with `num(value, path, format)`. The value and path are kept in `source_values`; names and periods go through `lab()` and are kept in `labels`.
+  - **Rule logic:**
+    - R2 fires on two-reading rows whose readings disagree, or whose readings both fail, when the upload did not set the reading;
+    - R3 fires on the row with the highest recycled share above the tolerance, per material, when no `sold_includes_recycled` was given;
+    - R4 fires on two consecutive positive unrouted quantities (stock model);
+    - R5 quotes the first version set and the normal distribution of a route-shift scenario: tonnes moved to the target route in the first forecast period (median and 90 % interval), with the direction-only coupling texts exactly as the engine gives them;
+    - R6 fires when the 90 % interval lies wholly above or below the last value (series that are too short are skipped); negative forecasts carry the "forecast was negative; shown as 0" note;
+    - R7 is counted per stream;
+    - R8 fires on runs of ≥ 4 consecutive flags, with the fold flag rate;
+    - R9 fires when the routing model's MAPE over all routes is above the lowest baseline MAPE;
+    - R10 lists the unclassified names;
+    - R11 gives each unit override with its short-ton figure (9.28 %).
+  - **`app/forecast/generic.py`** (additive): it now also returns `forecast_raw` (the value before the floor), `last_value` and `display_note` when the raw value was negative. Existing fields are unchanged; the forecast tests still pass.
+- **Check on the Tata sample:** 34 insights in 4 s.
+  - By rule: R2 17, R1 10, R9 3, R3 2, R4 2. By severity: action 11, review 23.
+  - Every source value resolves to the same value in the outputs.
+  - R6 and R7 did not fire: the series have 5–7 points, and no interval lies wholly away from the last value.
+- **Files changed:** `app/insights/__init__.py`, `rules.yaml`, `engine.py` (new), `app/forecast/generic.py` (additive), `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

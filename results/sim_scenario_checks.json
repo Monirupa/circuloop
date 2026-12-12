@@ -1,0 +1,62 @@
+{
+ "label": "SYNTHETIC: checks of the scenario logic on invented data (data/samples/synthetic_factory.csv); not plant data",
+ "scenarios": 200,
+ "distributions": [
+  "normal",
+  "lognormal"
+ ],
+ "prefix_runs": 1148,
+ "tolerance_relative": 1e-09,
+ "conservation": {
+  "failures": 0,
+  "worst_stream_rel_error": 9.842096149148311e-12,
+  "worst_total_rel_error": 6.863352427576885e-13,
+  "negative_route_flows": 0,
+  "failure_list": []
+ },
+ "null_coefficients": {
+  "fired_direction_only": 3088,
+  "violations": [],
+  "fired_quantified": 348,
+  "quantified_without_coefficient_or_bad_record": []
+ },
+ "lever_rejection": [
+  {
+   "sample": "Tata",
+   "lever": "water_recycle_rate_pct",
+   "rejected": true,
+   "reason": "lever water_recycle_rate_pct is disabled for this upload: no modelled data for family process_water in this upload"
+  },
+  {
+   "sample": "Tata",
+   "lever": "gas_use_share_pct",
+   "rejected": true,
+   "reason": "lever gas_use_share_pct is disabled for this upload: no modelled data for family byproduct_gases in this upload"
+  },
+  {
+   "sample": "Tata",
+   "lever": "scrap_return_share_pct",
+   "rejected": true,
+   "reason": "lever scrap_return_share_pct is disabled for this upload: no modelled data for family internal_scrap in this upload"
+  },
+  {
+   "sample": "SYNTHETIC without process_water",
+   "lever": "water_recycle_rate_pct",
+   "rejected": true,
+   "reason": "lever water_recycle_rate_pct is disabled for this upload: no modelled data for family process_water in this upload"
+  },
+  {
+   "sample": "SYNTHETIC without byproduct_gases",
+   "lever": "gas_use_share_pct",
+   "rejected": true,
+   "reason": "lever gas_use_share_pct is disabled for this upload: no modelled data for family byproduct_gases in this upload"
+  },
+  {
+   "sample": "SYNTHETIC without internal_scrap",
+   "lever": "scrap_return_share_pct",
+   "rejected": true,
+   "reason": "lever scrap_return_share_pct is disabled for this upload: no modelled data for family internal_scrap in this upload"
+  }
+ ],
+ "runtime_s": 529.0
+}

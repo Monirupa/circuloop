@@ -2535,6 +2535,61 @@ These rules were written and committed **before** any of `app/sim/engine.py`, `s
   - `/api/sim/validation` (Tata): BF sold 3.2 % / 1.0 %, LD all routes 148.0 % / 155.1 %, the same as step 3d.
   - `data/kg.json` unchanged.
 - **Files changed:** `app/sim/routes.py` (new); `app/sim/api.py` (optional query parameters, delegation), `app/main.py` (+2 lines), `RESEARCH_NOTES.md`.
+- **Commit:** `be9d76a` at 16:44.
+
+#### [2026-12-12 16:55] Phase 7, step 3g — Checks of the scenario interaction logic (SYNTHETIC)
+- **What was done:** `venv\Scripts\python.exe -I scripts\evaluate_sim_scenarios.py` → `results/sim_scenario_checks.md` and `.json` (runtime 529 s).
+  - 200 random scenarios on the SYNTHETIC sample, drawn with `default_rng(20261208)`.
+  - Conservation was checked **after each added lever** (levers[:1], levers[:2], …) for both distributions: **1,148 runs** of 100,000 draws × 5 forecast periods.
+  - The coupling outputs and the lever rejections were also checked.
+- **Results (reported as they came out):**
+
+  | Check | Result |
+  |---|---|
+  | Conservation per stream (generated = routes + stock change, relative 1e-9) | **PASS**, worst 9.84e-12 |
+  | Conservation in total | **PASS**, worst 6.86e-13 |
+  | Negative route flows | none |
+  | Null-coefficient couplings never produce a number | **PASS**: 3,088 direction-only firings, 0 with a number |
+  | Quantified only with a user coefficient, recorded ASSUMED / "user scenario" | **PASS**: 348 quantified firings, 0 problems |
+  | Levers for families with no data rejected | **PASS**: 6 / 6 (water, gas, scrap on Tata; the same on SYNTHETIC with that family removed) |
+
+- **Limits of these checks:** conservation holds by construction (stock change is the remainder), so the check guards against code errors, not modelling errors. The data are SYNTHETIC.
+
+#### [2026-12-12 16:55] Phase 7, step 3h — Tests, regression, and the final checks for part 3
+- **What was done:** `tests/test_sim.py` adds 9 tests:
+  - the split rule on 7, 5 and 4 periods, plus natural sort;
+  - `ValidationLeak` when a validation period reaches the fit;
+  - Tata reproduces the published validation (BF sold 3.2 / 1.0, LD 148.0 / 155.1);
+  - conservation after each of the 5 levers, both distributions;
+  - null couplings give no number, the user coefficient is ASSUMED / "user scenario", and the result has no key containing saving / saved / rupee / inr / total / rank;
+  - the gas lever is rejected on Tata (422 class);
+  - the state validates against the schema, the old fixture still validates, and `parts_manifest.json` equals the generated manifest;
+  - `GET /api/sim/state` with no parameters equals the saved SHA-256 of the response before step 3e;
+  - the `data/kg.json` hash is unchanged.
+- **Problem and fix:** the first run failed one test. It searched the whole result text for "saving", and the disclaimer itself says "No totals, savings or rankings". The test now checks every **key** of the result for headline fields. The code was not changed.
+- **Final checks:**
+  - `venv\Scripts\python.exe -m unittest discover -s tests` → **Ran 35 tests, OK**: 12 ingest, 6 catalogue, 8 network, 9 simulation.
+  - Regression snapshot (uvicorn on port 8003, `snap2.py` → `reg_p7c` vs `reg_p5b`) → **23 / 23 identical**.
+  - `GET /api/sim/state` (fixture) is byte-identical to before.
+  - `data/kg.json` SHA-256 is `e5a2a3cf…`, unchanged. `app/consistency.py` and `app/simulation.py` are unchanged. `uploads/` is empty.
+- **Files added or changed in part 3:**
+  - **New:** `app/sim/engine.py`, `scenarios.py`, `validate.py`, `state.py`, `routes.py`; `app/static/twin/models/parts_manifest.json`; `scripts/sim_validate_upload.py`, `scripts/evaluate_sim_scenarios.py`; `results/sim_validation_tata_formv_as_upload.md`, `.csv`, `results/sim_validation_synthetic_factory.md`, `.csv`, `results/sim_scenario_checks.md`, `.json`; `tests/test_sim.py`.
+  - **Changed:** `app/sim/state_schema.py` (optional fields), `app/sim/api.py` (optional parameters, `exclude_none`), `app/main.py` (+2 lines), `app/catalog/__init__.py` and `processes.yaml` (`production_driver`), `app/static/twin/README.md`, `RESEARCH_NOTES.md`.
+- **UNVERIFIED items (part 3):**
+  - reading an uploaded stock fact as an opening level;
+  - the lever bounds (input checks chosen by Claude);
+  - the 14 couplings and their effect texts (from part 2);
+  - the drawing positions of the fallback and stock nodes.
+- **Known limitations:**
+  - LD slag routing fails validation (worse than every baseline), so the model's LD forecasts should not be used.
+  - Baseline 3 is not independent on Tata.
+  - The forecast carries the last generation forward (ASSUMED) and reuses the same draws each period.
+  - Coupling effects are not fed back into flows.
+  - Stock levels depend on an unknown opening.
+  - Boundary supply flows are not drawn in the state.
+  - Stock-overflow alerts cannot fire (no capacity field in the schema).
+  - Tata destinations are not catalogue routes, so on Tata data the family levers and couplings stay inactive.
+  - The scenario checks use our own synthetic data.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

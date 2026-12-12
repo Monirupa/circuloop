@@ -2704,6 +2704,22 @@ Order of work: the part 4 request arrived while step 3g was running. Part 3 was 
   - process "Main Steel Works" for generation (Form V does not name the producing unit).
 - **Files changed:** `scripts/extract_form_v_extended.py`, `data/samples/tata_formv_extended.csv`, `data/form_v_visual_checks_extended.csv`, `data/form_v_extended_crosscheck.csv` (new); `RESEARCH_NOTES.md`.
 - Public filings with attribution (CLAUDE.md rule 5). Main Works only; the Galudih file is not used.
+- **Commit:** `f5efc88` at 17:02.
+
+#### [2026-12-12 17:03] Step A4 — Candidate public documents (nothing downloaded)
+- **What was done:** 6 web searches (standard mode). Generic queries only; no personal data was sent. Topics: Tata Steel BRSR / integrated report, by-product gas and WHR, JSW Vijayanagar Form V, SAIL Bhilai Form V, worldsteel by-products, CPCB slag guidelines.
+  - `docs/candidate_sources.md` lists **15 candidates** with title, publisher, year, URL, the families each could feed, level (plant / company / industry / literature) and licence.
+  - **Licence / terms: not checked for any item (UNVERIFIED).**
+  - **All content statements come from search snippets.** No document was opened, downloaded or extracted.
+- **Main points:**
+  - **#6, same plant:** a Main Works Form V for April 2019 – March 2020 exists at tatasteel.com (media/12685). It would extend A3 back to 2018-19.
+  - **Company-level only:** the Tata Steel BRSR, ESG factsheet and climate change report (2024-25) are the only candidates seen for water withdrawal, by-product gas and WHR. They are company level.
+  - **Other plants:** JSW (Vijayanagar, Salem), other Tata sites and Bhilai (2009-10).
+  - **Bands only, not flows:** worldsteel and literature (MDPI Metals 2023).
+  - **Routes:** the CPCB slag guidelines could source reuse routes. The official copy has not been found yet.
+  - **Not found:** no plant-level quantity table for by-product gas, waste heat, internal scrap or refractory at Main Works; no open dataset.
+- **Status:** waiting for the user's approval before any download.
+- **Files changed:** `docs/candidate_sources.md` (new), `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

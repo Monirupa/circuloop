@@ -1,0 +1,156 @@
+period,process_id,material,direction,quantity,unit,basis,source_doc,page,note
+SYN-Y1,bf_slag,bf slag,out,46158.4,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y1,bf_slag_granulation,bf slag,in,25416.5,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via bf_slag_granulation
+SYN-Y1,bf_slag_aggregate,bf slag,in,19334.6,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via bf_slag_aggregate
+SYN-Y2,bf_slag,bf slag,out,49075.5,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y2,bf_slag_granulation,bf slag,in,1249.9,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via bf_slag_granulation
+SYN-Y2,bf_slag_aggregate,bf slag,in,46236.2,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via bf_slag_aggregate
+SYN-Y3,bf_slag,bf slag,out,46042.8,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y3,bf_slag_granulation,bf slag,in,44175.5,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via bf_slag_granulation
+SYN-Y3,bf_slag_aggregate,bf slag,in,1273.5,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via bf_slag_aggregate
+SYN-Y4,bf_slag,bf slag,out,44066.5,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y4,bf_slag_granulation,bf slag,in,19061.5,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via bf_slag_granulation
+SYN-Y4,bf_slag_aggregate,bf slag,in,24838.1,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via bf_slag_aggregate
+SYN-Y5,bf_slag,bf slag,out,44895.6,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y5,bf_slag_granulation,bf slag,in,15190.2,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via bf_slag_granulation
+SYN-Y5,bf_slag_aggregate,bf slag,in,28191.0,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via bf_slag_aggregate
+SYN-Y1,bf_slag,hot metal,out,64240.8,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y2,bf_slag,hot metal,out,59914.4,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y3,bf_slag,hot metal,out,57041.3,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y4,bf_slag,hot metal,out,65488.6,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y5,bf_slag,hot metal,out,56948.7,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y1,bof_slag,ld slag,out,36971.3,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y1,ld_slag_metal_recovery,ld slag,in,11618.0,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via ld_slag_metal_recovery
+SYN-Y1,ld_slag_aggregate,ld slag,in,23889.3,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via ld_slag_aggregate
+SYN-Y2,bof_slag,ld slag,out,37716.1,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y2,ld_slag_metal_recovery,ld slag,in,27343.2,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via ld_slag_metal_recovery
+SYN-Y2,ld_slag_aggregate,ld slag,in,10089.4,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via ld_slag_aggregate
+SYN-Y3,bof_slag,ld slag,out,33491.9,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y3,ld_slag_metal_recovery,ld slag,in,25290.6,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via ld_slag_metal_recovery
+SYN-Y3,ld_slag_aggregate,ld slag,in,8085.4,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via ld_slag_aggregate
+SYN-Y4,bof_slag,ld slag,out,34646.1,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y4,ld_slag_metal_recovery,ld slag,in,12326.0,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via ld_slag_metal_recovery
+SYN-Y4,ld_slag_aggregate,ld slag,in,21329.0,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via ld_slag_aggregate
+SYN-Y5,bof_slag,ld slag,out,36002.9,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y5,ld_slag_metal_recovery,ld slag,in,16303.9,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via ld_slag_metal_recovery
+SYN-Y5,ld_slag_aggregate,ld slag,in,18404.0,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via ld_slag_aggregate
+SYN-Y1,bof_slag,crude steel,out,163862.0,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y2,bof_slag,crude steel,out,170320.8,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y3,bof_slag,crude steel,out,149938.6,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y4,bof_slag,crude steel,out,171282.6,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y5,bof_slag,crude steel,out,165718.0,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y1,dust_sludge,gcp sludge,out,112735.9,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y1,dust_to_sinter,gcp sludge,in,111454.2,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via dust_to_sinter
+SYN-Y1,dust_to_pellet,gcp sludge,in,724.8,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via dust_to_pellet
+SYN-Y2,dust_sludge,gcp sludge,out,127513.7,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y2,dust_to_sinter,gcp sludge,in,21289.4,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via dust_to_sinter
+SYN-Y2,dust_to_pellet,gcp sludge,in,104027.6,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via dust_to_pellet
+SYN-Y3,dust_sludge,gcp sludge,out,121835.3,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y3,dust_to_sinter,gcp sludge,in,37297.3,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via dust_to_sinter
+SYN-Y3,dust_to_pellet,gcp sludge,in,80945.2,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via dust_to_pellet
+SYN-Y4,dust_sludge,gcp sludge,out,119406.9,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y4,dust_to_sinter,gcp sludge,in,71082.1,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via dust_to_sinter
+SYN-Y4,dust_to_pellet,gcp sludge,in,47362.1,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via dust_to_pellet
+SYN-Y5,dust_sludge,gcp sludge,out,122184.9,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y5,dust_to_sinter,gcp sludge,in,65385.1,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via dust_to_sinter
+SYN-Y5,dust_to_pellet,gcp sludge,in,54604.5,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via dust_to_pellet
+SYN-Y1,mill_scale,mill scale,out,17090.0,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y1,scale_to_sinter,mill scale,in,17082.4,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via scale_to_sinter
+SYN-Y2,mill_scale,mill scale,out,16787.4,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y2,scale_to_sinter,mill scale,in,16544.2,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via scale_to_sinter
+SYN-Y3,mill_scale,mill scale,out,16997.1,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y3,scale_to_sinter,mill scale,in,16805.3,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via scale_to_sinter
+SYN-Y4,mill_scale,mill scale,out,15214.8,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y4,scale_to_sinter,mill scale,in,15096.5,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via scale_to_sinter
+SYN-Y5,mill_scale,mill scale,out,16222.3,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y5,scale_to_sinter,mill scale,in,15575.1,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via scale_to_sinter
+SYN-Y1,internal_scrap,internal scrap,out,651952.0,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y1,scrap_to_bof,internal scrap,in,641837.9,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via scrap_to_bof
+SYN-Y2,internal_scrap,internal scrap,out,552111.8,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y2,scrap_to_bof,internal scrap,in,546793.1,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via scrap_to_bof
+SYN-Y3,internal_scrap,internal scrap,out,652189.1,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y3,scrap_to_bof,internal scrap,in,635660.8,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via scrap_to_bof
+SYN-Y4,internal_scrap,internal scrap,out,550689.8,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y4,scrap_to_bof,internal scrap,in,549680.5,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via scrap_to_bof
+SYN-Y5,internal_scrap,internal scrap,out,623675.8,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y5,scrap_to_bof,internal scrap,in,620064.9,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via scrap_to_bof
+SYN-Y1,byproduct_gases,bf gas,out,246918.4,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y1,gas_to_power,bf gas,in,128765.0,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via gas_to_power
+SYN-Y1,gas_to_reheating,bf gas,in,116798.5,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via gas_to_reheating
+SYN-Y2,byproduct_gases,bf gas,out,240525.8,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y2,gas_to_power,bf gas,in,155439.6,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via gas_to_power
+SYN-Y2,gas_to_reheating,bf gas,in,76556.3,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via gas_to_reheating
+SYN-Y3,byproduct_gases,bf gas,out,217476.4,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y3,gas_to_power,bf gas,in,83813.6,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via gas_to_power
+SYN-Y3,gas_to_reheating,bf gas,in,125690.6,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via gas_to_reheating
+SYN-Y4,byproduct_gases,bf gas,out,238401.6,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y4,gas_to_power,bf gas,in,31129.0,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via gas_to_power
+SYN-Y4,gas_to_reheating,bf gas,in,205366.7,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via gas_to_reheating
+SYN-Y5,byproduct_gases,bf gas,out,227534.1,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y5,gas_to_power,bf gas,in,147098.0,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via gas_to_power
+SYN-Y5,gas_to_reheating,bf gas,in,79176.0,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via gas_to_reheating
+SYN-Y1,byproduct_gases,coke oven gas,out,168070.8,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y2,byproduct_gases,coke oven gas,out,191038.1,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y3,byproduct_gases,coke oven gas,out,168979.5,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y4,byproduct_gases,coke oven gas,out,189211.4,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y5,byproduct_gases,coke oven gas,out,198998.9,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y1,byproduct_gases,ld gas,out,267300.3,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y2,byproduct_gases,ld gas,out,262870.1,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y3,byproduct_gases,ld gas,out,309564.2,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y4,byproduct_gases,ld gas,out,270593.8,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y5,byproduct_gases,ld gas,out,298310.0,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y1,waste_heat,waste heat,out,8919852.7,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y1,heat_to_power,waste heat,in,8849183.8,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via heat_to_power
+SYN-Y2,waste_heat,waste heat,out,8862379.7,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y2,heat_to_power,waste heat,in,8531566.6,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via heat_to_power
+SYN-Y3,waste_heat,waste heat,out,8893978.4,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y3,heat_to_power,waste heat,in,8585851.1,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via heat_to_power
+SYN-Y4,waste_heat,waste heat,out,7952655.4,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y4,heat_to_power,waste heat,in,7796882.3,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via heat_to_power
+SYN-Y5,waste_heat,waste heat,out,8805348.3,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y5,heat_to_power,waste heat,in,8724653.6,GJ,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via heat_to_power
+SYN-Y1,waste_heat,recovered power,out,220546.1,MWh,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y2,waste_heat,recovered power,out,244591.4,MWh,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y3,waste_heat,recovered power,out,217084.2,MWh,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y4,waste_heat,recovered power,out,247830.9,MWh,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y5,waste_heat,recovered power,out,239247.4,MWh,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y1,process_water,process water,in,318965.4,m3,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y2,process_water,process water,in,356797.9,m3,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y3,process_water,process water,in,313144.5,m3,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y4,process_water,process water,in,357123.5,m3,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y5,process_water,process water,in,303621.8,m3,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y1,process_water,effluent,out,331436.7,m3,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y1,water_recycle,effluent,in,320538.5,m3,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via water_recycle
+SYN-Y2,process_water,effluent,out,347158.4,m3,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y2,water_recycle,effluent,in,335378.1,m3,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via water_recycle
+SYN-Y3,process_water,effluent,out,361332.8,m3,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y3,water_recycle,effluent,in,352377.5,m3,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via water_recycle
+SYN-Y4,process_water,effluent,out,367644.2,m3,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y4,water_recycle,effluent,in,357611.5,m3,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via water_recycle
+SYN-Y5,process_water,effluent,out,328577.3,m3,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y5,water_recycle,effluent,in,316717.9,m3,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via water_recycle
+SYN-Y1,refractory,spent refractory,out,48829.7,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y1,refractory_reuse,spent refractory,in,47139.8,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via refractory_reuse
+SYN-Y2,refractory,spent refractory,out,49927.6,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y2,refractory_reuse,spent refractory,in,48466.0,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via refractory_reuse
+SYN-Y3,refractory,spent refractory,out,46278.7,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y3,refractory_reuse,spent refractory,in,45906.2,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via refractory_reuse
+SYN-Y4,refractory,spent refractory,out,50239.9,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y4,refractory_reuse,spent refractory,in,48720.6,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via refractory_reuse
+SYN-Y5,refractory,spent refractory,out,49526.0,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y5,refractory_reuse,spent refractory,in,48584.1,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via refractory_reuse
+SYN-Y1,spent_chemicals,spent pickle liquor,out,135534.1,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y1,acid_regeneration,spent pickle liquor,in,105762.4,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via acid_regeneration
+SYN-Y1,tar_to_coke,spent pickle liquor,in,25519.7,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via tar_to_coke
+SYN-Y2,spent_chemicals,spent pickle liquor,out,145211.4,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y2,acid_regeneration,spent pickle liquor,in,15284.8,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via acid_regeneration
+SYN-Y2,tar_to_coke,spent pickle liquor,in,128590.9,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via tar_to_coke
+SYN-Y3,spent_chemicals,spent pickle liquor,out,149061.3,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y3,acid_regeneration,spent pickle liquor,in,35353.4,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via acid_regeneration
+SYN-Y3,tar_to_coke,spent pickle liquor,in,110870.3,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via tar_to_coke
+SYN-Y4,spent_chemicals,spent pickle liquor,out,140857.1,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y4,acid_regeneration,spent pickle liquor,in,36296.1,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via acid_regeneration
+SYN-Y4,tar_to_coke,spent pickle liquor,in,102650.4,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via tar_to_coke
+SYN-Y5,spent_chemicals,spent pickle liquor,out,148793.2,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC
+SYN-Y5,acid_regeneration,spent pickle liquor,in,108971.8,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via acid_regeneration
+SYN-Y5,tar_to_coke,spent pickle liquor,in,36413.1,t,ASSUMED,"SYNTHETIC test dataset (scripts/make_sample_synthetic.py, seed 20261212); not plant data",,SYNTHETIC; routed via tar_to_coke

@@ -1318,7 +1318,7 @@
   "id": "R13-9889520885",
   "rule_id": "R13",
   "title": "Documented external pathway: bf_slag",
-  "statement": "A documented external pathway exists for bf_slag (advisory): JSW Cement (CONFIRMED_PATHWAY, supplementary cementitious material (blended cement, GGBS)); Tata Steel (PROCESSING_PARTNER, concrete and road aggregate (Tata Dureco)). A documented pathway is about this kind of material, not a statement that any company takes this plant's material.",
+  "statement": "A documented external pathway exists for bf_slag (advisory): ACC (CONFIRMED_PATHWAY, cement making (BF slag provided under MoU)); Dalmia Cement (CONFIRMED_PATHWAY, cement making (BF slag provided under MoU)); Emami Cement (CONFIRMED_PATHWAY, cement making (BF slag provided under MoU)); JSW Bengal (CONFIRMED_PATHWAY, cement making (BF slag provided under MoU)); JSW Cement (CONFIRMED_PATHWAY, supplementary cementitious material (blended cement, GGBS)); Nuvoco Vistas (CONFIRMED_PATHWAY, cement making (BF slag provided under MoU)); Tata Steel (PROCESSING_PARTNER, concrete and road aggregate (Tata Dureco)). A documented pathway is about this kind of material, not a statement that any company takes this plant's material.",
   "family": null,
   "category": "operations",
   "severity": "info",
@@ -1328,7 +1328,37 @@
   "evidence": [
    {
     "type": "document",
+    "source": "Tata Steel Works Jamshedpur, half-yearly EC compliance report, April 2020 to September 2020, PDF page 41 (PW15)",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "document",
+    "source": "Tata Steel Works Jamshedpur, half-yearly EC compliance report, April 2020 to September 2020, PDF page 41 (PW14)",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "document",
+    "source": "Tata Steel Works Jamshedpur, half-yearly EC compliance report, April 2020 to September 2020, PDF page 41 (PW17)",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "document",
+    "source": "Tata Steel Works Jamshedpur, half-yearly EC compliance report, April 2020 to September 2020, PDF page 41 (PW16)",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "document",
     "source": "JSW Cement Limited Red Herring Prospectus, PDF page 49 (PW01)",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   },
+   {
+    "type": "document",
+    "source": "Tata Steel Works Jamshedpur, half-yearly EC compliance report, April 2020 to September 2020, PDF page 41 (PW13)",
     "basis": "OBSERVED",
     "unconfirmed": true
    },
@@ -1358,7 +1388,7 @@
   "source_values": [],
   "labels": [
    "bf_slag",
-   "JSW Cement (CONFIRMED_PATHWAY, supplementary cementitious material (blended cement, GGBS)); Tata Steel (PROCESSING_PARTNER, concrete and road aggregate (Tata Dureco))"
+   "ACC (CONFIRMED_PATHWAY, cement making (BF slag provided under MoU)); Dalmia Cement (CONFIRMED_PATHWAY, cement making (BF slag provided under MoU)); Emami Cement (CONFIRMED_PATHWAY, cement making (BF slag provided under MoU)); JSW Bengal (CONFIRMED_PATHWAY, cement making (BF slag provided under MoU)); JSW Cement (CONFIRMED_PATHWAY, supplementary cementitious material (blended cement, GGBS)); Nuvoco Vistas (CONFIRMED_PATHWAY, cement making (BF slag provided under MoU)); Tata Steel (PROCESSING_PARTNER, concrete and road aggregate (Tata Dureco))"
   ]
  },
  {

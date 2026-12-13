@@ -4111,6 +4111,18 @@ These rules were committed before any matching source was downloaded or any matc
   - new: `app/verification.py`, `scripts/build_verification_pack.py`, `scripts/import_confirmations.py`, `docs/verification/*`, `data/team_confirmations.csv`, `tests/test_verification.py`;
   - changed: `app/insights/engine.py`, `app/insights/routes.py`, `app/platform_api.py`, `js/components.js`, `js/format.js`, `js/provenance.js`, `platform.css`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-13 18:08] 8C — Insight reports regenerated
+- **Command:** `venv\Scripts\python.exe -I scripts\insights_report.py`, with SHA-256 of every file in `results/` taken before and after.
+- **Changed (only these):**
+  - `results/insights_tata_formv_as_upload.md` / `.json` (insight JSON `3d9bd5b6…`);
+  - `results/insights_synthetic_factory.md` / `.json` (`4d75eb85…`).
+- **Unchanged:**
+  - `results/insights_tata_formv_extended.*` (`cf886e03…`; it already included the Tata IR 2022-23 records);
+  - every other result file, including `simulation_validation*`, `energy_*` and `consistency_evaluation*`.
+- **What changed and why:** in both changed reports the R13 statement for `bf_slag` (Markdown: one statement line and one evidence line) now lists the five confirmed pathways from the Tata EC compliance report April–September 2020, PDF p. 41 (PW13–PW17: ACC, Dalmia Cement, Emami Cement, JSW Bengal, Nuvoco Vistas), together with the earlier records. Insight counts and severities are unchanged (as_upload 31: action 10 / review 19 / info 2; SYNTHETIC 23: review 12 / info 11).
+- **Confirmations:** `data/team_confirmations.csv` holds no results yet, so the confirmations logic changes nothing in these reports. Every fact and pathway quote stays UNCONFIRMED.
+- **Files:** the four files above, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

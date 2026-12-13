@@ -3939,6 +3939,27 @@ These rules were committed before any matching source was downloaded or any matc
 - **UNVERIFIED:** no proposal was produced in offline mode for the questions tried, so the proposal card and confirm dialog were not exercised end to end in the browser. The endpoint itself is covered by the existing assistant tests.
 - **Files:** `app/static/platform/js/pages/assistant.js`, `js/app.js` (mount the dock), `platform.css`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-13 16:46] 7B-6 — "What this system can and cannot tell you" (validation and limits)
+- **Page** (`pages/validation.js`), all figures from APIs:
+  - **Simulation**, from `GET /api/sim/validation?upload_id=`: status, the split rule as the API states it, calibration and validation periods, the API's note and reading, and "N of M model rows are worse than at least one baseline".
+    - Table: model MAPE (normal, lognormal), baselines 1–3, interval coverage, and a verdict "WORSE THAN B1, B2…" or "NOT WORSE", using the same rule as `app/sim/validate.py` (a baseline with lower MAPE than the normal model).
+    - The baseline definitions are method descriptions copied from the `validate.py` docstring.
+    - Streams not modelled are listed with the API's reason.
+  - **Coverage matrix** of the chosen upload.
+  - **Injected-error table** (`GET /api/platform/validation-summary`, from `results/consistency_evaluation.json`): trials, applicable, detected, detection rate, false-alarm rate per error type, with a text verdict (CANNOT DETECT / PARTLY / DETECTED), the definitions and the test's own limitations.
+  - **Walk-forward energy:** MAE per fold for every model (ordering A), a sentence saying whether the model is worse than a baseline in any fold, and the flag-rate caveat.
+  - **Limitations:** the list in §7 of these notes, with markdown marks removed.
+- **Check** (browser pane, 1024×768, `tata_formv_as_upload` sample):
+  - **8 of 12 model rows are worse than at least one baseline.** The LD all-routes routing model shows MAPE 148 % (normal) against 61.8 / 68.3 / 20.3 % for baselines 1–3, marked WORSE THAN B1, B2, B3. This agrees with the Phase 5 limitation (148–155 % vs 62 %).
+  - Energy: "HistGradientBoosting is not worse than any baseline in any fold (ordering A)".
+  - 0 error states; no horizontal scroll.
+  - The only exponent-like match in the page text was a commit hash in the limitations (`81e03e5`), not a number. The 7B-7 test therefore looks for JavaScript's exponent form (`e+` / `e-`).
+- **Fixes during the check:**
+  - the section title first named the plant ("Tata Form V"), a hard-coded plant name in code; it now says "the public Form V records";
+  - route measures such as `Use:Recycled` now show friendly names;
+  - backticks are stripped from the limitations text.
+- **Files:** `app/static/platform/js/pages/validation.js`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

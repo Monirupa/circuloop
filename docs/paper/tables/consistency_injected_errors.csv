@@ -1,0 +1,7 @@
+error_type,trials,applicable,not_applicable,detected,detection_rate,detected_by_balance,detected_by_validators,false_alarm_row_checks,false_alarm_rows,false_alarm_rate
+doubled_recycled,5,3,2,0,0.0,0,0,12,0,0.0
+unit_slip_x1000,15,13,2,13,1.0,13,13,52,0,0.0
+swapped_stream,15,15,0,14,0.9333,14,0,60,0,0.0
+double_count,5,3,2,0,0.0,0,0,12,0,0.0
+user_types_combined,35,31,4,27,0.871,27,13,124,0,0.0
+all_types_combined,40,34,6,27,0.7941,27,13,136,0,0.0

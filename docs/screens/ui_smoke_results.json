@@ -7,7 +7,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__actions.jpg",
-   "bytes": 115608,
+   "bytes": 115506,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -32,7 +32,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__flows.jpg",
-   "bytes": 106624,
+   "bytes": 106601,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -57,7 +57,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__families.jpg",
-   "bytes": 126046,
+   "bytes": 126029,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -82,7 +82,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__family_bf_slag.jpg",
-   "bytes": 122728,
+   "bytes": 122666,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -107,7 +107,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__family__unclassified.jpg",
-   "bytes": 74287,
+   "bytes": 74311,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -132,7 +132,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__upload.jpg",
-   "bytes": 94633,
+   "bytes": 94651,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -157,7 +157,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__provenance.jpg",
-   "bytes": 132098,
+   "bytes": 132140,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -182,7 +182,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__scenarios.jpg",
-   "bytes": 101774,
+   "bytes": 101655,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -207,7 +207,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__forecast.jpg",
-   "bytes": 110953,
+   "bytes": 110917,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -232,7 +232,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__pathways.jpg",
-   "bytes": 138962,
+   "bytes": 138919,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -257,7 +257,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__assistant.jpg",
-   "bytes": 82296,
+   "bytes": 82264,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -282,7 +282,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__validation.jpg",
-   "bytes": 148066,
+   "bytes": 148035,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -307,7 +307,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__actions.jpg",
-   "bytes": 135122,
+   "bytes": 124295,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -332,7 +332,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__flows.jpg",
-   "bytes": 99219,
+   "bytes": 99167,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -357,7 +357,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__families.jpg",
-   "bytes": 123252,
+   "bytes": 123166,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -382,7 +382,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__family_bf_slag.jpg",
-   "bytes": 120007,
+   "bytes": 120028,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -407,7 +407,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__family__unclassified.jpg",
-   "bytes": 99799,
+   "bytes": 99805,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -432,7 +432,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__upload.jpg",
-   "bytes": 94380,
+   "bytes": 94381,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -457,7 +457,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__provenance.jpg",
-   "bytes": 133257,
+   "bytes": 133209,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -480,11 +480,9 @@
    "sample": "tata_formv_extended",
    "page": "scenarios",
    "loaded": true,
-   "console_errors": [
-    "log: Failed to load resource: the server responded with a status of 500 (Internal Server Error) http://127.0.0.1:8004/api/sim/model-parts?upload_id=621f1d2c707d1020"
-   ],
+   "console_errors": [],
    "screenshot": "tata_formv_extended__scenarios.jpg",
-   "bytes": 102566,
+   "bytes": 102603,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -498,11 +496,10 @@
     "interactive": 46,
     "not_keyboard_reachable": [],
     "unlabelled_controls": [],
-    "error_states": 1,
+    "error_states": 0,
     "exponent_numbers": [],
     "horizontal_scroll": false
-   },
-   "known_failure": "GET /api/sim/model-parts returns 500 for this upload (SimState validation: 'flows must give a value for every flow id'); existing endpoint, not changed in Phase 7B; the page shows the error in the 3D-parts card only"
+   }
   },
   {
    "sample": "tata_formv_extended",
@@ -510,7 +507,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__forecast.jpg",
-   "bytes": 109709,
+   "bytes": 109736,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -535,7 +532,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__pathways.jpg",
-   "bytes": 137137,
+   "bytes": 137174,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -560,7 +557,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__assistant.jpg",
-   "bytes": 82227,
+   "bytes": 82201,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -585,7 +582,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__validation.jpg",
-   "bytes": 163358,
+   "bytes": 163261,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -610,7 +607,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__actions.jpg",
-   "bytes": 113454,
+   "bytes": 113443,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -635,7 +632,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__flows.jpg",
-   "bytes": 109839,
+   "bytes": 109800,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -660,7 +657,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__families.jpg",
-   "bytes": 129390,
+   "bytes": 129380,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -685,7 +682,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__family_bf_slag.jpg",
-   "bytes": 121316,
+   "bytes": 121399,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -710,7 +707,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__family__unclassified.jpg",
-   "bytes": 86853,
+   "bytes": 86874,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -735,7 +732,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__upload.jpg",
-   "bytes": 103625,
+   "bytes": 103598,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -760,7 +757,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__provenance.jpg",
-   "bytes": 140776,
+   "bytes": 140764,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -785,7 +782,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__scenarios.jpg",
-   "bytes": 105496,
+   "bytes": 105437,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -810,7 +807,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__forecast.jpg",
-   "bytes": 122219,
+   "bytes": 122289,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -835,7 +832,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__pathways.jpg",
-   "bytes": 140965,
+   "bytes": 140968,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -860,7 +857,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__assistant.jpg",
-   "bytes": 93540,
+   "bytes": 93503,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -885,7 +882,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__validation.jpg",
-   "bytes": 135725,
+   "bytes": 135753,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -940,7 +937,7 @@
    "console_errors": [],
    "horizontal_scroll": false,
    "screenshot": "tablet1024__actions.jpg",
-   "bytes": 92272
+   "bytes": 92287
   },
   {
    "page": "flows",
@@ -948,7 +945,7 @@
    "console_errors": [],
    "horizontal_scroll": false,
    "screenshot": "tablet1024__flows.jpg",
-   "bytes": 84729
+   "bytes": 84701
   },
   {
    "page": "scenarios",
@@ -956,7 +953,7 @@
    "console_errors": [],
    "horizontal_scroll": false,
    "screenshot": "tablet1024__scenarios.jpg",
-   "bytes": 81472
+   "bytes": 81494
   },
   {
    "page": "assistant",
@@ -964,7 +961,7 @@
    "console_errors": [],
    "horizontal_scroll": false,
    "screenshot": "tablet1024__assistant.jpg",
-   "bytes": 86095
+   "bytes": 86085
   }
  ],
  "keyboard": {

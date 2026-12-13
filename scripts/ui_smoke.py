@@ -35,9 +35,7 @@ KEYWALK = ["actions", "assistant"]                               # Tab key walk
 SAMPLES = ["tata_formv_as_upload", "tata_formv_extended", "synthetic_factory"]
 MAX_BYTES = 300 * 1024
 # Known failures of EXISTING endpoints, reported in the results file instead of hidden. Each must name the API call.
-KNOWN = {("tata_formv_extended", "scenarios"):
-         "GET /api/sim/model-parts returns 500 for this upload (SimState validation: 'flows must give a value for every flow id'); "
-         "existing endpoint, not changed in Phase 7B; the page shows the error in the 3D-parts card only"}
+KNOWN = {}   # the model-parts 500 on tata_formv_extended was fixed on 2026-12-13 (app/sim/state.py)
 XSS = '<img src=x onerror="window.__xss=1"><script>window.__xss=2</script><b>bold-test</b>'
 BROWSERS = [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
             r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",

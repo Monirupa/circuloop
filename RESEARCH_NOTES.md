@@ -4011,6 +4011,24 @@ These rules were committed before any matching source was downloaded or any matc
   - every page load revalidates the dashboard files (`no-cache`), a small cost for never serving stale code;
   - screenshots are viewport-only (the top of each page).
 
+#### [2026-12-13 17:18] Fix: `GET /api/sim/model-parts` returned 500 on the `tata_formv_extended` upload (user approval: "Yes, fix it")
+- **Symptom** (found by the 7B-7 smoke test): `GET /api/sim/model-parts?upload_id=…`, and `GET /api/sim/state?upload_id=…` on the same upload, failed with a `SimState` validation error: "step t=8: flows must give a value for every flow id".
+- **Cause:**
+  - `forward()` (`app/sim/scenarios.py`) makes no forecast run for a stream whose calibration fit has no routes.
+  - `build_state()` (`app/sim/state.py`) skipped such a stream in every forecast step (`continue`), so those steps lacked the stream's flow ids, and the schema rejected the whole state.
+  - On this upload (8 version sets, 3 streams in the first) the stream is **`mill_scale:mill_scale`**.
+  - It does not appear when the sample CSV is loaded directly with `build_network(…, catalog)`. It appears through the upload path (mapping, then `canonical.csv`, then the route's `_model`), so the test reproduces it through that path. My first guess, tested on the direct build, found no skipped stream; the test was changed to the route's own path.
+- **Fix** (`app/sim/state.py`, 6 lines added): for a stream with no forecast run, every flow id gets 0.0 in each forecast step, plus a warning alert on the stream's producer node: "not forecast (no destinations in the calibration periods, so there is no routing fit); flows shown as 0, not a forecast of 0". No stock level is guessed for the forecast steps of that stream. Nothing changes for streams that have a run.
+- **Test:** `tests/test_sim.py::test_state_for_stream_without_calibration_routes` builds the state through the upload path, validates it with `SimState`, and checks the alert and the zero flows for every skipped stream. **It fails without the fix (error) and passes with it.**
+- **Smoke test:** the `KNOWN` allowance for this failure was removed from `scripts/ui_smoke.py`. A full rerun passed with 0 console errors on the extended sample's Scenario lab; 41 screenshots regenerated.
+- **Checks:**
+  - **Ran 110 tests, OK (skipped=1)**.
+  - Regression (`reg_p7c`) **23 / 23 identical**; `/api/sim/state` with no parameters (the fixture) byte-identical.
+  - `GET /api/sim/model-parts` and `GET /api/sim/state` on a fresh `tata_formv_extended` upload → **200**.
+  - Protected files unchanged (`kg.json`, model, `consistency.py`, `prep.py`, `chat.py`, old `index.html`, `style.css`); `uploads/` empty.
+- **Note:** this changes the behaviour of an existing endpoint (`/api/sim/state` and `/api/sim/model-parts` now answer instead of failing for such uploads). The user approved the change explicitly.
+- **Files:** `app/sim/state.py`, `tests/test_sim.py`, `scripts/ui_smoke.py`, `docs/screens/*`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

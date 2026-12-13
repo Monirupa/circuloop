@@ -191,6 +191,12 @@ def build_state(G, model, upload_id, scenario=None, version_set=None, dist="norm
         for s, d in per_stream.items():
             run = base.get(s)
             if run is None:
+                # forward() makes no run for a stream whose calibration fit has no routes. Every flow id still needs a
+                # value (state schema), so show 0 and say why; no stock level is guessed for this stream.
+                for fid in d["fids"].values():
+                    st["flows"][fid] = 0.0
+                st["alerts"].append({"node": d["prod"], "message": f"{s}: not forecast (no destinations in the calibration "
+                                     "periods, so there is no routing fit); flows shown as 0, not a forecast of 0", "level": "warning"})
                 continue
             step = run["steps"][i]
             for r in d["routes"]:

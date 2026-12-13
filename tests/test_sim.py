@@ -121,6 +121,29 @@ class TestSim(unittest.TestCase):
         on_disk = json.loads((ROOT / "app/static/twin/models/parts_manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(on_disk, parts_manifest(self.cat))
 
+    def test_state_for_stream_without_calibration_routes(self):
+        """Regression (2026-12-13): tata_formv_extended has a stream with no destinations in its calibration periods, so
+        forward() makes no run for it; the state used to fail the schema ('flows must give a value for every flow id')
+        and GET /api/sim/model-parts returned 500."""
+        import shutil
+        from ingest import store
+        import sim.routes as R
+        up = store.save_upload("ext.csv", (ROOT / "data/samples/tata_formv_extended.csv").read_bytes())
+        self.addCleanup(shutil.rmtree, store.UPLOADS / up["id"], True)
+        store.apply_upload_mapping(up["id"], up["suggested_mapping"])
+        _, G, M = R._model(up["id"])          # the same path as GET /api/sim/model-parts
+        vlabel = M["version_sets"][0]["label"]
+        base = forward(M, vlabel, "normal", BASELINE, self.cat)
+        skipped = [s for s in M["streams"] if s not in base]
+        self.assertTrue(skipped, "the upload should contain a stream without a forecast run")
+        st = build_state(G, M, up["id"], None, catalog=self.cat)
+        SimState.model_validate(st)
+        fc = [s for s in st["timeline"] if s["kind"] == "forecast"]
+        for s in skipped:
+            for step in fc:
+                self.assertTrue(any(a["node"] == f"src:{s}" and "not forecast" in a["message"] for a in step["alerts"]), s)
+                self.assertTrue(all(step["flows"][f["id"]] == 0.0 for f in st["flows"] if f["from"] == f"src:{s}"), s)
+
     def test_state_without_parameters_is_byte_identical(self):
         from starlette.responses import JSONResponse
         from sim.api import sim_state

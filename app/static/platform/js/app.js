@@ -6,16 +6,23 @@ import { renderFlows } from "./pages/flows.js";
 import { renderFamilies, renderFamily } from "./pages/families.js";
 import { renderUpload } from "./pages/upload.js";
 import { renderProvenance } from "./provenance.js";
+import { renderScenarios } from "./pages/scenarios.js";
+import { renderForecast } from "./pages/forecast.js";
+import { renderPathways } from "./pages/pathways.js";
+import { renderAssistant, mountDock } from "./pages/assistant.js";
+import { renderValidation } from "./pages/validation.js";
 
 const NAV = [
   ["Today", [["actions", "Actions"]]],
-  ["Materials", [["flows", "Flows"], ["families", "Process families"]]],
+  ["Materials", [["flows", "Flows"], ["families", "Process families"], ["pathways", "Pathways"]]],
+  ["Plan", [["scenarios", "Scenario lab"], ["forecast", "Forecast and alerts"]]],
   ["Data", [["upload", "Upload and quality"], ["provenance", "Provenance"]]],
+  ["Help", [["assistant", "Assistant"], ["validation", "What this system can and cannot tell you"]]],
 ];
-const NEXT = ["Scenario lab", "Forecast and alerts", "Pathways", "Assistant", "Validation"];
 const PAGES = { actions: renderActions, flows: renderFlows, families: renderFamilies, family: renderFamily,
-                upload: renderUpload, provenance: renderProvenance };
-const NEEDS_UPLOAD = new Set(["actions", "flows", "families", "family", "provenance"]);
+                upload: renderUpload, provenance: renderProvenance, scenarios: renderScenarios, forecast: renderForecast,
+                pathways: renderPathways, assistant: renderAssistant, validation: renderValidation };
+const NEEDS_UPLOAD = new Set(["actions", "flows", "families", "family", "provenance", "scenarios", "forecast", "pathways"]);
 
 export const st = {
   uploadId: localStorage.getItem("cl.upload") || null,
@@ -38,8 +45,6 @@ function renderNav(page) {
       side.append(h("a", { href: `#/${id}`, "aria-current": cur ? "page" : null }, label));
     }
   }
-  side.append(h("h2", {}, "Next release"));
-  for (const label of NEXT) side.append(h("span", { class: "nv disabled", "aria-disabled": "true" }, label, h("span", { class: "soon" }, "next release")));
   side.append(h("a", { href: "/", class: "back" }, "Back to the original dashboard"));
 }
 

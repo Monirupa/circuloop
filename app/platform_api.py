@@ -124,3 +124,97 @@ def units():
     return {"ambiguous": AMBIGUOUS_UNITS, "canonical_units": list(CANONICAL_UNITS), "short_ton_t": SHORT_TON_T,
             "short_ton_statement": (f"1 US short ton = {SHORT_TON_T} t (exact by definition). If the printed unit meant short "
                                     f"tons, every affected value read as tonnes would be {pct:.2f} % too high (roughly 10 percent).")}
+
+
+# ------------------------------------------------------------------ 7B helpers (read only, except scenario notes under uploads/)
+RESULTS = ROOT / "results"
+
+
+@router.get("/api/platform/energy-walkforward")
+def energy_walkforward():
+    """Walk-forward energy results (UCI DAEWOO Steel, Korea; a different plant from the slag data)."""
+    with open(RESULTS / "energy_walkforward.csv", newline="", encoding="utf-8") as fh:
+        rows = [{**r, **{k: float(r[k]) for k in ("mae", "rmse", "r2")}, "fold": int(r["fold"]), "n_test": int(r["n_test"])}
+                for r in csv.DictReader(fh)]
+    keep = ("ordering", "fold", "train_rows", "test_rows", "train_period", "test_period", "threshold_kwh", "flag_rate", "flags")
+    folds = [{k: f.get(k) for k in keep} for f in json.loads((RESULTS / "energy_walkforward_folds.json").read_text(encoding="utf-8"))]
+    rates = [100 * f["flag_rate"] for f in folds if f["ordering"] == "A" and f.get("flag_rate") is not None]
+    out = {"data": "UCI Steel Industry Energy Consumption (DAEWOO Steel, Korea, CC BY 4.0); a different plant from the slag data",
+           "rows": rows, "folds": folds,
+           "flag_rate_pct_range_A": [min(rates), max(rates)] if rates else None,
+           "flag_rule": "a reading is flagged when |actual - forecast| > 2 x the fold model's inner-validation MAE; no labels exist, "
+                        "so no detection rate is claimed. Raw flags are not alerts.",
+           "source": "results/energy_walkforward.csv, results/energy_walkforward_folds.json"}
+    try:
+        import forecast.explain as E
+        s = E._setup()
+        out["shap_test_block"] = [int(s["a"]), int(s["b"]) - 1]
+        out["global_importance"] = E.global_importance()
+    except Exception as e:   # the model files are git-ignored; say so rather than fail
+        out["shap_test_block"], out["global_importance"], out["shap_unavailable"] = None, None, str(e)
+    return out
+
+
+def _limitations():
+    text = (ROOT / "RESEARCH_NOTES.md").read_text(encoding="utf-8")
+    i = text.find("## 7. Limitations")
+    if i < 0:
+        return []
+    j = text.find("\n## ", i + 5)
+    items = []
+    for line in text[i:j].splitlines()[1:]:
+        if line.startswith("- "):
+            items.append(line[2:].strip())
+        elif line.startswith("  ") and items:
+            items[-1] += " " + line.strip()
+    return items
+
+
+@router.get("/api/platform/validation-summary")
+def validation_summary():
+    c = json.loads((RESULTS / "consistency_evaluation.json").read_text(encoding="utf-8"))
+    return {"consistency": {k: c.get(k) for k in ("generated_at", "tolerance_pct", "rows_total", "rows_flagged_on_clean_data",
+                                                   "definitions", "limitations", "summary")},
+            "limitations": _limitations(),
+            "sources": ["results/consistency_evaluation.json", "RESEARCH_NOTES.md section 7 (Limitations)"]}
+
+
+@router.get("/api/platform/eval-questions")
+def eval_questions():
+    q = json.loads((ROOT / "scripts" / "assistant_eval_questions.json").read_text(encoding="utf-8"))
+    return {"questions": [{"id": x["id"], "kind": x["kind"], "q": x["q"]} for x in q["questions"]],
+            "source": "scripts/assistant_eval_questions.json (committed before any evaluation run)"}
+
+
+@router.post("/api/platform/uploads/{upload_id}/scenario-notes")
+def scenario_notes(upload_id: str, body: dict):
+    """Who entered a scenario's coefficients and why. Stored next to the saved scenario; the scenario API is unchanged."""
+    import re
+    from datetime import datetime, timezone
+    try:
+        d = _dir(upload_id)
+    except UploadError as e:
+        raise HTTPException(404, str(e))
+    name, by = body.get("scenario"), body.get("by")
+    if not isinstance(name, str) or not re.match(r"^[A-Za-z0-9_-]{1,40}$", name):
+        raise HTTPException(400, "scenario must be a saved scenario name (letters, digits, _ and -, at most 40)")
+    if not isinstance(by, str) or not by.strip():
+        raise HTTPException(400, "'by' (who entered the coefficients) is required")
+    note = body.get("note") or ""
+    if not isinstance(note, str) or len(note) > 500:
+        raise HTTPException(400, "note must be text of at most 500 characters")
+    rec = {"scenario": name, "by": by.strip(), "note": note, "coefficients": body.get("coefficients") or {},
+           "basis": "ASSUMED", "label": "user-entered, ASSUMED", "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    (d / "scenarios").mkdir(exist_ok=True)
+    (d / "scenarios" / f"{name}.notes.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
+    return rec
+
+
+async def platform_no_cache(request, call_next):
+    """HTTP middleware: the dashboard's own files are revalidated on every load (Cache-Control: no-cache), so staff
+    never run a stale page after an update. Applies only to /platform and /static/platform/; nothing else changes."""
+    response = await call_next(request)
+    p = request.url.path
+    if p == "/platform" or p.startswith("/static/platform/"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response

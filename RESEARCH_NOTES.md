@@ -3859,6 +3859,36 @@ These rules were committed before any matching source was downloaded or any matc
   - `app/platform_api.py` (catalogue inputs and outputs);
   - `docs/screens/*` (regenerated), `RESEARCH_NOTES.md`.
 
+#### [2026-12-13 16:38] 7B-2 — Scenario lab
+- **Helper endpoints** added in `app/platform_api.py`, ahead of 7B-3 to 7B-6:
+  - `GET /api/platform/energy-walkforward`, `GET /api/platform/validation-summary`, `GET /api/platform/eval-questions` (read only);
+  - `POST /api/platform/uploads/{id}/scenario-notes`, which stores who entered coefficients, a note of at most 500 characters and the label "user-entered, ASSUMED" under the git-ignored `uploads/<id>/scenarios/`.
+- **Caching problem found and fixed:**
+  - In the browser pane, a new page fell back to Actions because the browser was running a cached old `app.js` (`transferSize` 300 B, old 6,767-byte body), so staff would see stale pages after an update.
+  - Fix: `platform_no_cache` middleware sets `Cache-Control: no-cache` on `/platform` and `/static/platform/*` only.
+  - `app/main.py`: one import line extended and one new line. The regression snapshot covers `/` and `/static/style.css`, which this middleware does not touch.
+- **Navigation:** the disabled "next release" items are replaced by groups Plan (Scenario lab, Forecast and alerts) and Help (Assistant; What this system can and cannot tell you); Pathways sits under Materials. Placeholder modules keep the later pages loadable until each is built.
+- **Scenario lab** (`pages/scenarios.js`, `js/chart.js`):
+  - levers from `GET /api/sim/scenarios`, each with its documented range and description; a disabled lever is greyed with the API's reason;
+  - `route_shift_pp` gets stream / from-route / to-route selects from the API's stream map;
+  - coupling coefficients in a collapsible section labelled "user-entered, ASSUMED"; a name is required if any is entered;
+  - **run** (`POST /api/sim/run`) shows ASSUMED, plus UNVALIDATED when `validation_status` is not "validated", and the API's note and label;
+  - per version set and distribution: the mass conservation check ("largest relative error 0 (rounded to 6 decimals)" — the API gives a value of the order of 1e-16) and the starting values carried forward;
+  - a stream picker, a plain SVG line chart (dashed baseline median, solid scenario median, 5th–95th band) and a table of baseline / scenario / difference as "median (5th to 95th percentile)";
+  - couplings with the engine's exact text, status, basis and per-period quantified effect, or "not quantified";
+  - required and missing 3D model parts (28 / 28 for the SYNTHETIC sample);
+  - an "Open in 3D twin view (placeholder)" link to `/static/twin/index.html?upload_id=…&scenario=…`, styled disabled.
+- **Honest gap:** the API reports generated tonnes and flows per route but no stock level (opening stock unknown), so the chart shows generated and flows, not stocks. The page says so.
+- **Check** (browser pane, 1024×768, SYNTHETIC sample):
+  - a run with production +10 % and coefficient 0.5 on `c_bf_slag_cement` by "Test Person" returned the result;
+  - a note `<b>note</b><script>…</script>` rendered as text (no `<b>` element, script not run);
+  - no scientific notation in the page text; no horizontal scroll (scrollWidth 1009 ≤ 1024).
+  - Fix after the check: "Carried forward from" first printed raw JSON; it is now a list with friendly names, separators and the unit taken from the API's rows.
+- **Files:**
+  - `app/platform_api.py`, `app/main.py`;
+  - `app/static/platform/js/app.js`, `chart.js`, `pages/scenarios.js`, placeholders `pages/forecast.js`, `pathways.js`, `assistant.js`, `validation.js`;
+  - `platform.css`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

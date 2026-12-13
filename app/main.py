@@ -49,7 +49,7 @@ from forecast.routes import router as forecast_router  # noqa: E402  (Phase 7 fo
 from insights.routes import router as insights_router  # noqa: E402  (Phase 7 insights)
 from assistant.routes import router as assistant_router  # noqa: E402  (Phase 7 assistant)
 from matching.routes import router as matching_router  # noqa: E402  (Phase 7 by-product matching)
-from platform_api import router as platform_router  # noqa: E402  (Phase 7A dashboard helpers)
+from platform_api import router as platform_router, platform_no_cache  # noqa: E402  (Phase 7A dashboard helpers)
 
 app = FastAPI(title="CircuLoop")
 app.mount("/static", StaticFiles(directory=BASE / "app" / "static"), name="static")
@@ -62,6 +62,7 @@ app.include_router(insights_router)
 app.include_router(assistant_router)
 app.include_router(matching_router)
 app.include_router(platform_router)
+app.middleware("http")(platform_no_cache)   # dashboard files only: revalidate on every load
 
 # ------------------------------------------------------------------ startup
 d = load()

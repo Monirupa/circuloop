@@ -11,7 +11,7 @@ function s(tag, attrs = {}, ...kids) {
 }
 
 export function lineChart({ xs, series, unit, title, height = 260, floorZero = false }) {
-  const W = 760, H = height, L = 72, R = 16, T = 16, B = 40;
+  const W = 760, H = height, L = 72, R = 48, T = 16, B = 40;
   const vals = series.flatMap(se => se.points.flatMap(p => [p.median, p.lo, p.hi])).filter(v => typeof v === "number" && Number.isFinite(v));
   let lo = Math.min(...vals), hi = Math.max(...vals);
   if (floorZero) lo = Math.min(0, lo);

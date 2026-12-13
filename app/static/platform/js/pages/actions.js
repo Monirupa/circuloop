@@ -60,7 +60,7 @@ export async function renderActions(main, st) {
       const head = String(g[0].title).split(":")[0];
       list.append(h("details", { class: "group card" },
         h("summary", {}, SeverityPill(g[0].severity), " ", h("strong", {}, `${head}: ${fmtNum(g.length, 0)} items`),
-          h("span", { class: "muted" }, ` (rule ${g[0].rule_id}; families: ${[...new Set(g.map(i => i.family ? famName(i.family) : "none"))].join(", ")})`)),
+          h("span", { class: "muted" }, ` (rule ${g[0].rule_id}; families: ${[...new Set(g.map(i => i.family ? famName(i.family) : "not tied to a family"))].join(", ")})`)),
         g.map(i => card(st, i))));
     }
   }
@@ -110,7 +110,7 @@ function card(st, i) {
     h("button", { type: "button", class: "btn small primary", onclick: () => openWhy(st.uploadId, i.id) }, "Why?"));
   const facts = (i.evidence || []).filter(e => e.fact_id && e.type === "fact");
   return h("article", { class: "card insight", "aria-label": friendlyText(i.title) },
-    h("div", { class: "meta" }, SeverityPill(i.severity), h("span", { title: i.family || "" }, `Family: ${i.family ? famName(i.family) : "none"}`),
+    h("div", { class: "meta" }, SeverityPill(i.severity), h("span", { title: i.family || "" }, `Family: ${i.family ? famName(i.family) : "not tied to a family"}`),
       i.period ? h("span", {}, `Period: ${i.period}`) : null, h("span", {}, `Audience: ${i.audience || "not given"}`),
       h("span", { title: i.id }, `Rule ${i.rule_id}`)),
     h("h3", { title: i.title }, friendlyText(i.title)),

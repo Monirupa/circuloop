@@ -7,7 +7,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__actions.jpg",
-   "bytes": 115506,
+   "bytes": 116117,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -23,7 +23,8 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -32,7 +33,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__flows.jpg",
-   "bytes": 106601,
+   "bytes": 106612,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -48,7 +49,8 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -57,7 +59,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__families.jpg",
-   "bytes": 126029,
+   "bytes": 126078,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -73,7 +75,8 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -82,7 +85,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__family_bf_slag.jpg",
-   "bytes": 122666,
+   "bytes": 122712,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -98,7 +101,8 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -107,7 +111,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__family__unclassified.jpg",
-   "bytes": 74311,
+   "bytes": 74350,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -123,7 +127,8 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -132,7 +137,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__upload.jpg",
-   "bytes": 94651,
+   "bytes": 94673,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -148,7 +153,8 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -157,7 +163,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__provenance.jpg",
-   "bytes": 132140,
+   "bytes": 132156,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -173,7 +179,8 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -182,7 +189,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__scenarios.jpg",
-   "bytes": 101655,
+   "bytes": 103951,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -198,7 +205,8 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -207,7 +215,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__forecast.jpg",
-   "bytes": 110917,
+   "bytes": 112288,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -223,7 +231,8 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -232,7 +241,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__pathways.jpg",
-   "bytes": 138919,
+   "bytes": 143630,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -248,7 +257,8 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -257,7 +267,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__assistant.jpg",
-   "bytes": 82264,
+   "bytes": 87226,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -268,12 +278,13 @@
     },
     "tables": 0,
     "tables_without_th": 0,
-    "interactive": 27,
+    "interactive": 26,
     "not_keyboard_reachable": [],
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -282,7 +293,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__validation.jpg",
-   "bytes": 148035,
+   "bytes": 151258,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -298,7 +309,8 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -307,7 +319,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__actions.jpg",
-   "bytes": 124295,
+   "bytes": 126312,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -323,7 +335,8 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -332,7 +345,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__flows.jpg",
-   "bytes": 99167,
+   "bytes": 99214,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -348,7 +361,8 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -357,7 +371,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__families.jpg",
-   "bytes": 123166,
+   "bytes": 123241,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -373,7 +387,8 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -382,7 +397,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__family_bf_slag.jpg",
-   "bytes": 120028,
+   "bytes": 120013,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -398,7 +413,8 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -407,7 +423,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__family__unclassified.jpg",
-   "bytes": 99805,
+   "bytes": 99818,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -423,7 +439,8 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -432,7 +449,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__upload.jpg",
-   "bytes": 94381,
+   "bytes": 94389,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -448,7 +465,8 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -457,7 +475,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__provenance.jpg",
-   "bytes": 133209,
+   "bytes": 133212,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -473,7 +491,8 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -482,7 +501,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__scenarios.jpg",
-   "bytes": 102603,
+   "bytes": 104790,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -498,7 +517,8 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -507,7 +527,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__forecast.jpg",
-   "bytes": 109736,
+   "bytes": 111455,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -523,7 +543,8 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -532,7 +553,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__pathways.jpg",
-   "bytes": 137174,
+   "bytes": 141138,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -548,7 +569,8 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
@@ -557,107 +579,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__assistant.jpg",
-   "bytes": 82201,
-   "jpeg_quality": 75,
-   "a11y": {
-    "landmarks": {
-     "nav": true,
-     "main": true,
-     "banner": true,
-     "complementary": true
-    },
-    "tables": 0,
-    "tables_without_th": 0,
-    "interactive": 27,
-    "not_keyboard_reachable": [],
-    "unlabelled_controls": [],
-    "error_states": 0,
-    "exponent_numbers": [],
-    "horizontal_scroll": false
-   }
-  },
-  {
-   "sample": "tata_formv_extended",
-   "page": "validation",
-   "loaded": true,
-   "console_errors": [],
-   "screenshot": "tata_formv_extended__validation.jpg",
-   "bytes": 163261,
-   "jpeg_quality": 75,
-   "a11y": {
-    "landmarks": {
-     "nav": true,
-     "main": true,
-     "banner": true,
-     "complementary": true
-    },
-    "tables": 4,
-    "tables_without_th": 0,
-    "interactive": 49,
-    "not_keyboard_reachable": [],
-    "unlabelled_controls": [],
-    "error_states": 0,
-    "exponent_numbers": [],
-    "horizontal_scroll": false
-   }
-  },
-  {
-   "sample": "synthetic_factory",
-   "page": "actions",
-   "loaded": true,
-   "console_errors": [],
-   "screenshot": "synthetic_factory__actions.jpg",
-   "bytes": 113443,
-   "jpeg_quality": 75,
-   "a11y": {
-    "landmarks": {
-     "nav": true,
-     "main": true,
-     "banner": true,
-     "complementary": true
-    },
-    "tables": 0,
-    "tables_without_th": 0,
-    "interactive": 107,
-    "not_keyboard_reachable": [],
-    "unlabelled_controls": [],
-    "error_states": 0,
-    "exponent_numbers": [],
-    "horizontal_scroll": false
-   }
-  },
-  {
-   "sample": "synthetic_factory",
-   "page": "flows",
-   "loaded": true,
-   "console_errors": [],
-   "screenshot": "synthetic_factory__flows.jpg",
-   "bytes": 109800,
-   "jpeg_quality": 75,
-   "a11y": {
-    "landmarks": {
-     "nav": true,
-     "main": true,
-     "banner": true,
-     "complementary": true
-    },
-    "tables": 0,
-    "tables_without_th": 0,
-    "interactive": 45,
-    "not_keyboard_reachable": [],
-    "unlabelled_controls": [],
-    "error_states": 0,
-    "exponent_numbers": [],
-    "horizontal_scroll": false
-   }
-  },
-  {
-   "sample": "synthetic_factory",
-   "page": "families",
-   "loaded": true,
-   "console_errors": [],
-   "screenshot": "synthetic_factory__families.jpg",
-   "bytes": 129380,
+   "bytes": 87157,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -673,216 +595,17 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   },
   {
-   "sample": "synthetic_factory",
-   "page": "family/bf_slag",
-   "loaded": true,
-   "console_errors": [],
-   "screenshot": "synthetic_factory__family_bf_slag.jpg",
-   "bytes": 121399,
-   "jpeg_quality": 75,
-   "a11y": {
-    "landmarks": {
-     "nav": true,
-     "main": true,
-     "banner": true,
-     "complementary": true
-    },
-    "tables": 5,
-    "tables_without_th": 0,
-    "interactive": 83,
-    "not_keyboard_reachable": [],
-    "unlabelled_controls": [],
-    "error_states": 0,
-    "exponent_numbers": [],
-    "horizontal_scroll": false
-   }
-  },
-  {
-   "sample": "synthetic_factory",
-   "page": "family/_unclassified",
-   "loaded": true,
-   "console_errors": [],
-   "screenshot": "synthetic_factory__family__unclassified.jpg",
-   "bytes": 86874,
-   "jpeg_quality": 75,
-   "a11y": {
-    "landmarks": {
-     "nav": true,
-     "main": true,
-     "banner": true,
-     "complementary": true
-    },
-    "tables": 1,
-    "tables_without_th": 0,
-    "interactive": 21,
-    "not_keyboard_reachable": [],
-    "unlabelled_controls": [],
-    "error_states": 0,
-    "exponent_numbers": [],
-    "horizontal_scroll": false
-   }
-  },
-  {
-   "sample": "synthetic_factory",
-   "page": "upload",
-   "loaded": true,
-   "console_errors": [],
-   "screenshot": "synthetic_factory__upload.jpg",
-   "bytes": 103598,
-   "jpeg_quality": 75,
-   "a11y": {
-    "landmarks": {
-     "nav": true,
-     "main": true,
-     "banner": true,
-     "complementary": true
-    },
-    "tables": 4,
-    "tables_without_th": 0,
-    "interactive": 34,
-    "not_keyboard_reachable": [],
-    "unlabelled_controls": [],
-    "error_states": 0,
-    "exponent_numbers": [],
-    "horizontal_scroll": false
-   }
-  },
-  {
-   "sample": "synthetic_factory",
-   "page": "provenance",
-   "loaded": true,
-   "console_errors": [],
-   "screenshot": "synthetic_factory__provenance.jpg",
-   "bytes": 140764,
-   "jpeg_quality": 75,
-   "a11y": {
-    "landmarks": {
-     "nav": true,
-     "main": true,
-     "banner": true,
-     "complementary": true
-    },
-    "tables": 1,
-    "tables_without_th": 0,
-    "interactive": 229,
-    "not_keyboard_reachable": [],
-    "unlabelled_controls": [],
-    "error_states": 0,
-    "exponent_numbers": [],
-    "horizontal_scroll": false
-   }
-  },
-  {
-   "sample": "synthetic_factory",
-   "page": "scenarios",
-   "loaded": true,
-   "console_errors": [],
-   "screenshot": "synthetic_factory__scenarios.jpg",
-   "bytes": 105437,
-   "jpeg_quality": 75,
-   "a11y": {
-    "landmarks": {
-     "nav": true,
-     "main": true,
-     "banner": true,
-     "complementary": true
-    },
-    "tables": 1,
-    "tables_without_th": 0,
-    "interactive": 46,
-    "not_keyboard_reachable": [],
-    "unlabelled_controls": [],
-    "error_states": 0,
-    "exponent_numbers": [],
-    "horizontal_scroll": false
-   }
-  },
-  {
-   "sample": "synthetic_factory",
-   "page": "forecast",
-   "loaded": true,
-   "console_errors": [],
-   "screenshot": "synthetic_factory__forecast.jpg",
-   "bytes": 122289,
-   "jpeg_quality": 75,
-   "a11y": {
-    "landmarks": {
-     "nav": true,
-     "main": true,
-     "banner": true,
-     "complementary": true
-    },
-    "tables": 4,
-    "tables_without_th": 0,
-    "interactive": 38,
-    "not_keyboard_reachable": [],
-    "unlabelled_controls": [],
-    "error_states": 0,
-    "exponent_numbers": [],
-    "horizontal_scroll": false
-   }
-  },
-  {
-   "sample": "synthetic_factory",
-   "page": "pathways",
-   "loaded": true,
-   "console_errors": [],
-   "screenshot": "synthetic_factory__pathways.jpg",
-   "bytes": 140968,
-   "jpeg_quality": 75,
-   "a11y": {
-    "landmarks": {
-     "nav": true,
-     "main": true,
-     "banner": true,
-     "complementary": true
-    },
-    "tables": 12,
-    "tables_without_th": 0,
-    "interactive": 34,
-    "not_keyboard_reachable": [],
-    "unlabelled_controls": [],
-    "error_states": 0,
-    "exponent_numbers": [],
-    "horizontal_scroll": false
-   }
-  },
-  {
-   "sample": "synthetic_factory",
-   "page": "assistant",
-   "loaded": true,
-   "console_errors": [],
-   "screenshot": "synthetic_factory__assistant.jpg",
-   "bytes": 93503,
-   "jpeg_quality": 75,
-   "a11y": {
-    "landmarks": {
-     "nav": true,
-     "main": true,
-     "banner": true,
-     "complementary": true
-    },
-    "tables": 0,
-    "tables_without_th": 0,
-    "interactive": 27,
-    "not_keyboard_reachable": [],
-    "unlabelled_controls": [],
-    "error_states": 0,
-    "exponent_numbers": [],
-    "horizontal_scroll": false
-   }
-  },
-  {
-   "sample": "synthetic_factory",
+   "sample": "tata_formv_extended",
    "page": "validation",
    "loaded": true,
    "console_errors": [],
-   "screenshot": "synthetic_factory__validation.jpg",
-   "bytes": 135753,
+   "screenshot": "tata_formv_extended__validation.jpg",
+   "bytes": 166472,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -898,7 +621,320 @@
     "unlabelled_controls": [],
     "error_states": 0,
     "exponent_numbers": [],
-    "horizontal_scroll": false
+    "horizontal_scroll": false,
+    "stray_null_text": []
+   }
+  },
+  {
+   "sample": "synthetic_factory",
+   "page": "actions",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "synthetic_factory__actions.jpg",
+   "bytes": 114701,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 0,
+    "tables_without_th": 0,
+    "interactive": 107,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0,
+    "exponent_numbers": [],
+    "horizontal_scroll": false,
+    "stray_null_text": []
+   }
+  },
+  {
+   "sample": "synthetic_factory",
+   "page": "flows",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "synthetic_factory__flows.jpg",
+   "bytes": 110455,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 0,
+    "tables_without_th": 0,
+    "interactive": 45,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0,
+    "exponent_numbers": [],
+    "horizontal_scroll": false,
+    "stray_null_text": []
+   }
+  },
+  {
+   "sample": "synthetic_factory",
+   "page": "families",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "synthetic_factory__families.jpg",
+   "bytes": 129929,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 0,
+    "tables_without_th": 0,
+    "interactive": 26,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0,
+    "exponent_numbers": [],
+    "horizontal_scroll": false,
+    "stray_null_text": []
+   }
+  },
+  {
+   "sample": "synthetic_factory",
+   "page": "family/bf_slag",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "synthetic_factory__family_bf_slag.jpg",
+   "bytes": 121880,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 5,
+    "tables_without_th": 0,
+    "interactive": 83,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0,
+    "exponent_numbers": [],
+    "horizontal_scroll": false,
+    "stray_null_text": []
+   }
+  },
+  {
+   "sample": "synthetic_factory",
+   "page": "family/_unclassified",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "synthetic_factory__family__unclassified.jpg",
+   "bytes": 87505,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 1,
+    "tables_without_th": 0,
+    "interactive": 21,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0,
+    "exponent_numbers": [],
+    "horizontal_scroll": false,
+    "stray_null_text": []
+   }
+  },
+  {
+   "sample": "synthetic_factory",
+   "page": "upload",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "synthetic_factory__upload.jpg",
+   "bytes": 104183,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 4,
+    "tables_without_th": 0,
+    "interactive": 34,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0,
+    "exponent_numbers": [],
+    "horizontal_scroll": false,
+    "stray_null_text": []
+   }
+  },
+  {
+   "sample": "synthetic_factory",
+   "page": "provenance",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "synthetic_factory__provenance.jpg",
+   "bytes": 141314,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 1,
+    "tables_without_th": 0,
+    "interactive": 229,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0,
+    "exponent_numbers": [],
+    "horizontal_scroll": false,
+    "stray_null_text": []
+   }
+  },
+  {
+   "sample": "synthetic_factory",
+   "page": "scenarios",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "synthetic_factory__scenarios.jpg",
+   "bytes": 108273,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 1,
+    "tables_without_th": 0,
+    "interactive": 46,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0,
+    "exponent_numbers": [],
+    "horizontal_scroll": false,
+    "stray_null_text": []
+   }
+  },
+  {
+   "sample": "synthetic_factory",
+   "page": "forecast",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "synthetic_factory__forecast.jpg",
+   "bytes": 123016,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 4,
+    "tables_without_th": 0,
+    "interactive": 38,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0,
+    "exponent_numbers": [],
+    "horizontal_scroll": false,
+    "stray_null_text": []
+   }
+  },
+  {
+   "sample": "synthetic_factory",
+   "page": "pathways",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "synthetic_factory__pathways.jpg",
+   "bytes": 135897,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 12,
+    "tables_without_th": 0,
+    "interactive": 34,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0,
+    "exponent_numbers": [],
+    "horizontal_scroll": false,
+    "stray_null_text": []
+   }
+  },
+  {
+   "sample": "synthetic_factory",
+   "page": "assistant",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "synthetic_factory__assistant.jpg",
+   "bytes": 98821,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 0,
+    "tables_without_th": 0,
+    "interactive": 26,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0,
+    "exponent_numbers": [],
+    "horizontal_scroll": false,
+    "stray_null_text": []
+   }
+  },
+  {
+   "sample": "synthetic_factory",
+   "page": "validation",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "synthetic_factory__validation.jpg",
+   "bytes": 140090,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 4,
+    "tables_without_th": 0,
+    "interactive": 49,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0,
+    "exponent_numbers": [],
+    "horizontal_scroll": false,
+    "stray_null_text": []
    }
   }
  ],
@@ -937,7 +973,7 @@
    "console_errors": [],
    "horizontal_scroll": false,
    "screenshot": "tablet1024__actions.jpg",
-   "bytes": 92287
+   "bytes": 92959
   },
   {
    "page": "flows",
@@ -945,7 +981,7 @@
    "console_errors": [],
    "horizontal_scroll": false,
    "screenshot": "tablet1024__flows.jpg",
-   "bytes": 84701
+   "bytes": 85460
   },
   {
    "page": "scenarios",
@@ -953,7 +989,7 @@
    "console_errors": [],
    "horizontal_scroll": false,
    "screenshot": "tablet1024__scenarios.jpg",
-   "bytes": 81494
+   "bytes": 83469
   },
   {
    "page": "assistant",
@@ -961,7 +997,7 @@
    "console_errors": [],
    "horizontal_scroll": false,
    "screenshot": "tablet1024__assistant.jpg",
-   "bytes": 86085
+   "bytes": 92078
   }
  ],
  "keyboard": {
@@ -971,8 +1007,8 @@
    "missed": []
   },
   "assistant": {
-   "focusable": 27,
-   "reached": 27,
+   "focusable": 26,
+   "reached": 26,
    "missed": []
   }
  },

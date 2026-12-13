@@ -4029,6 +4029,32 @@ These rules were committed before any matching source was downloaded or any matc
 - **Note:** this changes the behaviour of an existing endpoint (`/api/sim/state` and `/api/sim/model-parts` now answer instead of failing for such uploads). The user approved the change explicitly.
 - **Files:** `app/sim/state.py`, `tests/test_sim.py`, `scripts/ui_smoke.py`, `docs/screens/*`, `RESEARCH_NOTES.md`.
 
+### Phase 8 — Polish, team verification, paper pack, deployment
+
+#### [2026-12-13 18:02] 8A — Dashboard polish
+- **Banners per page:** a tested rule in `js/banner.js`, with `tests/banner.test.mjs` (7 cases, run by `test_platform_ui`).
+  - The SYNTHETIC banner shows only on pages that show figures from the selected upload: Actions, Flows, Families, Upload, Provenance, Scenario lab, Forecast, Assistant and Validation.
+  - Pathways and Validation also show the note "Evidence on this page comes from public documents; stream data is from the selected upload."
+  - Pathways shows no SYNTHETIC banner (it has no upload figures). Validation keeps it, because it shows the upload's held-out validation and coverage.
+- **Friendly names:**
+  - forecast series read like "Blast furnace slag: recycled (version set 1)";
+  - the Scenario lab levers carry the five requested labels;
+  - assistant example questions show friendly text, and the original committed question is sent unchanged when the text is not edited, so tool matching still works; raw ids stay in tooltips;
+  - Actions says "not tied to a family" instead of "none".
+- **Forecast chart:**
+  - room for the last axis label ("Next period");
+  - the forecast is drawn from the last printed point, so the 90 % band is visible (a band needs two points);
+  - forecast and interval ends floored at 0, with the API note when the forecast was negative, and a page note when the interval's lower end was negative.
+- **Assistant:** duplicate example questions removed (the evaluation set repeats questions across samples); the floating "Ask the assistant" button is hidden on the Assistant page.
+- **Bugs found while checking the screenshots and fixed:**
+  - a stray "null" under the forecast chart: a `null` passed to DOM `append()` renders as text. The smoke test now fails on any literal `null` / `undefined` / `NaN` in page text;
+  - a lower-case sentence start in the flag-rule caveat.
+- **Found, not fixed:** the catalogue route name "Air-cooled slag as aggregate (roads, construction)" loads as "Air-cooled slag as aggregate (roads". The unquoted comma inside a YAML flow mapping in `app/catalog/processes.yaml` cuts it. Earlier rules forbid editing the catalogue's route entries, so this is listed for the team (8G).
+- **Checks:** `test_platform_ui` OK. Smoke test: all 12 pages × 3 samples, 4 tablet pages, Tab walk (Actions 23 / 23, Assistant 26 / 26), XSS inputs: **all checks passed**; 41 screenshots regenerated.
+- **Files:**
+  - new: `app/static/platform/js/banner.js`, `tests/banner.test.mjs`;
+  - changed: `js/app.js`, `chart.js`, `pages/forecast.js`, `scenarios.js`, `actions.js`, `assistant.js`, `validation.js`, `platform.css`, `tests/test_platform_ui.py`, `scripts/ui_smoke.py`, `docs/screens/*`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

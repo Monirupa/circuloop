@@ -196,6 +196,8 @@ A11Y = r"""(() => {
   // numbers in exponent form as JavaScript prints them (1e+21, 5e-16); hashes such as 81e03e5 do not match
   out.exponent_numbers = (document.body.innerText.match(/\b\d+(\.\d+)?e[+-]\d+\b/gi) || []).slice(0, 5);
   out.horizontal_scroll = document.documentElement.scrollWidth > window.innerWidth;
+  // a null or undefined passed to DOM append() shows up as literal text
+  out.stray_null_text = (document.getElementById("main").innerText.match(/\b(null|undefined|NaN)\b/g) || []).slice(0, 3);
   return out;
 })()"""
 
@@ -289,7 +291,8 @@ def main():
                                       ("unlabelled control", acc["unlabelled_controls"]),
                                       ("missing landmark", not all(acc["landmarks"].values())),
                                       ("number in exponent form", acc["exponent_numbers"]),
-                                      ("horizontal scroll", acc["horizontal_scroll"])) if v]
+                                      ("horizontal scroll", acc["horizontal_scroll"]),
+                                      ("stray null/undefined text", acc["stray_null_text"])) if v]
                 if bad and (s, p) in KNOWN and set(bad) <= {"console errors", "error state shown"} \
                         and all("/api/sim/model-parts" in e for e in errs):
                     rec["known_failure"] = KNOWN[(s, p)]

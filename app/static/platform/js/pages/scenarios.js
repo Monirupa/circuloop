@@ -25,6 +25,9 @@ export async function renderScenarios(main, st) {
     .catch(e => clear(parts).append(Card("3D model parts this upload needs", ErrorState(e))));
 }
 
+const LEVER_LABEL = { production_change_pct: "Production change (%)", route_shift_pp: "Shift share between routes (percentage points)",
+  water_recycle_rate_pct: "Water recycle rate (%)", gas_use_share_pct: "Gas use share (%)", scrap_return_share_pct: "Scrap return share (%)" };
+
 function leverRow(lv, state) {
   const id = `lv-${lv.lever}`;
   const on = h("input", { type: "checkbox", id: `${id}-on`, disabled: !lv.enabled });
@@ -42,7 +45,7 @@ function leverRow(lv, state) {
   }
   state.push(rec);
   return h("fieldset", { class: `lever${lv.enabled ? "" : " off"}` },
-    h("legend", {}, h("label", { for: `${id}-on` }, on, " ", lv.lever.replace(/_/g, " "))),
+    h("legend", { title: lv.lever }, h("label", { for: `${id}-on` }, on, " ", LEVER_LABEL[lv.lever] || lv.lever.replace(/_/g, " "))),
     h("p", { id: `${id}-doc`, class: "muted" }, `${lv.doc}. Documented range ${fmtNum(lv.range[0])} to ${fmtNum(lv.range[1])}`,
       lv.family ? ` (family: ${famName(lv.family)})` : "", "."),
     lv.enabled ? null : h("p", { class: "note" }, "Disabled for this upload: ", lv.reason || "no reason given by the API"),

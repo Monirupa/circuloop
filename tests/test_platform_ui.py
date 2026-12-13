@@ -202,8 +202,11 @@ class PlatformUI(unittest.TestCase):
         node = shutil.which("node")
         if not node:
             self.skipTest("node is not installed; run tests/format.test.mjs where node is available")
-        r = subprocess.run([node, str(ROOT / "tests" / "format.test.mjs")], capture_output=True, text=True, timeout=60)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        for t in ("format.test.mjs", "banner.test.mjs"):   # banner rule: SYNTHETIC only where upload figures appear
+            r = subprocess.run([node, str(ROOT / "tests" / t)], capture_output=True, text=True, timeout=60)
+            self.assertEqual(r.returncode, 0, t + ": " + r.stdout + r.stderr)
+        app_js = (PLATFORM / "js" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("bannersFor(page", app_js, "the shell must use the tested banner rule")
 
 
 if __name__ == "__main__":

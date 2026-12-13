@@ -6,14 +6,16 @@ import { h, clear, Badge, Card, DataTable, EmptyState, ErrorState, Skeleton, Sev
 import { fmtNum, fmtQty, fmtPct } from "../format.js";
 import { lineChart } from "../chart.js";
 import { openWhy } from "../provenance.js";
-import { loadNames, streamName, famName, friendlyText } from "../names.js";
+import { loadNames, streamName, nodeName, friendlyText } from "../names.js";
 
 let chosen = null;
 
 function seriesName(id) {
-  const [stream, route, share] = String(id).split("|");
-  const r = route === "generated" ? "generated" : `to ${famName(route.replace(/@v\d+$/, ""))}`;
-  return `${streamName(stream)}: ${r}${share ? " (share)" : ""}`;
+  const [stream, route0, share] = String(id).split("|");
+  const v = (String(id).match(/@v(\d+)$/) || [])[1];
+  const route = String(route0 || "").replace(/@v\d+$/, "");
+  const r = route === "generated" ? "generated" : nodeName(route, route).toLowerCase();
+  return `${streamName(stream)}: ${r}${share ? " (share)" : ""}${v ? ` (version set ${v})` : ""}`;
 }
 
 export async function renderForecast(main, st) {
@@ -34,7 +36,7 @@ async function renderAlerts(box, st) {
     const rng = wf.flag_rate_pct_range_A;
     clear(box).append(Card("Alerts (persistence rule only)",
       h("p", {}, "An alert appears only when the insight engine's persistence rule (R8) fires. Single anomaly flags are not alerts and are not shown."),
-      rng ? h("p", { class: "note" }, `Caveat: on the walk-forward test blocks the raw flag rule fired on ${fmtPct(rng[0], 1)} to ${fmtPct(rng[1], 1)} of readings per fold, far too often to be an alarm on its own. ${wf.flag_rule}`) : null,
+      rng ? h("p", { class: "note" }, `Caveat: on the walk-forward test blocks the raw flag rule fired on ${fmtPct(rng[0], 1)} to ${fmtPct(rng[1], 1)} of readings per fold, far too often to be an alarm on its own. ${wf.flag_rule.charAt(0).toUpperCase()}${wf.flag_rule.slice(1)}`) : null,
       r8.length ? h("ul", {}, r8.map(i => h("li", {}, SeverityPill(i.severity), " ", friendlyText(i.title), " ",
         h("button", { class: "btn small", type: "button", onclick: () => openWhy(st.uploadId, i.id) }, "Why?"))))
         : h("p", { class: "muted" }, "No persistence alerts for this upload.")));
@@ -64,7 +66,7 @@ async function drawOne(box, st, id) {
   try {
     const [F, Hh] = await Promise.all([getJSON(`/api/forecast/${enc(st.uploadId)}?series=${enc(id)}`),
       getJSON(`/api/platform/uploads/${enc(st.uploadId)}/series-history?series=${enc(id)}`)]);
-    const next = "next period";
+    const next = "Next period";
     const xs = [...Hh.points.map(p => p.period), next];
     const iv = F.interval_90;
     clear(box).append(
@@ -72,7 +74,12 @@ async function drawOne(box, st, id) {
         `${fmtNum(F.length, 0)} points; method chosen: ${F.method || "none"} (${F.selection_rule || "no selection rule given"}). ${F.note || ""}`),
       lineChart({ xs, unit: F.unit, floorZero: true, title: `History and forecast for ${seriesName(id)}`, series: [
         { label: "history", color: "#1f5f99", points: Hh.points.map(p => ({ x: p.period, median: p.value })) },
-        { label: "forecast", color: "#a2531a", dashed: true, points: [{ x: next, median: F.forecast, lo: iv ? iv[0] : NaN, hi: iv ? iv[1] : NaN }] }] }),
+        // forecast drawn from the last printed point to the next period; the band is the 90 % interval, floored at 0
+        { label: "forecast", color: "#a2531a", dashed: true, points: [
+          ...(Hh.points.length ? [{ x: Hh.points[Hh.points.length - 1].period, median: Hh.points[Hh.points.length - 1].value,
+                                     lo: Hh.points[Hh.points.length - 1].value, hi: Hh.points[Hh.points.length - 1].value }] : []),
+          { x: next, median: Math.max(F.forecast, 0), lo: iv ? Math.max(iv[0], 0) : NaN, hi: iv ? Math.max(iv[1], 0) : NaN }] }] }),
+      iv && iv[0] < 0 ? h("p", { class: "note" }, "The lower end of the 90 % interval was negative; shown as 0.") : "",
       kv([
         ["Forecast for the next period", fmtQty(F.forecast, F.unit)],
         ["90 % interval", iv ? `${fmtQty(iv[0], F.unit)} to ${fmtQty(iv[1], F.unit)}` : "not given (too few points for an interval)"],

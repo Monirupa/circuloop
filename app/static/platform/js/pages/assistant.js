@@ -5,6 +5,12 @@ import { getJSON, postJSON, enc } from "../api.js";
 import { h, clear, Card, ErrorState, Skeleton, openDrawer, askName, kv } from "../components.js";
 import { fmtNum } from "../format.js";
 import { openLineage } from "../provenance.js";
+import { loadNames, friendlyText, nodeName } from "../names.js";
+
+const ORIGINAL = new Map();   // friendly example text -> committed question text (sent unchanged)
+function friendlyQuestion(q) {
+  return friendlyText(q).replace(/\|([A-Za-z_]+(?::[A-Za-z_]+)?)(@v(\d+))?/g, (m, r, _v, n) => `: ${r === "generated" ? "generated" : nodeName(r, r).toLowerCase()}${n ? ` (version set ${n})` : ""}`);
+}
 
 function newSession() {
   const b = new Uint8Array(8); crypto.getRandomValues(b);
@@ -68,9 +74,10 @@ function chatBox(st, { compact = false } = {}) {
   const f = h("form", { class: "chat-form" }, h("label", { for: ta.id }, "Your question"), ta, h("div", {}, send));
   f.addEventListener("submit", async e => {
     e.preventDefault();
-    const q = ta.value.trim();
+    const typed = ta.value.trim();
+    const q = ORIGINAL.get(typed) || typed;
     if (!q) { ta.focus(); return; }
-    log.append(h("p", { class: "question" }, h("strong", {}, "You: "), q));
+    log.append(h("p", { class: "question" }, h("strong", {}, "You: "), typed));
     const wait = Skeleton(2); log.append(wait); send.disabled = true;
     try {
       const R = await postJSON("/api/assistant/chat", { upload_id: st.uploadId, session_id: SESSION, message: q });
@@ -94,9 +101,15 @@ export async function renderAssistant(main, st) {
   const ex = h("div", { class: "examples" }, Skeleton(1));
   main.append(Card("Example questions (from the committed evaluation set)", ex), Card("Conversation", node));
   try {
+    await loadNames();
     examples = examples || (await getJSON("/api/platform/eval-questions")).questions;
-    clear(ex).append(h("div", { class: "chips" }, examples.filter(x => x.kind === "answerable").slice(0, 10).map(x =>
-      h("button", { type: "button", class: "btn small ghost", title: `evaluation question ${x.id}`, onclick: () => { ta.value = x.q; ta.focus(); } }, x.q))));
+    const seen = new Set();
+    const uniq = examples.filter(x => x.kind === "answerable" && !seen.has(x.q) && seen.add(x.q)).slice(0, 10);
+    clear(ex).append(h("div", { class: "chips" }, uniq.map(x => {
+      const f = friendlyQuestion(x.q);
+      ORIGINAL.set(f, x.q);
+      return h("button", { type: "button", class: "btn small ghost", title: `evaluation question ${x.id}: ${x.q}`, onclick: () => { ta.value = f; ta.focus(); } }, f);
+    })));
   } catch (e) { clear(ex).append(ErrorState(e)); }
 }
 

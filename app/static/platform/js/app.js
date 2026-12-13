@@ -7,6 +7,7 @@ import { renderFamilies, renderFamily } from "./pages/families.js";
 import { renderUpload } from "./pages/upload.js";
 import { renderProvenance } from "./provenance.js";
 import { renderScenarios } from "./pages/scenarios.js";
+import { bannersFor, DOCS_NOTE } from "./banner.js";
 import { renderForecast } from "./pages/forecast.js";
 import { renderPathways } from "./pages/pathways.js";
 import { renderAssistant, mountDock } from "./pages/assistant.js";
@@ -120,8 +121,15 @@ async function render() {
   const { page, arg } = route();
   renderNav(page); renderTop();
   const slot = clear(document.getElementById("synthetic-slot"));
-  if (st.upload && st.upload.synthetic)
-    slot.append(Banner("synthetic", "SYNTHETIC test data: not plant data. Every figure on this page comes from an invented test dataset."));
+  const b = bannersFor(page, st.upload && st.upload.synthetic);
+  if (b.synthetic)
+    slot.append(Banner("synthetic", "SYNTHETIC test data: not plant data. Every upload figure on this page comes from an invented test dataset."));
+  if (b.docsNote) slot.append(Banner("info", DOCS_NOTE));
+  const dock = document.getElementById("dock");
+  if (dock) {   // the Assistant page has its own chat; hide the floating button there
+    dock.hidden = page === "assistant";
+    if (page === "assistant") { const p = document.getElementById("dock-panel"); if (p) p.hidden = true; dock.setAttribute("aria-expanded", "false"); }
+  }
   const main = clear(document.getElementById("main"));
   if (NEEDS_UPLOAD.has(page) && !st.uploadId) {
     main.append(h("h1", {}, "No upload chosen"),

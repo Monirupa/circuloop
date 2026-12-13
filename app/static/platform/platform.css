@@ -172,3 +172,6 @@ pre.payload { background: var(--slate-100); padding: var(--s1); overflow-x: auto
 .dock-panel[hidden] { display: none; }
 .dock-head { display: flex; justify-content: space-between; align-items: center; }
 main { padding-bottom: 80px; }
+
+/* 8A */
+.dock-btn[hidden] { display: none; }

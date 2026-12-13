@@ -96,5 +96,5 @@ function energyPart(box, W) {
     h("p", {}, lost.length ? h("strong", {}, `${model} is worse than a baseline in fold(s) ${lost.join(", ")}.`) : `${model} is not worse than any baseline in any fold (ordering A).`),
     DataTable([{ key: "fold", label: "Fold", num: true }, ...models.map(m => ({ key: m, label: m, num: true, render: r => fmtQty(r[m], "kWh", 2) }))], pivot,
       { caption: "Mean absolute error per fold, ordering A (lower is better)" }),
-    W.flag_rate_pct_range_A ? h("p", { class: "note" }, `Raw anomaly flags fired on ${fmtPct(W.flag_rate_pct_range_A[0], 1)} to ${fmtPct(W.flag_rate_pct_range_A[1], 1)} of readings per fold, so they are not used as alerts. ${W.flag_rule}`) : null));
+    W.flag_rate_pct_range_A ? h("p", { class: "note" }, `Raw anomaly flags fired on ${fmtPct(W.flag_rate_pct_range_A[0], 1)} to ${fmtPct(W.flag_rate_pct_range_A[1], 1)} of readings per fold, so they are not used as alerts. ${W.flag_rule.charAt(0).toUpperCase()}${W.flag_rule.slice(1)}`) : null));
 }

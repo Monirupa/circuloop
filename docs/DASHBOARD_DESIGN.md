@@ -19,7 +19,11 @@ The dashboard is advisory decision support. It is not connected to plant control
 | Materials | Process families | `#/families`, `#/family/{family}`, `#/family/_unclassified` | `GET /api/platform/catalogue`, `GET /api/network/{id}/coverage`, `GET /api/network/{id}/balance`, `GET /api/network/{id}`, `GET /api/insights/{id}?family=`, lineage |
 | Data | Upload and quality | `#/upload` | `POST /api/upload`, `POST /api/upload/{id}/mapping`, `GET /api/platform/uploads/{id}`, `GET /api/platform/units`, coverage, `GET /api/network/{id}` (unmatched / unclassified) |
 | Data | Provenance | `#/provenance` | lineage and "why" endpoints; the same component as the right-hand drawer, opened full width |
-| next release (disabled) | Scenario lab, Forecast and alerts, Pathways, Assistant, Validation | — | shown in the navigation as disabled "next release" items; not built in this release |
+| Plan | Scenario lab | `#/scenarios` | `GET /api/sim/scenarios?upload_id=`, `POST /api/sim/run`, `GET /api/sim/model-parts?upload_id=`, `POST /api/platform/uploads/{id}/scenario-notes` |
+| Plan | Forecast and alerts | `#/forecast` | `GET /api/forecast/{id}/series`, `GET /api/forecast/{id}?series=`, `GET /api/forecast/explain?index=`, `GET /api/platform/energy-walkforward`, `GET /api/insights/{id}?` (rule R8 only for alerts) |
+| Plan | Pathways | `#/pathways` | `GET /api/matching/sources`, `GET /api/matching/{id}?stream=&iron=&free_lime=&quantity=&lat=&lon=`, `GET /api/matching/{id}/why?pathway_id=` |
+| Help | Assistant (page `#/assistant` and a dock on every page) | `#/assistant` | `GET /api/assistant/status`, `POST /api/assistant/chat`, `POST /api/assistant/proposals/{id}/confirm`, `GET /api/platform/eval-questions` |
+| Help | What this system can and cannot tell you | `#/validation` | `GET /api/sim/validation?upload_id=`, `GET /api/platform/validation-summary`, `GET /api/platform/energy-walkforward`, coverage |
 
 Top bar on every page: upload selector (`GET /api/platform/uploads`, which lists uploads and the three samples;
 a sample is loaded with `POST /api/platform/samples/{name}`), period selector (periods come from the coverage API),
@@ -38,6 +42,10 @@ mapping is applied, and the network and lineage responses carry no fact notes. T
 | `GET /api/platform/uploads/{id}/facts` | canonical facts with `fact_id` (r1, r2, … as the network numbers them) and notes, so the drawer can show printed page and printed text | `uploads/<id>/canonical.csv` |
 | `GET /api/platform/catalogue` | families (id, name, fields needed, reuse routes with basis) and declared couplings with the text "effect: {direction} {affects}, not quantified" when the coefficient is null, as `app/sim/scenarios.py` states it | `app/catalog/processes.yaml` |
 | `GET /api/platform/units` | the ambiguous-unit messages, the canonical units and the short-ton statement | `app/ingest/schema.py`, `app/ingest/quality.py` (`SHORT_TON_T`) |
+| `GET /api/platform/energy-walkforward` (7B) | walk-forward fold table and baselines (`results/energy_walkforward.csv`), fold flag rates and the last fold's test block range (for SHAP) from `results/energy_walkforward_folds.json` | results files, read only |
+| `GET /api/platform/validation-summary` (7B) | injected-error detection summary, definitions and limitations (`results/consistency_evaluation.json`), and the "Limitations" list of `RESEARCH_NOTES.md` §7 | results and notes, read only |
+| `GET /api/platform/eval-questions` (7B) | the committed evaluation questions (id, kind, question text only) for example prompts | `scripts/assistant_eval_questions.json` |
+| `POST /api/platform/uploads/{id}/scenario-notes` (7B) | stores who entered scenario coefficients and why, next to the saved scenario (`uploads/<id>/scenarios/<name>.notes.json`); the scenario API itself accepts only name, levers and coefficients | uploads/, git-ignored |
 
 SYNTHETIC flag rule: an upload is SYNTHETIC when any fact's `source_doc` or `note` contains the word "SYNTHETIC".
 
@@ -103,7 +111,36 @@ modules with no build step. Decision (7A-2): nothing is vendored; the Sankey lay
 any period. The coverage API's `data_needed` flag is true for every family that is not complete; families that are
 partial show their coverage and a "Missing fields" list instead.
 
-## 7. Out of scope in this release
+## 7. Pages added in 7B (rules for each)
 
-Scenario lab, Forecast and alerts, Pathways, Assistant and Validation pages (next prompt). They appear in the
-navigation as disabled items labelled "next release".
+- **Friendly names (all pages):** ids such as `bf_slag:bf_slag`, `Unit:BF`, `Use:Sold` and fact ids are shown as the
+  catalogue name or a plain label built from API fields; the raw id stays in the tooltip and in the Provenance drawer.
+  Fact buttons read "Trace source 1", "Trace source 2", …
+- **Actions:** a summary strip (counts by severity, families with data vs data needed, balance rows needing review,
+  facts awaiting team confirmation), then insights grouped by rule and family with a count and an expandable list.
+- **Scenario lab:** levers with their documented range, disabled with the API's reason; user coefficients require a
+  name and are labelled "user-entered, ASSUMED"; results as baseline vs scenario, "median (5th to 95th percentile)";
+  the conservation check; couplings exactly as the engine's text; a plain SVG line chart over the forecast periods;
+  required and missing 3D model parts; a disabled-looking "Open in 3D twin view" link. Every output labelled ASSUMED,
+  and UNVALIDATED when the API's validation status is not "validated".
+- **Forecast and alerts:** series list (length, method, "too short to trust"); history plus forecast with the 90 %
+  band, floored at 0 with the note "forecast was negative; shown as 0"; an energy panel labelled "different plant from
+  the slag data" (UCI DAEWOO, Korea) with the walk-forward table, baselines and SHAP bars with the sentence that SHAP
+  shows what the model uses, not what causes energy use. Alerts only from insight rule R8 (persistence); raw anomaly
+  flags are never shown; the fold flag-rate range is shown as a caveat (values from the API).
+- **Pathways:** "Pathways concern this kind of material, not this plant's. No company is shown as a buyer." Optional
+  properties with "unknown stays unknown"; results by evidence class then alphabetical; four criteria as
+  met / not met / unknown with reasons; evidence drawer (quote, document, URL, PDF and printed page, retrieval date,
+  "team visual check pending"); UNVERIFIED_LEAD names only, in a collapsed "Names we could not confirm".
+- **Assistant:** page plus a dock on every page; example questions from the committed evaluation set; citations open
+  the Provenance drawer; "How I got this" lists role, tool and result id; proposals as cards with a confirm dialog that
+  requires a name; mode badge and remaining budget; the withheld-answer notice when the API says so. Assistant text
+  is always rendered as text.
+- **What this system can and cannot tell you (Validation):** the calibration/validation split rule, MAPE against
+  baselines (a model worse than its baseline is shown as such), coverage, the injected-error detection table
+  including undetectable cases, the walk-forward energy results, and the limitations list from the notes.
+- **Widths:** checked at 1024×768 and 1366×900; no horizontal page scroll at 1024.
+
+## 8. Out of scope
+
+Nothing further is planned in this document; all pages listed above are built in 7A and 7B.

@@ -3819,6 +3819,22 @@ These rules were committed before any matching source was downloaded or any matc
   - `docs/DESIGN_TRACEABILITY.md`, `docs/candidate_sources.md`;
   - `tests/test_matching.py`, `RESEARCH_NOTES.md`.
 
+### Phase 7B — Finishing the platform dashboard
+
+#### [2026-12-13 16:30] 7B-0 — Design document updated before building the new pages
+- **What:** `docs/DASHBOARD_DESIGN.md` gains the page-map rows for Scenario lab, Forecast and alerts, Pathways, Assistant, and "What this system can and cannot tell you", plus a section of rules per new page and the friendly-name rule.
+- **API gaps found while mapping** (from TestClient responses on the SYNTHETIC sample):
+  - the walk-forward energy results and fold flag rates exist only as results files;
+  - the SHAP test-block range is given only in an error message;
+  - the injected-error evaluation and the limitations list have no endpoint;
+  - the scenario API accepts only name, levers and coefficients, so the name of the person who enters a coefficient has nowhere to go.
+- **Decision:** four helpers under `/api/platform/`:
+  - `energy-walkforward`, `validation-summary` and `eval-questions` (read only);
+  - `uploads/{id}/scenario-notes` (writes only under the git-ignored `uploads/`).
+
+  No existing endpoint changes.
+- **Files:** `docs/DASHBOARD_DESIGN.md`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

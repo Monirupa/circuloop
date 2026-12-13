@@ -22,13 +22,18 @@ CLASSES = {"CONFIRMED_PATHWAY", "PROCESSING_PARTNER", "POTENTIAL_RECIPIENT", "UN
 LEADS_ONLY = {"FSNL", "L&T", "IRB Infrastructure", "SAIL", "RINL", "JSW Steel"}
 MONEY = re.compile(r"\bprice|\bcost|\bpay(s|ing)?\b|will buy|\bbuys?\b|purchas|rupee|₹|\bINR\b|saving|\bcheapest|best offer", re.I)
 SOURCES = (ROOT / "data/sources/jsw_cement_rhp/JSW-Cement-RHP.pdf").exists()
-sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+# tracked text files are hashed with LF line endings (git may convert them on checkout); data files and models as they are
+sha = lambda p: hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n") if p.suffix in (".py", ".html", ".css", ".yaml", ".md")
+                               else p.read_bytes()).hexdigest()
 
 
 def recs():
     with open(M / "pathways.csv", newline="", encoding="utf-8") as fh:
         return list(csv.DictReader(fh))
 
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from model_check import model_unchanged  # noqa: E402
 
 class TestMatching(unittest.TestCase):
     @classmethod
@@ -113,9 +118,10 @@ class TestMatching(unittest.TestCase):
             self.assertEqual(names, sorted(names))
 
     def test_protected_files_unchanged(self):
-        for f, h in (("data/kg.json", "e5a2a3cf"), ("models/energy_model.joblib", "cf45e8d1"), ("app/consistency.py", "d740ec32"),
+        for f, h in (("data/kg.json", "e5a2a3cf"), ("app/consistency.py", "d740ec32"),
                      ("app/prep.py", "927f2ff4"), ("app/chat.py", "7384e6a3")):
             self.assertTrue(sha(ROOT / f).startswith(h), f)
+        self.assertTrue(model_unchanged(), "models/energy_model.joblib")   # tests/model_check.py
         y = (ROOT / "app/catalog/processes.yaml").read_text(encoding="utf-8").splitlines()
         routes = [l for l in y if l.startswith("      - {id:") and "destination:" in l]
         self.assertEqual(len(routes), 15)                                 # the 15 catalogue routes ...

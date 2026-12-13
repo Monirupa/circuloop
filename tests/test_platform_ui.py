@@ -136,7 +136,8 @@ class PlatformUI(unittest.TestCase):
 
     def test_old_dashboard_files_unchanged(self):
         for rel, sha in OLD.items():
-            self.assertEqual(hashlib.sha256((ROOT / rel).read_bytes()).hexdigest(), sha, rel)
+            # line endings normalised: git may convert them on checkout, which is not a change to the file
+            self.assertEqual(hashlib.sha256((ROOT / rel).read_bytes().replace(b"\r\n", b"\n")).hexdigest(), sha, rel)
         self.assertIn('href="/platform"', (ROOT / "app/static/app.js").read_text(encoding="utf-8"))
 
     def test_no_hard_coded_plant_or_company_names(self):

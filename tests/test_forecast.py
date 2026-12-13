@@ -15,9 +15,14 @@ import energy_walkforward as W  # noqa: E402
 from forecast.generic import _predict_simple, _series, forecast, list_series, method_class  # noqa: E402
 from graph.builder import build_network, load_canonical_csv  # noqa: E402
 
-sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+# tracked text files are hashed with LF line endings (git may convert them on checkout); data files and models as they are
+sha = lambda p: hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n") if p.suffix in (".py", ".html", ".css", ".yaml", ".md")
+                               else p.read_bytes()).hexdigest()
 FOLD5 = ROOT / "models/walkforward/A_fold5.joblib"
 
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from model_check import model_unchanged  # noqa: E402
 
 class TestWalkForwardSplit(unittest.TestCase):
     def test_folds_never_use_test_rows_to_choose(self):
@@ -91,7 +96,7 @@ class TestExplainAndFiles(unittest.TestCase):
                 forecast_explain(bad)
 
     def test_saved_model_and_prep_unchanged(self):
-        self.assertTrue(sha(ROOT / "models/energy_model.joblib").startswith("cf45e8d1"))
+        self.assertTrue(model_unchanged())   # tests/model_check.py
         self.assertTrue(sha(ROOT / "app/prep.py").startswith("927f2ff4"))
 
 

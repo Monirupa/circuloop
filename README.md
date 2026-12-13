@@ -4,6 +4,41 @@ Advisory dashboard for in-plant circular economy in a steel plant. It shows wher
 
 The slag tonnes are the Tata Steel Jamshedpur Form V figures for FY2021-22. The energy readings are the open UCI steel-plant dataset (2018), replayed in sequence. They come from different plants. Nothing is connected to plant equipment, and the app only advises.
 
+## First run from a fresh checkout (Windows PowerShell)
+
+A fresh `git clone` lacks four git-ignored things: the UCI energy CSV, the trained model, `data/kg.json` and the
+walk-forward fold models. Checked in a fresh clone on 2026-12-13 (RESEARCH_NOTES Phase 8F). Run these from the
+`circuloop` folder:
+
+```powershell
+python -m venv venv
+venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+1. Put `Steel_industry_data.csv` (UCI Steel Industry Energy Consumption, CC BY 4.0) into `data\raw\`.
+2. Create the model and the knowledge graph (about 10 seconds):
+
+```powershell
+venv\Scripts\python.exe train.py; venv\Scripts\python.exe app\kg_build.py
+```
+
+3. Create the walk-forward fold models used by the SHAP panel (about 2 minutes). This also rewrites three result files
+   with a new date and model hashes but identical numbers; restore them afterwards:
+
+```powershell
+venv\Scripts\python.exe -I scripts\energy_walkforward.py; git checkout -- results/energy_walkforward.md results/energy_walkforward_folds.json results/energy_walkforward.csv
+```
+
+4. Run the tests. A retrained model has the same metrics but different file bytes, so tell the tests to check its holdout
+   MAE against `results/energy_holdout.csv` instead of the original file's SHA-256:
+
+```powershell
+$env:CIRCULOOP_RETRAINED_MODEL = "1"; venv\Scripts\python.exe -m unittest discover -s tests
+```
+
+The source PDFs in `data/sources/` are not in git. Tests that need them are skipped with a reason; download them from the
+URLs in `data/sources_files.csv` and check each SHA-256 there.
+
 ## Run it in VS Code or Antigravity (Windows)
 
 1. Unzip the folder and open it (**File > Open Folder**, choose the `circuloop` folder that contains `app`, `data` and `train.py`).

@@ -18,7 +18,9 @@ from insights import engine as E  # noqa: E402
 from sim.engine import build_model  # noqa: E402
 from sim.scenarios import run_scenario  # noqa: E402
 
-sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+# tracked text files are hashed with LF line endings (git may convert them on checkout); data files and models as they are
+sha = lambda p: hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n") if p.suffix in (".py", ".html", ".css", ".yaml", ".md")
+                               else p.read_bytes()).hexdigest()
 NUM = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
 MONEY = re.compile(r"saving|saved|rupee|₹|\bRs\.?\s|\bINR\b|\bcost\b|\$|\bprice\b", re.I)
 G0, M0 = nx.MultiDiGraph(), {"all_streams": {}, "streams": {}}
@@ -36,6 +38,9 @@ def out(**kw):
 def fired(fn, o, G=G0, M=M0):
     return list(fn(G, M, o))
 
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from model_check import model_unchanged  # noqa: E402
 
 class TestOnSamples(unittest.TestCase):
     @classmethod
@@ -171,7 +176,7 @@ class TestDisplayAndFiles(unittest.TestCase):
 
     def test_protected_files_unchanged(self):
         self.assertTrue(sha(ROOT / "data/kg.json").startswith("e5a2a3cf"))
-        self.assertTrue(sha(ROOT / "models/energy_model.joblib").startswith("cf45e8d1"))
+        self.assertTrue(model_unchanged())   # tests/model_check.py
         self.assertTrue(sha(ROOT / "app/consistency.py").startswith("d740ec32"))
 
 

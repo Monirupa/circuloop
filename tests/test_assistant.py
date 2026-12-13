@@ -24,12 +24,17 @@ from assistant.verify import check  # noqa: E402
 from ingest import store as S  # noqa: E402
 
 CANARY = "sk-ant-CANARY-1111-test-only"
-sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+# tracked text files are hashed with LF line endings (git may convert them on checkout); data files and models as they are
+sha = lambda p: hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n") if p.suffix in (".py", ".html", ".css", ".yaml", ".md")
+                               else p.read_bytes()).hexdigest()
 
 
 def block(**kw):
     return SimpleNamespace(**kw)
 
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from model_check import model_unchanged  # noqa: E402
 
 class Fake:
     """Scripted fake client. script: list of functions (kwargs -> response) used in turn, the last one repeated."""
@@ -181,9 +186,10 @@ class TestAssistant(unittest.TestCase):
         self.assertNotIn(CANARY, json.dumps(st))
 
     def test_protected_files_unchanged(self):
-        for f, h in (("data/kg.json", "e5a2a3cf"), ("models/energy_model.joblib", "cf45e8d1"), ("app/consistency.py", "d740ec32"),
+        for f, h in (("data/kg.json", "e5a2a3cf"), ("app/consistency.py", "d740ec32"),
                      ("app/prep.py", "927f2ff4"), ("app/chat.py", "7384e6a3")):
             self.assertTrue(sha(ROOT / f).startswith(h), f)
+        self.assertTrue(model_unchanged(), "models/energy_model.joblib")   # tests/model_check.py
 
     @unittest.skipUnless(os.environ.get("CIRCULOOP_LIVE_TEST") == "1", "live smoke test runs only with CIRCULOOP_LIVE_TEST=1")
     def test_live_smoke(self):

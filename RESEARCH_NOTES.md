@@ -4171,6 +4171,30 @@ These rules were committed before any matching source was downloaded or any matc
   - new: `app/hosting.py`, `scripts/scan_secrets.py`, `tests/test_deploy.py`, `docs/DEPLOY.md`;
   - changed: `app/main.py`, `app/platform_api.py`, `render.yaml`, `.gitignore`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-13 18:32] 8F — Fresh-checkout dry run
+- **Setup:** `git clone -b phase7-platform` of the local repository into the scratchpad (commit `080c44d`); a new venv with Python 3.12; `pip install -r requirements.txt`, which succeeded.
+- **Missing from a fresh checkout** (all git-ignored), found by running the tests in the bare clone:
+  1. `data/raw/Steel_industry_data.csv`: user-supplied (README step 2; UCI, CC BY 4.0). `test_deploy` and every test importing `main` fail without it.
+  2. `models/energy_model.joblib`: created by `train.py` (5 s).
+  3. `data/kg.json`: created by `app/kg_build.py`.
+  4. `models/walkforward/*.joblib`: created by `scripts/energy_walkforward.py` (1 min 46 s). That script also rewrites `results/energy_walkforward.*`.
+  5. `data/sources/`: the PDFs; the tests that need them skip with a reason.
+- **Reproducibility after the first-run steps:**
+  - `data/kg.json` rebuilt **byte-identical** (`e5a2a3cf…`);
+  - `train.py` gave the **same metrics** (persistence 5.482, linear 6.679, gradient boosting 4.184 MAE), but **different pickle bytes** (`e0cb37ea…` vs the original `cf45e8d1…`);
+  - `results/energy_walkforward.csv` regenerated **identical**; `.md` and `_folds.json` differ only in the generation date / commit line and the fold models' SHA-256.
+- **Test failures in the clone, and fixes** (no protection weakened locally):
+  - **4 tests** pin the model's SHA-256. New `tests/model_check.py`: the original file passes as before. With `CIRCULOOP_RETRAINED_MODEL=1` a retrained model passes only if it reproduces the recorded holdout MAE in `results/energy_holdout.csv` (4.184, same split and rounding). Without the variable, a different model still fails.
+  - **Protected `.py` files and the old `index.html` / `style.css`:** `core.autocrlf=true` converts line endings on checkout, so raw hashes differ. Tests now hash tracked text files (`.py .html .css .yaml .md`) with LF line endings; data files and models stay raw (`data/kg.json` contains CRLF and is not tracked). Local normalised hashes are unchanged (`d740ec32`, `927f2ff4`, `7384e6a3`, `aaf69ac3`, `08cf4bdf`).
+- **Fresh-clone results after the fixes:**
+  - **Ran 122 tests, OK (skipped=2: live assistant test; quote verification without the source PDFs)**;
+  - the app started from the clone; `/api/platform/health` → `{"status":"ok","version":"080c44d","mode":"local",…}`;
+  - **smoke test: all checks passed** (12 pages × 3 samples, tablet runs, Tab walk 23 / 23 and 26 / 26, XSS inputs).
+- **README "First run" (Windows PowerShell):** venv, pip, the CSV, `train.py` + `kg_build.py`, the walk-forward command with `git checkout --` of the three rewritten result files, and the test command with `$env:CIRCULOOP_RETRAINED_MODEL = "1"`.
+- **Files:**
+  - new: `tests/model_check.py`;
+  - changed: `tests/test_assistant.py`, `test_matching.py`, `test_forecast.py`, `test_insights.py`, `test_platform_ui.py`, `README.md`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

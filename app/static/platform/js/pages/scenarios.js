@@ -11,14 +11,18 @@ export async function renderScenarios(main, st) {
   main.append(h("h1", {}, "Scenario lab"),
     h("p", { class: "lead" }, "Try a change on the simulation-based digital model prototype. Every output is ASSUMED: it is a model run, not a plant measurement."));
   const box = h("div", {}, Skeleton(6)); main.append(box);
-  let S, parts;
+  let S;
   try {
     await loadNames();
-    [S, parts] = await Promise.all([getJSON(`/api/sim/scenarios?upload_id=${enc(st.uploadId)}`), getJSON(`/api/sim/model-parts?upload_id=${enc(st.uploadId)}`)]);
+    S = await getJSON(`/api/sim/scenarios?upload_id=${enc(st.uploadId)}`);
   } catch (e) { clear(box).append(ErrorState(e)); return; }
   clear(box);
   const out = h("div", { "aria-live": "polite" });
-  box.append(form(st, S, out), out, partsCard(parts));
+  const parts = h("div", {}, Skeleton(2));
+  box.append(form(st, S, out), out, parts);
+  // loaded separately: if the parts manifest fails, the levers still work and only this card shows the error
+  getJSON(`/api/sim/model-parts?upload_id=${enc(st.uploadId)}`).then(P => clear(parts).append(partsCard(P)))
+    .catch(e => clear(parts).append(Card("3D model parts this upload needs", ErrorState(e))));
 }
 
 function leverRow(lv, state) {

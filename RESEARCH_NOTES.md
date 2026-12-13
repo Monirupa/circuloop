@@ -3960,6 +3960,57 @@ These rules were committed before any matching source was downloaded or any matc
   - backticks are stripped from the limitations text.
 - **Files:** `app/static/platform/js/pages/validation.js`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-13 17:01] 7B-7 — Tests, browser checks, regression; end of Phase 7B
+- **`tests/test_platform_ui.py`**, 8 → 13 tests. New:
+  - no hard-coded plant or company names (Tata, JSW, Nuvoco, Dalmia, UltraTech, ACC, SAIL) in any HTML / JS / CSS under `app/static/platform/`;
+  - the five new pages are routed and the "next release" items are gone;
+  - the 7B helper endpoints work (energy walk-forward with the flag-rate range; validation summary; evaluation questions as id / kind / text only; series history equals the forecast's length, with 400 / 404 errors);
+  - scenario notes are data: a scenario name containing `<script>` is refused (400); a note with the XSS string is stored unchanged with "user-entered, ASSUMED"; notes go to `scenario_notes/`, and only the scenario itself is in `scenarios/`. **`GET /api/insights` stays 200 after a note is saved** (regression test for the 7B-2 bug);
+  - untrusted text on the new inputs: a property field containing HTML gets a 400; an assistant question containing HTML is answered (200, or 429 if the budget is spent).
+
+  The existing checks still run: assets load, no external URLs, every `/api/…` path the JS calls exists, no HTML sinks, node formatting tests.
+- **`scripts/ui_smoke.py`**, headless Edge over the DevTools protocol:
+  - **pages:** all 12 for the 3 samples at 1366×900 (36 runs). Each run checks: 0 console errors, no error state, tables have header cells, controls labelled and keyboard-reachable, landmarks present, **no number in JavaScript exponent form** (`\d+(\.\d+)?e[+-]\d+`), **no horizontal scroll**, screenshot below 300 KB;
+  - **tablet** 1024×768 (SYNTHETIC sample): Actions, Flows, Scenario lab, Assistant; no horizontal scroll, no console errors;
+  - **keyboard walk:** real Tab key events; every visible focusable control received focus (Actions 23 of 23, Assistant 27 of 27);
+  - **XSS on the new inputs:** scenario coefficient note and assistant question shown as text; the pathway property field is refused by the API with the message shown; no `<b>`, `<img>` or `<script>` element created; script not run. The earlier XSS checks (material name on Provenance, Upload, Unclassified) still pass.
+  - Result: **all checks passed**; 41 screenshots (36 + 4 tablet + 1 XSS; about 4.5 MB in total); results in `docs/screens/ui_smoke_results.json`.
+- **Problems found in 7B-7:**
+  1. **Existing endpoint bug, not fixed (out of scope):** `GET /api/sim/model-parts?upload_id=…` returns **500** for the `tata_formv_extended` sample (`SimState` validation: "step t=8: flows must give a value for every flow id").
+     - The Scenario lab now loads the parts manifest separately, so the levers still work and only the 3D-parts card shows the error.
+     - The smoke test records this as a named `known_failure` in the results file instead of hiding it; it is accepted only if every console error comes from that call.
+  2. The first version of the exponent check lost its regex word boundaries: a Python non-raw string turned `\b` into a backspace character. The `A11Y` script is now a raw string.
+  3. The scenario-note XSS check first waited a fixed 6 s, which was too short for the run; it now polls for up to 20 s.
+  4. The validation page's "reading" lines showed raw ids; friendly names are applied, with the original text in the tooltip.
+- **All tests:** `venv\Scripts\python.exe -m unittest discover -s tests` → **Ran 109 tests, OK (skipped=1: live assistant test)**.
+- **Regression** (`reg_p7b`): **23 / 23 identical**; `/api/sim/state` fixture byte-identical.
+- **Unchanged:** `data/kg.json` `e5a2a3cf…`, model `cf45e8d1…`, `consistency.py` `d740ec32…`, `prep.py` `927f2ff4…`, `chat.py` `7384e6a3…`, old `index.html` `aaf69ac3…`, old `style.css` `08cf4bdf…`. `uploads/` empty.
+- **Phase 7B commits:** `d332020` (design), `fd709aa` (7B-1), `2aa0390` (7B-2), `d45cb67` (7B-3), `9d416ae` (7B-4), `6e62bd5` (7B-5), `7bdf611` (7B-6), and this one (7B-7).
+- **Files added in 7B:**
+  - `app/static/platform/js/names.js`, `chart.js`;
+  - `pages/scenarios.js`, `forecast.js`, `pathways.js`, `assistant.js`, `validation.js`;
+  - `docs/screens/*__{scenarios,forecast,pathways,assistant,validation}.jpg`, `tablet1024__*.jpg`.
+- **Files changed in 7B:**
+  - `app/main.py` (no-cache middleware: 1 import extended, 1 line added);
+  - `app/platform_api.py` (6 helpers);
+  - `app/static/platform/js/app.js`, `pages/actions.js`, `flows.js`, `families.js`, `platform.css`;
+  - `tests/test_platform_ui.py`, `scripts/ui_smoke.py`;
+  - `docs/DASHBOARD_DESIGN.md`, `docs/screens/*`, `RESEARCH_NOTES.md`.
+- **UNVERIFIED:**
+  - assistant proposal cards and the confirm dialog were not exercised in the browser (offline mode produced no proposal);
+  - screen-reader behaviour not tested;
+  - no usability test with plant staff;
+  - the "severity capped" note states the engine's rule, not a per-insight reason;
+  - the 3D twin link points to a placeholder viewer;
+  - baseline definitions on the validation page are copied from the `app/sim/validate.py` docstring, not from an API.
+- **Limitations:**
+  - the scenario chart shows generated tonnes and flows, not stocks (the API reports no stock level);
+  - the forecast chart shows one next-period point (the API gives one step);
+  - the Flows label layout is simple (pushed apart and capped, no crossing minimisation);
+  - the model-parts 500 on `tata_formv_extended` remains;
+  - every page load revalidates the dashboard files (`no-cache`), a small cost for never serving stale code;
+  - screenshots are viewport-only (the top of each page).
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

@@ -139,6 +139,65 @@ class PlatformUI(unittest.TestCase):
             self.assertEqual(hashlib.sha256((ROOT / rel).read_bytes()).hexdigest(), sha, rel)
         self.assertIn('href="/platform"', (ROOT / "app/static/app.js").read_text(encoding="utf-8"))
 
+    def test_no_hard_coded_plant_or_company_names(self):
+        names = re.compile(r"\b(Tata|JSW|Nuvoco|Dalmia|UltraTech|ACC|SAIL)\b")
+        for p in ui_files(".html", ".js", ".css"):
+            found = names.findall(p.read_text(encoding="utf-8"))
+            self.assertFalse(found, f"{p.name} hard-codes {sorted(set(found))}; such names may only arrive in API data")
+
+    def test_new_pages_are_routed_and_load(self):
+        app_js = (PLATFORM / "js" / "app.js").read_text(encoding="utf-8")
+        for page in ("scenarios", "forecast", "pathways", "assistant", "validation"):
+            self.assertIn(f"{page}: render", app_js.replace("scenarios: renderScenarios", "scenarios: render"), page)
+            self.assertTrue((PLATFORM / "js" / "pages" / f"{page if page != 'scenarios' else 'scenarios'}.js").exists())
+        self.assertNotIn("next release", app_js)
+
+    def test_7b_helper_endpoints(self):
+        w = self.c.get("/api/platform/energy-walkforward").json()
+        self.assertIn("different plant", w["data"])
+        self.assertTrue(w["rows"] and w["folds"])
+        lo, hi = w["flag_rate_pct_range_A"]
+        self.assertLessEqual(lo, hi)
+        self.assertNotIn("flags", w["rows"][0])
+        v = self.c.get("/api/platform/validation-summary").json()
+        self.assertIn("by_error_type", v["consistency"]["summary"])
+        self.assertTrue(v["limitations"])
+        q = self.c.get("/api/platform/eval-questions").json()["questions"]
+        self.assertTrue(all(set(x) == {"id", "kind", "q"} for x in q))
+        r = self.c.post("/api/platform/samples/synthetic_factory").json()
+        self.made.append(r["id"])
+        ser = self.c.get(f"/api/forecast/{r['id']}/series").json()["series"][0]["series"]
+        hist = self.c.get(f"/api/platform/uploads/{r['id']}/series-history", params={"series": ser}).json()
+        self.assertEqual(len(hist["points"]), self.c.get(f"/api/forecast/{r['id']}", params={"series": ser}).json()["length"])
+        self.assertEqual(self.c.get(f"/api/platform/uploads/{r['id']}/series-history").status_code, 400)
+        self.assertEqual(self.c.get(f"/api/platform/uploads/{r['id']}/series-history", params={"series": "nope"}).status_code, 404)
+
+    def test_scenario_notes_are_data_and_do_not_break_insights(self):
+        r = self.c.post("/api/platform/samples/synthetic_factory").json()
+        self.made.append(r["id"])
+        self.assertEqual(self.c.post("/api/sim/run", json={"upload_id": r["id"], "scenario": {"name": XSS, "levers": [], "coefficients": {}}}).status_code, 400)
+        run = self.c.post("/api/sim/run", json={"upload_id": r["id"], "scenario": {"name": "t_notes", "levers": [], "coefficients": {"c_bf_slag_cement": 0.5}}})
+        self.assertEqual(run.status_code, 200)
+        self.assertEqual(self.c.post(f"/api/platform/uploads/{r['id']}/scenario-notes", json={"scenario": "t_notes", "note": "x"}).status_code, 400)
+        n = self.c.post(f"/api/platform/uploads/{r['id']}/scenario-notes", json={"scenario": "t_notes", "by": "Tester", "note": XSS,
+                                                                              "coefficients": {"c_bf_slag_cement": 0.5}}).json()
+        self.assertEqual(n["note"], XSS)
+        self.assertEqual(n["label"], "user-entered, ASSUMED")
+        d = S.UPLOADS / r["id"]
+        self.assertTrue((d / "scenario_notes" / "t_notes.json").exists())
+        self.assertEqual(sorted(p.name for p in (d / "scenarios").glob("*.json")), ["t_notes.json"])
+        self.assertEqual(self.c.get(f"/api/insights/{r['id']}").status_code, 200, "a saved note must not break the insight engine")
+
+    def test_untrusted_text_on_new_inputs_stays_data(self):
+        r = self.c.post("/api/platform/samples/synthetic_factory").json()
+        self.made.append(r["id"])
+        # property fields: a non-number is refused by the API (the page shows the 400 as a plain message)
+        self.assertEqual(self.c.get(f"/api/matching/{r['id']}", params={"stream": "bf_slag", "iron": XSS}).status_code, 400)
+        a = self.c.post("/api/assistant/chat", json={"upload_id": r["id"], "session_id": "t-ui-xss", "message": XSS})
+        self.assertIn(a.status_code, (200, 429))
+        # the page renders answers, questions, notes and names with textContent only (test_no_raw_html_sinks) and the
+        # browser smoke test checks that these strings show as text with no element created and no script run
+
     def test_number_and_unit_helper(self):
         node = shutil.which("node")
         if not node:

@@ -5,7 +5,7 @@ import { getJSON, enc } from "../api.js";
 import { h, clear, Card, DataTable, EmptyState, ErrorState, Skeleton, kv } from "../components.js";
 import { fmtNum, fmtQty, fmtPct } from "../format.js";
 import { coverageMatrix } from "./upload.js";
-import { loadNames, streamName, nodeName } from "../names.js";
+import { loadNames, streamName, nodeName, friendlyText } from "../names.js";
 
 // Baseline definitions as written in app/sim/validate.py (method descriptions, not data)
 const BASELINES = { b1: "Baseline 1: last calibration tonnes carried forward",
@@ -39,7 +39,7 @@ async function simPart(box, st) {
   clear(box).append(Card("Simulation: checked against held-out periods",
     kv([["Status", S.status], ["Split rule", S.split.rule], ["Calibration periods", (S.split.calibration || []).join(", ") || "none"],
         ["Validation periods", (S.split.validation || []).join(", ") || "none"], ["Note", S.note]]),
-    (S.reading || []).length ? h("div", { class: "note" }, S.reading.slice(0, 3).map(t => h("p", {}, t.replace(/\*\*/g, "")))) : null,
+    (S.reading || []).length ? h("div", { class: "note" }, S.reading.slice(0, 3).map(t => h("p", { title: t }, friendlyText(t.replace(/\*\*/g, "")).replace(/ \/ Use:(\w+)/g, " / $1")))) : null,
     h("p", {}, h("strong", {}, `${fmtNum(worse.length, 0)} of ${fmtNum(rows.length, 0)} model rows are worse than at least one baseline. `),
       "MAPE is the mean absolute percentage error on the validation periods; lower is better."),
     h("ul", { class: "muted" }, Object.values(BASELINES).map(t => h("li", {}, t))),

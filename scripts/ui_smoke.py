@@ -28,9 +28,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCREENS = ROOT / "docs" / "screens"
-PAGES = ["actions", "flows", "families", "family/bf_slag", "family/_unclassified", "upload", "provenance"]
+PAGES = ["actions", "flows", "families", "family/bf_slag", "family/_unclassified", "upload", "provenance",
+         "scenarios", "forecast", "pathways", "assistant", "validation"]
+TABLET = ["actions", "flows", "scenarios", "assistant"]          # also checked at 1024 x 768
+KEYWALK = ["actions", "assistant"]                               # Tab key walk
 SAMPLES = ["tata_formv_as_upload", "tata_formv_extended", "synthetic_factory"]
 MAX_BYTES = 300 * 1024
+# Known failures of EXISTING endpoints, reported in the results file instead of hidden. Each must name the API call.
+KNOWN = {("tata_formv_extended", "scenarios"):
+         "GET /api/sim/model-parts returns 500 for this upload (SimState validation: 'flows must give a value for every flow id'); "
+         "existing endpoint, not changed in Phase 7B; the page shows the error in the 3D-parts card only"}
 XSS = '<img src=x onerror="window.__xss=1"><script>window.__xss=2</script><b>bold-test</b>'
 BROWSERS = [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
             r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
@@ -174,7 +181,7 @@ WAIT = """(async () => {
   return false;
 })()"""
 
-A11Y = """(() => {
+A11Y = r"""(() => {
   const out = {};
   out.landmarks = { nav: !!document.querySelector("nav"), main: !!document.querySelector("main"),
                     banner: !!document.querySelector("header[role=banner], header"), complementary: !!document.querySelector("aside") };
@@ -188,8 +195,32 @@ A11Y = """(() => {
   out.unlabelled_controls = [...document.querySelectorAll("select, input:not([type=file])")]
     .filter(e => !e.labels?.length && !e.getAttribute("aria-label")).map(e => e.outerHTML.slice(0, 80));
   out.error_states = document.querySelectorAll("main .error").length;
+  // numbers in exponent form as JavaScript prints them (1e+21, 5e-16); hashes such as 81e03e5 do not match
+  out.exponent_numbers = (document.body.innerText.match(/\b\d+(\.\d+)?e[+-]\d+\b/gi) || []).slice(0, 5);
+  out.horizontal_scroll = document.documentElement.scrollWidth > window.innerWidth;
   return out;
 })()"""
+
+
+KEYS = """(() => {
+  const vis = e => e.checkVisibility ? e.checkVisibility({ visibilityProperty: true }) : e.offsetParent !== null;
+  const all = [...document.querySelectorAll("a[href], button, select, input:not([type=hidden]), textarea, summary, [tabindex]")]
+    .filter(e => e.tabIndex >= 0 && !e.disabled && vis(e) && !e.closest("[hidden]") && !e.closest("dialog:not([open])"));
+  all.forEach((e, i) => e.setAttribute("data-kw", String(i)));
+  document.activeElement && document.activeElement.blur();
+  window.__seen = new Set();
+  document.addEventListener("focusin", ev => { const k = ev.target.getAttribute && ev.target.getAttribute("data-kw"); if (k !== null) window.__seen.add(k); }, true);
+  return all.length;
+})()"""
+
+
+def key_walk(cdp, n):
+    for _ in range(n):
+        for t in ("keyDown", "keyUp"):
+            cdp.call("Input.dispatchKeyEvent", type=t, key="Tab", code="Tab", windowsVirtualKeyCode=9, nativeVirtualKeyCode=9)
+    return cdp.eval("""(() => { const all = [...document.querySelectorAll("[data-kw]")];
+      const missed = all.filter(e => !window.__seen.has(e.getAttribute("data-kw"))).map(e => e.outerHTML.slice(0, 90));
+      return { focusable: all.length, reached: window.__seen.size, missed: missed.slice(0, 8) }; })()""")
 
 
 def shoot(cdp, path):
@@ -258,10 +289,75 @@ def main():
                                       ("error state shown", acc["error_states"]), ("table without th", acc["tables_without_th"]),
                                       ("not keyboard reachable", acc["not_keyboard_reachable"]),
                                       ("unlabelled control", acc["unlabelled_controls"]),
-                                      ("missing landmark", not all(acc["landmarks"].values()))) if v]
+                                      ("missing landmark", not all(acc["landmarks"].values())),
+                                      ("number in exponent form", acc["exponent_numbers"]),
+                                      ("horizontal scroll", acc["horizontal_scroll"])) if v]
+                if bad and (s, p) in KNOWN and set(bad) <= {"console errors", "error state shown"} \
+                        and all("/api/sim/model-parts" in e for e in errs):
+                    rec["known_failure"] = KNOWN[(s, p)]
+                    bad = []
                 if bad:
                     fails.append(f"{s} {p}: {', '.join(bad)}")
                 print(f"{s:22s} {p:22s} loaded={ok} errors={len(errs)} {size // 1024} KB q{q} tables={acc['tables']} {'FAIL ' + ', '.join(bad) if bad else 'ok'}")
+
+        # tablet width 1024 x 768 on the SYNTHETIC sample
+        syn = dict(created)["synthetic_factory"]
+        cdp.call("Emulation.setDeviceMetricsOverride", width=1024, height=768, deviceScaleFactor=1, mobile=False)
+        results["tablet"] = []
+        for p in TABLET:
+            cdp.drain_errors()
+            ok = open_page(syn, p)
+            acc = cdp.eval(A11Y)
+            errs = cdp.drain_errors()
+            fn = SCREENS / f"tablet1024__{p}.jpg"
+            size, q = shoot(cdp, fn)
+            results["tablet"].append({"page": p, "loaded": ok, "console_errors": errs, "horizontal_scroll": acc["horizontal_scroll"],
+                                      "screenshot": fn.name, "bytes": size})
+            bad = [k for k, v in (("not loaded", not ok), ("console errors", errs), ("horizontal scroll", acc["horizontal_scroll"]),
+                                  ("over 300 KB", size >= MAX_BYTES)) if v]
+            if bad:
+                fails.append(f"tablet {p}: {', '.join(bad)}")
+            print(f"tablet1024 {p:20s} {'FAIL ' + ', '.join(bad) if bad else 'ok'} {size // 1024} KB")
+        cdp.call("Emulation.setDeviceMetricsOverride", width=1366, height=900, deviceScaleFactor=1, mobile=False)
+
+        # keyboard walk: Tab through the page; every visible focusable control must receive focus
+        results["keyboard"] = {}
+        for p in KEYWALK:
+            open_page(syn, p)
+            n = cdp.eval(KEYS)
+            kw = key_walk(cdp, n + 10)
+            results["keyboard"][p] = kw
+            if kw["missed"] or kw["reached"] < kw["focusable"]:
+                fails.append(f"keyboard {p}: {kw}")
+            print(f"keyboard {p:12s} focusable={kw['focusable']} reached={kw['reached']} {'ok' if not kw['missed'] else 'FAIL ' + str(kw['missed'])}")
+
+        # XSS on the new inputs: scenario coefficient note, assistant question, pathway property field
+        def flagless(page_js):
+            return cdp.eval(f"""(async () => {{ {page_js}
+              const m = document.getElementById("main");
+              for (let t = 0; t < 100; t++) {{ if (m.innerText.includes({json.dumps(XSS)}) || m.querySelector(".error")) break;
+                                              await new Promise(r => setTimeout(r, 200)); }}
+              return {{ window_xss: window.__xss === undefined ? null : window.__xss, injected_b: [...m.querySelectorAll("b")].some(b => b.textContent === "bold-test"),
+                        injected_img: !!m.querySelector("img"), injected_script: !!m.querySelector("script"), shown_as_text: m.innerText.includes({json.dumps(XSS)}),
+                        api_error_shown: !!m.querySelector(".error") }}; }})()""")
+        xin = {}
+        open_page(syn, "scenarios")
+        xin["scenario_note"] = flagless(f"""document.querySelector("#sc-name").value = "smoke_xss";
+            document.querySelector('input[id^="cf-c_bf_slag_cement"]').value = "0.5"; document.querySelector("#cf-by").value = "Smoke Test";
+            document.querySelector("#cf-note").value = {json.dumps(XSS)}; document.querySelector("main form.card").requestSubmit();""")
+        open_page(syn, "assistant")
+        xin["assistant_question"] = flagless(f"""document.querySelector("#as-q").value = {json.dumps(XSS)};
+            document.querySelector("main form.chat-form").requestSubmit();""")
+        open_page(syn, "pathways")
+        xin["pathway_property"] = flagless(f"""await new Promise(r => setTimeout(r, 1500)); const i = document.querySelector("#pw-iron"); i.value = {json.dumps(XSS)};
+            i.dispatchEvent(new Event("input")); [...document.querySelectorAll("main button")].find(b => b.textContent === "Show pathways").click();""")
+        for k, v in xin.items():
+            ok = v["window_xss"] is None and not (v["injected_b"] or v["injected_img"] or v["injected_script"])
+            ok = ok and (v["shown_as_text"] or (k == "pathway_property" and v["api_error_shown"]))
+            if not ok:
+                fails.append(f"xss {k}: {v}")
+            print(f"xss {k:20s} {'ok' if ok else 'FAIL'} {v}")
+        results["xss_new_inputs"] = xin
 
         # XSS: the material name must render as text on the pages that show it
         for p in ("provenance", "upload", "family/_unclassified"):

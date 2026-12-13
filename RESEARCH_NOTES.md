@@ -3651,6 +3651,24 @@ These rules were committed before any matching source was downloaded or any matc
 - **Lead status after this report:** Tata Steel is now also a CONFIRMED_PATHWAY for its own mill scale and gas cleaning sludge (internal sinter making), in addition to PROCESSING_PARTNER for its slag. The other 13 leads are unchanged.
 - **Files changed:** `scripts/matching_build.py`, `scripts/inventory_sources.py`, `data/sources_files.csv`, `data/sources_inventory.csv`, `data/matching/pathways.csv`, `material_pathway_rules.csv`, `pathway_visual_checks.csv`, `results/insights_tata_formv_extended.*`, `results/insights_synthetic_factory.*`, `RESEARCH_NOTES.md`.
 
+### Phase 7A — Platform dashboard for plant staff (`/platform`)
+
+#### [2026-12-13 15:39] 7A-1 — Design rules and page map, before any UI code
+- **What:** wrote `docs/DASHBOARD_DESIGN.md`. It covers:
+  - audience and question ("what should I look at today, why, and how sure are we");
+  - page map grouped by task (Today; Materials; Data; disabled "next release" items);
+  - content rules: every number from an API; units; no scientific notation; evidence badges with an UNCONFIRMED marker; honesty banners; "Data needed" cards; no savings or cost figures; untrusted text rendered as text;
+  - design language, components, the error-message table, and the library rule (vendored d3 and d3-sankey only).
+- **API gap found while mapping pages:** the existing APIs cannot list uploads, list catalogue families, or describe ambiguous units before a mapping is applied. Decision: add read-only helper endpoints under `/api/platform/` in a new module, with no change to any existing endpoint. They are:
+  - `GET /api/platform/uploads`;
+  - `POST /api/platform/samples/{name}` (reuses `save_upload` and `apply_upload_mapping` with the suggested mapping);
+  - `GET /api/platform/uploads/{id}`;
+  - `GET /api/platform/catalogue` (couplings text in the same form as `app/sim/scenarios.py`: "effect: {direction} {affects}, not quantified");
+  - `GET /api/platform/units`.
+- **SYNTHETIC rule:** an upload is SYNTHETIC when any fact's `source_doc` or `note` contains "SYNTHETIC".
+- **Response shapes** were read from a TestClient run on two samples (uploads deleted afterwards).
+- **Files:** `docs/DASHBOARD_DESIGN.md` (new), `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

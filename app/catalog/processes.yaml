@@ -32,7 +32,7 @@ processes:
     reuse_routes:
       - {id: bf_slag_granulation, name: Granulation for cement, destination: cement plant (external), basis: ASSUMED, source: null,
          viz: {x: 30, y: 72, z: 0, model_part: slag_granulation_unit}}
-      - {id: bf_slag_aggregate, name: Air-cooled slag as aggregate (roads, construction), destination: external buyer, basis: ASSUMED, source: null,
+      - {id: bf_slag_aggregate, name: "Air-cooled slag as aggregate (roads, construction)", destination: external buyer, basis: ASSUMED, source: null,
          viz: {x: 30, y: 86, z: 0, model_part: slag_yard}}
     bands:
       range: [300, 540]

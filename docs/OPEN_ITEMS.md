@@ -56,9 +56,7 @@ exact context of each.
   Not fixed, because it would change an endpoint in the regression snapshot.
 - **The meaning of 00:00 in the UCI data:** the next day's midnight or the same day's start? The walk-forward sensitivity shows
   a 1.0 % difference in mean MAE and the same model ranking. The UCI documentation still needs checking.
-- **Catalogue route name cut by a comma:** "Air-cooled slag as aggregate (roads, construction)" loads as "… (roads",
-  because of an unquoted comma in a YAML flow mapping in `app/catalog/processes.yaml`. Not fixed: earlier rules forbade
-  editing the catalogue's route entries.
+- ~~**Catalogue route name cut by a comma**~~: fixed 2026-12-13 (string quoted in `app/catalog/processes.yaml`; parts manifest regenerated).
 - **Fresh install:** checked in Phase 8F. The knowledge graph and the walk-forward numbers reproduce exactly. A retrained
   energy model has identical metrics but different pickle bytes, so the tests use `CIRCULOOP_RETRAINED_MODEL=1` on a
   fresh checkout (README "First run"). To make the model file byte-reproducible, or to share the original file with the

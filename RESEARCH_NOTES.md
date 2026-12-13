@@ -4213,6 +4213,19 @@ These rules were committed before any matching source was downloaded or any matc
   - nothing pushed or merged.
 - **Files:** `docs/OPEN_ITEMS.md`, `docs/FINAL_STATE.md`, `docs/screens/*`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-13 18:56] Fix: catalogue route name cut by an unquoted comma (`docs/OPEN_ITEMS.md`, engineering)
+- **Problem:** in `app/catalog/processes.yaml` (line 35, family `bf_slag`, route `bf_slag_aggregate`), `name: Air-cooled slag as aggregate (roads, construction)` sat unquoted inside a YAML flow mapping. The comma ended the value, so the name loaded as "Air-cooled slag as aggregate (roads". YAML also created a stray key `construction)` with no value.
+- **Fix:** quoted the string only: `name: "Air-cooled slag as aggregate (roads, construction)"`. No other value changed: a comparison of the parsed catalogue against HEAD shows exactly one changed leaf (this name), and the stray key is gone.
+- **Derived file regenerated:** `app/static/twin/models/parts_manifest.json`, written from the catalogue by `sim.state.write_parts_manifest()`; `tests/test_sim.py` requires it to equal the catalogue. Its diff is the same one-line name change.
+- **Checks:**
+  - catalogue tests (`test_catalog`, `test_family_aliases`): 10, OK;
+  - **all tests: Ran 122, OK (skipped=1)**;
+  - regression (`reg_p8b`): **23 / 23 identical**; `/api/sim/state` fixture byte-identical;
+  - `/api/platform/catalogue` now serves "Air-cooled slag as aggregate (roads, construction)";
+  - `results/` unchanged; `uploads/` empty.
+- **Not regenerated:** the dashboard screenshots in `docs/screens/` that show the old truncated name in the forecast series list. They will update on the next smoke run.
+- **Files:** `app/catalog/processes.yaml`, `app/static/twin/models/parts_manifest.json`, `docs/OPEN_ITEMS.md` (item marked fixed), `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

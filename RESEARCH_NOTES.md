@@ -3905,6 +3905,23 @@ These rules were committed before any matching source was downloaded or any matc
 - **Check** (browser pane, 1024×768, SYNTHETIC sample): no error states, 14 SHAP bar rows, no scientific notation, no horizontal scroll.
 - **Files:** `app/platform_api.py`, `app/static/platform/js/pages/forecast.js`, `platform.css`, `docs/DASHBOARD_DESIGN.md`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-13 16:41] 7B-4 — Pathways
+- **Page** (`pages/pathways.js`): the banner "Pathways concern this kind of material, not this plant's. No company is shown as a buyer." Then:
+  - **Stream choice:** families with data (coverage) or names as printed (network stream nodes).
+  - **Optional properties** (iron %, free lime %, quantity t, latitude, longitude) with the note that empty stays unknown and nothing is looked up.
+  - **Results** from `GET /api/matching/{id}`: one card per evidence class (confirmed pathway, processing partner, potential recipient) with a one-line plain meaning, companies alphabetical within each. Each pathway has its four criteria as MET / NOT MET / UNKNOWN (text labels plus colour) with the engine's reasons.
+  - **Evidence drawer:**
+    - the ≤ 25-word quote, and the record's `context_quote` taken from `/api/matching/sources` (the matching endpoint is unchanged);
+    - document, URL (opens in a new tab with `noopener`), PDF and printed page, retrieval date, SHA-256 of the file read;
+    - "team visual check pending", evidence class, the record's note and the engine's explanation.
+  - UNVERIFIED_LEAD companies appear names only, in a collapsed "Names we could not confirm (N)".
+  - No scores, rankings, prices or buyer wording; the API's own disclaimer and note are shown.
+- **Check** (browser pane, 1024×768, SYNTHETIC sample, stream "Blast furnace slag"):
+  - with iron = `<img src=x onerror=…>` the API answered 400 "iron must be a number", shown as a plain message; no script ran;
+  - with iron = 56: 12 pathway cards in 3 classes and 6 names in the collapsed section; the drawer shows both quotes and the pending visual check;
+  - no error state, no horizontal scroll.
+- **Files:** `app/static/platform/js/pages/pathways.js`, `platform.css`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

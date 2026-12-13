@@ -3922,6 +3922,23 @@ These rules were committed before any matching source was downloaded or any matc
   - no error state, no horizontal scroll.
 - **Files:** `app/static/platform/js/pages/pathways.js`, `platform.css`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-13 16:43] 7B-5 — Assistant page and dock
+- **Page and dock** (`pages/assistant.js`; dock mounted once at start-up, fixed bottom right, opens a small chat panel on every page):
+  - one session id per browser tab, made with `crypto.getRandomValues` and kept in `sessionStorage`;
+  - **answers** rendered with `textContent` only (`white-space: pre-wrap`), with a mode badge, "numbers verified" / NOT VERIFIED from the API's `verified`, and the remaining model calls (session and day) from the API's `budget`;
+  - **withheld answers:** when the answer starts with "verified summary (assistant answer withheld)", a plain notice explains that the assistant's own wording was withheld;
+  - **citations** are "Source 1, 2, …" buttons. A `lineage:<flow>` citation opens the lineage drawer; any other result id opens a drawer with the call (tool, role, arguments, result id) and a link to the page that shows the same data;
+  - **"How I got this"** lists role, tool, result id and time per step;
+  - **proposals** are cards with the payload and a Confirm button. The confirm dialog requires a name and calls `POST /api/assistant/proposals/{id}/confirm` with `by`.
+  - **Example questions:** the first 10 of kind "answerable" from `scripts/assistant_eval_questions.json`, via the new read-only `GET /api/platform/eval-questions` (id, kind and text only).
+- **Check** (browser pane, 1024×768, offline mode, SYNTHETIC sample):
+  - 10 example buttons;
+  - a question containing `<img src=x onerror=…><b>bold</b>` was answered, and no `<b>` element appeared in the log; script not run;
+  - the second question returned the withheld-answer summary and the notice showed;
+  - 3 citations; the first opened the call drawer; the dock opened; no error states.
+- **UNVERIFIED:** no proposal was produced in offline mode for the questions tried, so the proposal card and confirm dialog were not exercised end to end in the browser. The endpoint itself is covered by the existing assistant tests.
+- **Files:** `app/static/platform/js/pages/assistant.js`, `js/app.js` (mount the dock), `platform.css`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

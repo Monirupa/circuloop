@@ -134,6 +134,7 @@ async function render() {
 
 async function boot() {
   st.onUploaded = onUploaded;
+  mountDock(st);
   document.querySelector(".drawer-close").addEventListener("click", closeDrawer);
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
   window.addEventListener("hashchange", () => { closeDrawer(); render().then(() => document.getElementById("main").focus()); });

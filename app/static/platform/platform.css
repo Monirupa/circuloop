@@ -159,3 +159,16 @@ figure.bars { margin: var(--s1) 0; }
 blockquote.quote { margin: 0 0 var(--s1); padding: var(--s1) var(--s2); border-left: 4px solid var(--accent); background: var(--slate-100); }
 .filters input { font: inherit; padding: 4px; width: 120px; }
 code { overflow-wrap: anywhere; font-size: 12px; }
+/* 7B-5 */
+.chat-form label { display: block; font-weight: 600; margin-top: var(--s1); }
+.chat-form textarea { width: 100%; font: inherit; padding: 6px; }
+.chat-log .question { margin: var(--s2) 0 4px; }
+.answer-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.payload { background: var(--slate-100); padding: var(--s1); overflow-x: auto; font-size: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.dock-btn { position: fixed; right: var(--s3); bottom: var(--s3); z-index: 30; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+.dock-panel { position: fixed; right: var(--s3); bottom: 72px; width: min(420px, 92vw); max-height: 70vh; overflow-y: auto; z-index: 31;
+  background: var(--card); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.18); padding: var(--s2); }
+.dock-panel[hidden] { display: none; }
+.dock-head { display: flex; justify-content: space-between; align-items: center; }
+main { padding-bottom: 80px; }

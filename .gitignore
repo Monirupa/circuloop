@@ -12,3 +12,9 @@ data/sources/
 models/walkforward/
 # long document passages (regenerable with scripts/matching_build.py); only short quotes are committed
 data/matching/candidate_passages.csv
+
+# Phase 8E: secrets and returned team files never go to git
+.env
+*.env
+docs/verification/returned/
+# uploads/ (above) also covers scenario notes, insight status, the insight cache and the assistant's logs (uploads/_assistant/)

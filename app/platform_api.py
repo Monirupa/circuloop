@@ -244,3 +244,10 @@ def series_history(upload_id: str, series: str = None):
     return {"upload_id": upload_id, "series": series, "kind": v["kind"], "unit": v["unit"], "version_set": v["version_set"],
             "points": [{"period": p, "value": float(x)} for p, x in v["points"]],
             "source": "app/forecast/generic.py _series (the forecast's own input)"}
+
+
+@router.get("/api/platform/health")
+def platform_health():
+    """Status, version and mode for deployment checks; no secrets and no paths (GET /api/health is unchanged)."""
+    import hosting
+    return hosting.health_info()

@@ -1,7 +1,18 @@
-# Optional: deploy on Render later. Needs data/raw/Steel_industry_data.csv and models/energy_model.joblib committed.
+# Render deployment (see docs/DEPLOY.md). Render sets RENDER=true, so the app runs in hosted mode:
+# uploads are off unless CIRCULOOP_ALLOW_UPLOAD=1; only the committed samples are loaded; the assistant is offline
+# unless BOTH ANTHROPIC_API_KEY and CIRCULOOP_CHAT_ACCESS_CODE are set in the Render dashboard (never in this file).
+# Needs data/raw/Steel_industry_data.csv and models/energy_model.joblib (see README "First run").
 services:
   - type: web
     name: circuloop
     runtime: python
     buildCommand: pip install -r requirements.txt && python app/kg_build.py
     startCommand: uvicorn main:app --app-dir app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/platform/health
+    envVars:
+      - key: CIRCULOOP_ALLOW_UPLOAD
+        value: "0"
+      - key: ANTHROPIC_API_KEY
+        sync: false          # set in the dashboard only if you accept the cost; leave unset for offline
+      - key: CIRCULOOP_CHAT_ACCESS_CODE
+        sync: false          # required for any live assistant answer to remote users

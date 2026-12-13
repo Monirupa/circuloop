@@ -4149,6 +4149,28 @@ These rules were committed before any matching source was downloaded or any matc
 - **Check:** every file in `results/` is unchanged since 8C (SHA-256 list compared).
 - **Files:** `scripts/build_paper_tables.py`, `docs/paper/**`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-13 18:13] 8E — Deployment safety
+- **Hosted mode** (`app/hosting.py`; `app/main.py` +2 lines, an import and a middleware). Hosted = `RENDER` is present or `CIRCULOOP_HOSTED=1`. When hosted:
+  - `POST /api/upload` and `/mapping` return **403** unless `CIRCULOOP_ALLOW_UPLOAD=1`;
+  - with uploads allowed: more than 5 MB returns **413**; the type check (CSV / XLSX) is still done by `app/ingest/store.py`; more than 10 uploads per client address per hour returns **429**; upload folders older than 24 hours are deleted on every upload or sample request;
+  - committed samples can always be loaded.
+  - **Assistant:** stays offline for remote users unless both `ANTHROPIC_API_KEY` and `CIRCULOOP_CHAT_ACCESS_CODE` are set. This was already enforced by `app/assistant/routes.py`; it is documented and shown in the health output.
+  - **Local behaviour is unchanged** (no variable set means not hosted).
+- **Health:** `/api/health` **already existed** and is part of the 23/23 regression snapshot (`{"status","test_rows"}`). Adding fields would break the snapshot, so it is left byte-identical. The requested status / version / mode are served by the new **`GET /api/platform/health`**: status, version (Render commit or `git rev-parse --short HEAD`), mode, uploads, and assistant mode. No secret and no path (tested). `render.yaml` uses it as the health check.
+- **Secrets scan** (`scripts/scan_secrets.py`): regexes for Anthropic, OpenAI-style, AWS, GitHub, Google and Slack keys, private-key blocks and assigned secrets, over every added line of the **119 commits** on this branch (`git log -p HEAD`) and all tracked text files.
+  - **Result: no key-like strings found.**
+  - Only the two test canaries appear (`sk-ant-CANARY-0000-do-not-use`, `sk-ant-CANARY-1111-test-only`), which are allowed.
+  - The test plants its fake keys by building them at run time, so the test file itself stays clean.
+- **`.gitignore`:**
+  - already covered: `uploads/` (scenario notes, insight status, insight cache, assistant logs and sessions), `data/sources/`, `models/*.joblib`, `models/walkforward/`, `data/raw/*.csv`, `data/kg.json`;
+  - added: `.env`, `*.env`, `docs/verification/returned/` (returned checker files with names; only the imported confirmations file is committed).
+  - **Tracked files reviewed** (`git ls-files` outside code folders): public-filing extracts, samples, matching data, the empty confirmations file, `.vscode/launch.json` (no secrets or paths). Nothing private is tracked.
+- **`docs/DEPLOY.md`:** Render steps, a table of variables (what to set and what never to set), what the public deployment contains, credit protection, and the checks to run before each deploy. `render.yaml` now documents hosted mode and declares the two secret variables with `sync: false` (set in the dashboard only).
+- **Tests** (`tests/test_deploy.py`, 6): local unchanged; hosted uploads disabled (403), samples allowed, `RENDER` alone means hosted; size (413) / type (400) / rate limits (429 on the 11th); cleanup deletes only uploads older than 24 hours; health reveals no secret or path; the scanner finds planted keys, classifies canaries, and passes on the repository. All OK.
+- **Files:**
+  - new: `app/hosting.py`, `scripts/scan_secrets.py`, `tests/test_deploy.py`, `docs/DEPLOY.md`;
+  - changed: `app/main.py`, `app/platform_api.py`, `render.yaml`, `.gitignore`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

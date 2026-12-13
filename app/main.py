@@ -63,6 +63,8 @@ app.include_router(assistant_router)
 app.include_router(matching_router)
 app.include_router(platform_router)
 app.middleware("http")(platform_no_cache)   # dashboard files only: revalidate on every load
+import hosting  # noqa: E402  (Phase 8E: hosted-deployment upload guard; no effect when run locally)
+app.middleware("http")(hosting.guard)
 
 # ------------------------------------------------------------------ startup
 d = load()

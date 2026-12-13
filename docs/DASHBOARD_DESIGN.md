@@ -28,15 +28,16 @@ assistant mode badge (`GET /api/assistant/status` → `mode`).
 ### New read-only helper endpoints (added; no existing endpoint changes)
 
 The existing APIs have no way to list uploads, list the catalogue's families or describe ambiguous units before a
-mapping is applied. The dashboard needs these, so four small endpoints are added in `app/platform_api.py`:
+mapping is applied, and the network and lineage responses carry no fact notes. The dashboard needs these, so six small endpoints are added in `app/platform_api.py`:
 
 | Endpoint | Returns | Source |
 |---|---|---|
 | `GET /api/platform/uploads` | uploads on disk (id, file name, time, mapped or not, SYNTHETIC flag) and the sample names | `uploads/*/meta.json`, `data/samples/*.csv` |
 | `POST /api/platform/samples/{name}` | a new upload made from a sample with its suggested mapping applied | existing `save_upload` + `apply_upload_mapping` |
 | `GET /api/platform/uploads/{id}` | stored meta, suggested mapping and quality report | `uploads/<id>/` |
+| `GET /api/platform/uploads/{id}/facts` | canonical facts with `fact_id` (r1, r2, … as the network numbers them) and notes, so the drawer can show printed page and printed text | `uploads/<id>/canonical.csv` |
 | `GET /api/platform/catalogue` | families (id, name, fields needed, reuse routes with basis) and declared couplings with the text "effect: {direction} {affects}, not quantified" when the coefficient is null, as `app/sim/scenarios.py` states it | `app/catalog/processes.yaml` |
-| `GET /api/platform/units` | the ambiguous-unit messages and the short-ton statement | `app/ingest/schema.py`, `app/ingest/quality.py` (`SHORT_TON_T`) |
+| `GET /api/platform/units` | the ambiguous-unit messages, the canonical units and the short-ton statement | `app/ingest/schema.py`, `app/ingest/quality.py` (`SHORT_TON_T`) |
 
 SYNTHETIC flag rule: an upload is SYNTHETIC when any fact's `source_doc` or `note` contains the word "SYNTHETIC".
 
@@ -95,7 +96,12 @@ weakest basis on the path.
 
 Only vendored files under `app/static/vendor/`, recorded in `docs/VENDOR.md` with version, licence and SHA-256.
 No CDN at runtime; the dashboard works offline. Allowed: d3 and d3-sankey. Everything else is plain JavaScript
-modules with no build step.
+modules with no build step. Decision (7A-2): nothing is vendored; the Sankey layout is a small plain-JS module
+(`js/sankey.js`), so no third-party download was needed.
+
+"Data needed" rule: a family is drawn as "data needed" (hatched box, Data needed card) only when it has no data in
+any period. The coverage API's `data_needed` flag is true for every family that is not complete; families that are
+partial show their coverage and a "Missing fields" list instead.
 
 ## 7. Out of scope in this release
 

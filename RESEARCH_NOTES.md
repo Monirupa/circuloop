@@ -3669,6 +3669,97 @@ These rules were committed before any matching source was downloaded or any matc
 - **Response shapes** were read from a TestClient run on two samples (uploads deleted afterwards).
 - **Files:** `docs/DASHBOARD_DESIGN.md` (new), `RESEARCH_NOTES.md`.
 
+#### [2026-12-13 15:59] 7A-2 to 7A-7 — Shell, pages, tests, browser smoke test, regression
+- **Deviation from "one sub-step at a time":** 7A-2 to 7A-6 were built in one pass and are committed together with 7A-7 in one commit, not one commit each. 7A-1 was committed on its own before any UI code (`c22c984`).
+- **7A-2 Shell and design system**
+  - `/platform` route: 4 lines in `app/main.py` (one import, one `include_router`, one 3-line route function).
+  - Old dashboard: a "Platform" link added in `app/static/app.js` only. `app/static/index.html` and `style.css` are unchanged (SHA-256 `aaf69ac3…`, `08cf4bdf…`; checked by a test).
+  - Static files in `app/static/platform/`: `index.html`, `platform.css` and JS modules: `api.js`, `format.js`, `components.js`, `provenance.js`, `sankey.js`, `app.js`, and `pages/actions.js`, `flows.js`, `families.js`, `upload.js`.
+  - Components: Badge (basis + UNCONFIRMED), SeverityPill, Card, DataTable (sortable header buttons with `aria-sort`), Drawer (Escape closes, focus returns), Banner, EmptyState, Skeleton, ErrorState (404 / 409 / 400 / 422 / 429 mapped to plain messages and a next action), and a name dialog.
+  - **Helper endpoints** (`app/platform_api.py`, read-only except loading a sample):
+    - `GET /api/platform/uploads`, `POST /api/platform/samples/{name}`, `GET /api/platform/uploads/{id}`;
+    - `GET /api/platform/uploads/{id}/facts`, added after finding that the network and lineage responses carry no fact notes, so printed page and printed text could not be shown otherwise;
+    - `GET /api/platform/catalogue` and `GET /api/platform/units`.
+
+    No existing endpoint changed.
+  - **Libraries:** none vendored. The Sankey layout is plain JS (`js/sankey.js`), so no download was needed. Recorded in `docs/VENDOR.md`.
+  - **Contrast:** computed with the WCAG 2 formula for 18 text/background pairs; all ≥ 4.5:1 (lowest 6.29:1, muted text on the page background). A CSS comment first claimed this before it was computed; it was computed and the comment corrected before commit.
+- **7A-3 Upload and quality:**
+  - drag-and-drop or file chooser;
+  - editable suggested mapping (column select or constant per field) and a preview;
+  - **unit override:** offered when a rejection message says "ambiguous". The dialog takes the printed unit, the target unit (from `CANONICAL_UNITS` via the API) and a reason, requires the person's name, and shows the short-ton statement built from `SHORT_TON_T` ("… roughly 10 percent").
+  - quality report (accepted, rejected and assumed counts; basis counts with badges; findings by validator with reasons);
+  - unmatched and unclassified names;
+  - coverage matrix with text labels (complete / partial / none / data needed) plus colour.
+- **7A-4 Today (Actions):**
+  - insight cards with severity, family, period, audience, rule, statement, evidence badges and fact buttons;
+  - a severity-capped note when `severity_before_cap` differs;
+  - grouped insights (evidence from more than one source document) list every source;
+  - open / acknowledged / dismissed controls that ask for a name (`POST …/status`);
+  - filters: family, severity and audience go to the API; status filters client-side; period comes from the top bar;
+  - a "Why?" drawer from the why endpoint.
+- **7A-5 Flows:**
+  - one period and one unit per diagram (default unit: the one with the most flows);
+  - link colour by basis; ASSUMED links also get a dashed centre line and an "ASSUMED" text label;
+  - families with no data in any period drawn as hatched boxes labelled "data needed";
+  - links are focusable (Tab, then Enter) and open the Provenance drawer;
+  - a table view of the same data.
+- **7A-6 Process family pages:**
+  - one page per catalogue family, from `GET /api/platform/catalogue`, plus an Unclassified page;
+  - coverage by period;
+  - stream balance with Reading A and Reading B side by side, the verdict, or "no verdict" / the engine's `verdict_note`, plus the reading source and interpretation code;
+  - process balance;
+  - lineage buttons per fact, the family's insights, reuse routes with basis, and a "Missing fields" list;
+  - declared couplings with the text "effect: {direction} {affects}, not quantified", built in the same form as `app/sim/scenarios.py`.
+- **Problems found in the browser and fixed:**
+  1. A favicon 404 on first load counted as a console error; fixed with an inline empty icon.
+  2. Flows defaulted to the alphabetically first unit (GJ); it now uses the unit with the most flows.
+  3. Dashed ASSUMED bands looked like barcodes; replaced by a dashed centre line.
+  4. **Families with partial data were drawn as "data needed":** the coverage API's `data_needed` is true for every family that is not complete. The dashboard now treats a family as "data needed" only when it has no data in any period; partial families show coverage and missing fields.
+  5. The Sankey SVG overflowed the page, which garbled the headless screenshot; the SVG now scales to its container.
+- **7A-7 Tests and checks:**
+  - **`tests/test_platform_ui.py` (8 tests):**
+    - `/platform` and every asset load, following module imports;
+    - no external URL in any HTML / JS / CSS file (the SVG namespace string is allowed: an identifier, never fetched);
+    - every `/api/...` path in the JS matches a route in the OpenAPI schema;
+    - no `innerHTML` / `outerHTML` / `insertAdjacentHTML` / `document.write` / `eval(` in the JS;
+    - a material name `<script>alert("x")</script><b>bold</b> slag` is stored and returned unchanged as data;
+    - helper endpoints (404s, SYNTHETIC flag, coupling text, short-ton statement);
+    - old `index.html` and `style.css` hashes unchanged;
+    - `node tests/format.test.mjs` (27 formatting cases: separators, no exponent notation, units, intervals, escaping, note parsing).
+  - **`scripts/ui_smoke.py`** drives headless Microsoft Edge over the DevTools protocol, using a small stdlib WebSocket client because `websockets` is not installed. The browser pane in the desktop app was too small for readable screenshots, so this script took them. For each of the 3 samples it opens 7 pages, giving 21 page runs:
+    - all loaded, **0 console errors**, 0 error states;
+    - every table has header cells;
+    - no control with a negative tabindex; every select or input is labelled;
+    - landmarks (nav, main, header, aside) present;
+    - screenshots 72–144 KB (all below 300 KB, JPEG quality 75).
+
+    An uploaded file whose material name is `<img src=x onerror=…><script>…</script><b>bold-test</b>` renders as text on Provenance, Upload and Unclassified: no script ran (`window.__xss` unset), and no injected `<script>`, `<b>` or `<img>` element was found. Results are in `docs/screens/ui_smoke_results.json`. The uploads it creates are deleted.
+  - **All tests:** `venv\Scripts\python.exe -m unittest discover -s tests` → **Ran 104 tests, OK (skipped=1: the live assistant test)**.
+  - **Regression** (`reg_p7a`): **23 / 23 identical**; `/api/sim/state` fixture byte-identical.
+  - **Unchanged:** `data/kg.json` `e5a2a3cf…`, model `cf45e8d1…`, `consistency.py` `d740ec32…`, `prep.py` `927f2ff4…`, `chat.py` `7384e6a3…`. `uploads/` empty.
+- **Files added:**
+  - `app/platform_api.py`;
+  - `app/static/platform/` (12 files);
+  - `tests/test_platform_ui.py`, `tests/format.test.mjs`;
+  - `scripts/ui_smoke.py`;
+  - `docs/VENDOR.md`;
+  - `docs/screens/` (22 JPEG files and `ui_smoke_results.json`).
+- **Files changed:** `app/main.py` (+7 lines), `app/static/app.js` (Platform link), `docs/DASHBOARD_DESIGN.md`, `docs/ARCHITECTURE.md`, `RESEARCH_NOTES.md`.
+- **UNVERIFIED:**
+  - keyboard reachability is a static check (tabindex and labels), not a full Tab walk;
+  - screen-reader behaviour not tested;
+  - tablet width (768 px) not screenshot-tested; only 1366 × 900;
+  - no usability test with plant staff;
+  - the "severity capped" note states the engine's cap rule (evidence not team-confirmed) and does not read a per-insight reason, because the API gives none.
+- **Limitations:**
+  - the coverage, balance and insight APIs are called separately per page, with no client cache except the catalogue and fact notes;
+  - the Sankey layout is simple (longest-path columns, no crossing minimisation), so dense uploads can overlap labels;
+  - the period selector filters each page's own rows; the Flows page always draws one period (the latest when "All periods" is chosen);
+  - loading a sample creates a new upload each time;
+  - the unit-override dialog appears only when a rejection message contains "ambiguous";
+  - the screenshots show values from the public Tata Form V filings (attributed) and the SYNTHETIC sample; no private plant data.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

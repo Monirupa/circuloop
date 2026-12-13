@@ -1,0 +1,517 @@
+{
+ "browser": "msedge.exe",
+ "pages": [
+  {
+   "sample": "tata_formv_as_upload",
+   "page": "actions",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "tata_formv_as_upload__actions.jpg",
+   "bytes": 129495,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 0,
+    "tables_without_th": 0,
+    "interactive": 194,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0
+   }
+  },
+  {
+   "sample": "tata_formv_as_upload",
+   "page": "flows",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "tata_formv_as_upload__flows.jpg",
+   "bytes": 95952,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 0,
+    "tables_without_th": 0,
+    "interactive": 22,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0
+   }
+  },
+  {
+   "sample": "tata_formv_as_upload",
+   "page": "families",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "tata_formv_as_upload__families.jpg",
+   "bytes": 126070,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 0,
+    "tables_without_th": 0,
+    "interactive": 20,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0
+   }
+  },
+  {
+   "sample": "tata_formv_as_upload",
+   "page": "family/bf_slag",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "tata_formv_as_upload__family_bf_slag.jpg",
+   "bytes": 123497,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 5,
+    "tables_without_th": 0,
+    "interactive": 87,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0
+   }
+  },
+  {
+   "sample": "tata_formv_as_upload",
+   "page": "family/_unclassified",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "tata_formv_as_upload__family__unclassified.jpg",
+   "bytes": 73919,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 1,
+    "tables_without_th": 0,
+    "interactive": 13,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0
+   }
+  },
+  {
+   "sample": "tata_formv_as_upload",
+   "page": "upload",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "tata_formv_as_upload__upload.jpg",
+   "bytes": 94772,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 4,
+    "tables_without_th": 0,
+    "interactive": 28,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0
+   }
+  },
+  {
+   "sample": "tata_formv_as_upload",
+   "page": "provenance",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "tata_formv_as_upload__provenance.jpg",
+   "bytes": 132545,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 1,
+    "tables_without_th": 0,
+    "interactive": 123,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0
+   }
+  },
+  {
+   "sample": "tata_formv_extended",
+   "page": "actions",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "tata_formv_extended__actions.jpg",
+   "bytes": 130533,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 0,
+    "tables_without_th": 0,
+    "interactive": 238,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0
+   }
+  },
+  {
+   "sample": "tata_formv_extended",
+   "page": "flows",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "tata_formv_extended__flows.jpg",
+   "bytes": 88637,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 0,
+    "tables_without_th": 0,
+    "interactive": 19,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0
+   }
+  },
+  {
+   "sample": "tata_formv_extended",
+   "page": "families",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "tata_formv_extended__families.jpg",
+   "bytes": 123142,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 0,
+    "tables_without_th": 0,
+    "interactive": 20,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0
+   }
+  },
+  {
+   "sample": "tata_formv_extended",
+   "page": "family/bf_slag",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "tata_formv_extended__family_bf_slag.jpg",
+   "bytes": 112144,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 4,
+    "tables_without_th": 0,
+    "interactive": 37,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0
+   }
+  },
+  {
+   "sample": "tata_formv_extended",
+   "page": "family/_unclassified",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "tata_formv_extended__family__unclassified.jpg",
+   "bytes": 99716,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 1,
+    "tables_without_th": 0,
+    "interactive": 21,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0
+   }
+  },
+  {
+   "sample": "tata_formv_extended",
+   "page": "upload",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "tata_formv_extended__upload.jpg",
+   "bytes": 94439,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 4,
+    "tables_without_th": 0,
+    "interactive": 29,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0
+   }
+  },
+  {
+   "sample": "tata_formv_extended",
+   "page": "provenance",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "tata_formv_extended__provenance.jpg",
+   "bytes": 133657,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 1,
+    "tables_without_th": 0,
+    "interactive": 208,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0
+   }
+  },
+  {
+   "sample": "synthetic_factory",
+   "page": "actions",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "synthetic_factory__actions.jpg",
+   "bytes": 137390,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 0,
+    "tables_without_th": 0,
+    "interactive": 101,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0
+   }
+  },
+  {
+   "sample": "synthetic_factory",
+   "page": "flows",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "synthetic_factory__flows.jpg",
+   "bytes": 106646,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 0,
+    "tables_without_th": 0,
+    "interactive": 39,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0
+   }
+  },
+  {
+   "sample": "synthetic_factory",
+   "page": "families",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "synthetic_factory__families.jpg",
+   "bytes": 129270,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 0,
+    "tables_without_th": 0,
+    "interactive": 20,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0
+   }
+  },
+  {
+   "sample": "synthetic_factory",
+   "page": "family/bf_slag",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "synthetic_factory__family_bf_slag.jpg",
+   "bytes": 131139,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 5,
+    "tables_without_th": 0,
+    "interactive": 77,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0
+   }
+  },
+  {
+   "sample": "synthetic_factory",
+   "page": "family/_unclassified",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "synthetic_factory__family__unclassified.jpg",
+   "bytes": 86598,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 1,
+    "tables_without_th": 0,
+    "interactive": 15,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0
+   }
+  },
+  {
+   "sample": "synthetic_factory",
+   "page": "upload",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "synthetic_factory__upload.jpg",
+   "bytes": 103741,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 4,
+    "tables_without_th": 0,
+    "interactive": 28,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0
+   }
+  },
+  {
+   "sample": "synthetic_factory",
+   "page": "provenance",
+   "loaded": true,
+   "console_errors": [],
+   "screenshot": "synthetic_factory__provenance.jpg",
+   "bytes": 141510,
+   "jpeg_quality": 75,
+   "a11y": {
+    "landmarks": {
+     "nav": true,
+     "main": true,
+     "banner": true,
+     "complementary": true
+    },
+    "tables": 1,
+    "tables_without_th": 0,
+    "interactive": 223,
+    "not_keyboard_reachable": [],
+    "unlabelled_controls": [],
+    "error_states": 0
+   }
+  }
+ ],
+ "xss": {
+  "provenance": {
+   "shown_as_text": true,
+   "window_xss": null,
+   "injected_script": false,
+   "injected_b": false,
+   "injected_img": false,
+   "console_errors": []
+  },
+  "screenshot": "xss_test__provenance.jpg",
+  "upload": {
+   "shown_as_text": true,
+   "window_xss": null,
+   "injected_script": false,
+   "injected_b": false,
+   "injected_img": false,
+   "console_errors": []
+  },
+  "family/_unclassified": {
+   "shown_as_text": true,
+   "window_xss": null,
+   "injected_script": false,
+   "injected_b": false,
+   "injected_img": false,
+   "console_errors": []
+  }
+ },
+ "base": "http://127.0.0.1:8004",
+ "failures": []
+}

@@ -130,6 +130,12 @@ Intended use only; papers named here are design references whose full text the t
   are verified against the cited page text by `scripts/verify_pathway_quotes.py` and await the team's visual check.
   Feeds insight rule R13 and the assistant's read-only `get_pathways` tool.
 
+- **Platform dashboard** (`/platform`, `app/static/platform/`; helper endpoints in `app/platform_api.py`): a
+  plain-JavaScript dashboard for plant staff built on the platform APIs only (Actions, Flows, Process families,
+  Upload and quality, Provenance; later pages shown as "next release"). Every figure carries a basis badge and an
+  UNCONFIRMED marker when not team-confirmed; SYNTHETIC uploads show a banner on every page; text from uploads is
+  rendered as text. Design rules in `docs/DASHBOARD_DESIGN.md`; browser smoke test `scripts/ui_smoke.py`.
+
 ## Relation to the existing single-plant app
 
 The existing dashboard (Form V slag records, UCI energy data) keeps running unchanged while the platform is built.

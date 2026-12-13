@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CircuLoop platform</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/platform/platform.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="advisory" role="note">Advisory decision support. Not connected to plant control.</div>
+  <div class="shell">
+    <nav class="side" id="side" aria-label="Main navigation"></nav>
+    <div class="body">
+      <header class="top" id="top" role="banner"></header>
+      <div id="synthetic-slot"></div>
+      <main id="main" tabindex="-1"></main>
+    </div>
+  </div>
+  <aside id="drawer" class="drawer" hidden aria-labelledby="drawer-title" role="complementary">
+    <div class="drawer-head">
+      <h2 class="drawer-title" id="drawer-title"></h2>
+      <button class="drawer-close btn ghost" type="button" aria-label="Close provenance panel">Close</button>
+    </div>
+    <div class="drawer-body"></div>
+  </aside>
+  <dialog id="dialog" aria-modal="true"></dialog>
+  <noscript>This dashboard needs JavaScript.</noscript>
+  <script type="module" src="/static/platform/js/app.js"></script>
+</body>
+</html>

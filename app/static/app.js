@@ -250,7 +250,9 @@ function renderNav() {
     return `<button class="nv ${S.view === id ? "on" : ""}" data-view="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span class="l">${label}</span>${lamp}</button>`;
   }).join("") +
     // Twin view: a separate page (placeholder until the team builds it); inline style so style.css stays unchanged
-    `<a class="nv" href="/static/twin/index.html" style="display:flex;align-items:center;text-decoration:none;color:inherit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span class="l">Twin view</span></a>`;
+    `<a class="nv" href="/static/twin/index.html" style="display:flex;align-items:center;text-decoration:none;color:inherit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span class="l">Twin view</span></a>` +
+    // Platform dashboard (Phase 7A): a separate page; inline style so style.css stays unchanged
+    `<a class="nv" href="/platform" style="display:flex;align-items:center;text-decoration:none;color:inherit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span class="l">Platform</span></a>`;
 }
 
 /* ------------------------------------------------------------------- views */

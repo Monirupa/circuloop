@@ -60,6 +60,7 @@ def main():
         if r["evidence_class"] == "UNVERIFIED_LEAD" and "not found in documents read" not in r["note"]:
             errors.append(f"{w}: lead without 'not found in documents read'")
         check_quote(w, r["document"], r["pdf_page"], r["quote"])
+        check_quote(w + " context_quote", r["document"], r["pdf_page"], r.get("context_quote", ""))
     for name in ("specs.csv", "material_pathway_rules.csv"):
         for i, r in enumerate(rows(name), start=2):
             check_quote(f"{name} line {i}", r["source"], r["pdf_page"], r["quote"])

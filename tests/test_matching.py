@@ -18,7 +18,8 @@ from matching import engine as E  # noqa: E402
 
 M = ROOT / "data" / "matching"
 CLASSES = {"CONFIRMED_PATHWAY", "PROCESSING_PARTNER", "POTENTIAL_RECIPIENT", "UNVERIFIED_LEAD"}
-LEADS_ONLY = {"JSW Bengal", "Emami Cement", "FSNL", "L&T", "IRB Infrastructure", "SAIL", "RINL", "JSW Steel"}
+# JSW Bengal and Emami Cement left this set on 2026-12-13 (Tata EC compliance report Apr-Sep 2020, PDF p. 41)
+LEADS_ONLY = {"FSNL", "L&T", "IRB Infrastructure", "SAIL", "RINL", "JSW Steel"}
 MONEY = re.compile(r"\bprice|\bcost|\bpay(s|ing)?\b|will buy|\bbuys?\b|purchas|rupee|₹|\bINR\b|saving|\bcheapest|best offer", re.I)
 SOURCES = (ROOT / "data/sources/jsw_cement_rhp/JSW-Cement-RHP.pdf").exists()
 sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()

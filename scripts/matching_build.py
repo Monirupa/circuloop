@@ -25,13 +25,16 @@ DOCS = [  # key, title, file, url, named PDF page (None = HTML)
      "https://sagarcements.in/Integrated-Report-2024-25/index.html", None),
     ("tata_ir_2022_23", "Tata Steel Integrated Report & Annual Accounts 2022-23", "tata_ir_2022_23/tata-steel-ir-2022-23.pdf",
      "https://www.tatasteel.com/investors/integrated-report-2022-23/tata-steel-ir-2022-23.pdf", 137),
+    ("tata_ec_apr_sep_2020", "Tata Steel Works Jamshedpur, half-yearly EC compliance report, April 2020 to September 2020",
+     "tata_ec_apr_sep_2020/ec-compliance-tata-steel-works-jamshedpur-half-yearly-april-2020-to-september-2020.pdf",
+     "https://www.tatasteel.com/media/12952/ec-compliance-tata-steel-works-jamshedpur-half-yearly-april-2020-to-september-2020.pdf", 41),
     ("ppcc_slag_guidelines", "Guidelines on Management of Pyro-metallurgical Slags - Iron & Steel Slags (as served by Puducherry PCC)",
      "ppcc_slag_guidelines/Guidelines for management of iron & steel slag for compliance of iron and steel industries.pdf",
      "https://dste.py.gov.in/ppcc/pdf/Guidelines/Guidelines%20for%20management%20of%20iron%20%26%20steel%20slag%20for%20compliance%20of%20iron%20and%20steel%20industries.pdf", 21),
 ]
 LEADS = ["JSW Cement", "Nuvoco", "Dalmia", "ACC", "JSW Bengal", "Emami", "UltraTech", "FSNL", "L&T", "Larsen", "IRB",
          "SAIL", "RINL", "JSW Steel", "Tata Steel"]
-TERMS = ["slag", "GGBS", "cement", "sinter", "mill scale", "aggregate", "free lime", "ageing", "aging", "weathering", "granulated"]
+TERMS = ["slag", "GGBS", "cement", "sinter", "mill scale", "aggregate", "free lime", "ageing", "aging", "weathering", "granulated", "sludge", "dust"]
 KEYWORDS = LEADS + TERMS
 
 

@@ -3760,6 +3760,65 @@ These rules were committed before any matching source was downloaded or any matc
   - the unit-override dialog appears only when a rejection message contains "ambiguous";
   - the screenshots show values from the public Tata Form V filings (attributed) and the SYNTHETIC sample; no private plant data.
 
+#### [2026-12-13 16:13] Matching: two direct lead links (Tata EC Apr–Sep 2020; JSW Raigarh Oct 2024–Mar 2025)
+- **Step 1, availability:**
+  - **(a) Tata Steel Works Jamshedpur half-yearly EC compliance report, April–September 2020:**
+    - not on disk; the only 2019-20 Tata file is the FY2019-20 Form V environmental statement, a different document.
+    - Header: 200, `application/pdf`, 12,508,283 bytes (under 40 MB).
+    - Downloaded into a new folder, `data/sources/tata_ec_apr_sep_2020/` (git-ignored).
+    - Verified: 12,508,283 bytes; starts with `%PDF-1.5` (no prefix); **SHA-256 `cb51dd53701002b6bff3ad1a54028cfa856fb3f8a3b63dfb19a5dfcc1473a9ec`**.
+    - Added to `scripts/inventory_sources.py`; inventory rerun: 18 files.
+  - **(b) JSW Steel Raigarh six-monthly EC compliance report, Oct 2024 – Mar 2025:**
+    - HEAD, ranged GET (bytes 0-1023) and plain GET all returned **404** with a 45-byte HTML page ("Something went wrong, please try again later."); the folder URL also returned 404.
+    - Not downloaded, not read. **Every expected JSW Raigarh claim stays UNVERIFIED.**
+- **Step 2, reading:**
+  - PDF pages 39–43 (named page 41 ±2) plus a keyword search over the document. The builder's keyword list gained "sludge" and "dust" as requested; the git-ignored `candidate_passages.csv` was regenerated, with 98 passages from this report.
+  - **What the pages say:**
+    - **PDF p. 40** is the clearance *condition* xvii: "provided to cement manufacturers … as per the MoUs signed with various companies including M/s Lafarge, M/s Eco-cement & M/s ACC". Not used: a condition is not a compliance statement.
+    - **PDF p. 41** (header "Page 7 of 13"), compliance status: "Blast furnace (BF) slag are provided to cement manufacturers for further utilization in cement making as per the MoUs signed with M/s Nuvoco Vistas, M/s Dalmia Cement, M/s ACC, M/s JSW Bengal and M/s Emami Cement". The same sentence also appears on PDF p. 5 (summary).
+    - **PDF p. 41** also says: "Mill scales, LD sludge, lime fines and flue dust are also recycled back to sinter plant".
+  - No other lead (UltraTech, FSNL, L&T, IRB, SAIL, RINL, JSW Steel, JSW Cement) appears in this report's keyword passages.
+- **Step 3, records** (all `data/matching/pathways.csv`, PDF p. 41, printed "7 of 13 (section page header)"):
+  - **New:** PW13 Nuvoco Vistas, PW14 Dalmia Cement, PW15 ACC, PW16 JSW Bengal, PW17 Emami Cement.
+  - Each is CONFIRMED_PATHWAY, BF slag → cement making under MoU.
+  - **Quote (21 words):** "as per the MoUs signed with M/s Nuvoco Vistas, M/s Dalmia Cement, M/s ACC, M/s JSW Bengal and M/s Emami Cement".
+  - **New column `context_quote`** (16 words): "Blast furnace (BF) slag are provided to cement manufacturers for further utilization in cement making". The company list and the material sit in one sentence longer than 25 words, so it is split into two quotes, both verified on the page. `scripts/verify_pathway_quotes.py` now checks `context_quote` too.
+  - **Each note says:** the report is dated 2020; no quantity per company is given; the record is not evidence that the company takes any other plant's material.
+  - **PW14 note:** printed as "M/s Dalmia Cement". Whether this is the lead "Dalmia Bharat" is UNVERIFIED, so the Dalmia Bharat record (POTENTIAL_RECIPIENT) is unchanged.
+  - **PW16 note:** the full legal name of "M/s JSW Bengal" is not given on the page (UNVERIFIED).
+  - **Removed:** the UNVERIFIED_LEAD rows `LD-JSW Bengal` and `LD-Emami Cement`, whose "not found in documents read" is no longer true.
+  - **Rules added** (`material_pathway_rules.csv`, 9 → 12, same page):
+    - BF slag → cement making (cement manufacturers);
+    - mill_scale → sinter plant (internal);
+    - dust_sludge → sinter plant (internal).
+  - **No JSW Steel internal-reuse record:** report (b) could not be read.
+- **Step 4, checks:**
+  - `scripts/verify_pathway_quotes.py` → **verified** (23 records, 2 specs, 12 rules).
+  - `pathway_visual_checks.csv`: 17 records, all "pending (team)".
+  - `docs/DESIGN_TRACEABILITY.md`: the matching row lists the documents read, now including Tata IR 2022-23, which the earlier entry had left out.
+  - `docs/candidate_sources.md`: (a) downloaded and read; (b) not available (404); Tata IR 2022-23 marked downloaded.
+  - `tests/test_matching.py`: `LEADS_ONLY` now has 6 names; JSW Bengal and Emami Cement are removed, with a comment giving the source.
+  - **All tests: Ran 104, OK (1 skipped)**. Regression (`reg_p7m`) **23 / 23 identical**; `/api/sim/state` fixture byte-identical; `/api/matching/sources` 23 records, 12 rules.
+  - `data/kg.json`, model, `consistency.py`, `prep.py` unchanged. `uploads/` empty.
+  - **Results not regenerated** (`results/insights_*` left as they were, per "do not change existing results"). They predate these records and may now be stale for R13.
+- **Lead class changes** (source: Tata EC report Apr–Sep 2020, PDF p. 41):
+
+  | Lead | Before | After |
+  |---|---|---|
+  | JSW Bengal | UNVERIFIED_LEAD | **CONFIRMED_PATHWAY** |
+  | Emami Cement | UNVERIFIED_LEAD | **CONFIRMED_PATHWAY** |
+  | Nuvoco Vistas | POTENTIAL_RECIPIENT | **CONFIRMED_PATHWAY**; the POTENTIAL record from the JSW Cement prospectus is kept |
+  | ACC | POTENTIAL_RECIPIENT | **CONFIRMED_PATHWAY**; the POTENTIAL record is kept |
+  | Dalmia Bharat | POTENTIAL_RECIPIENT | unchanged; the page names "Dalmia Cement", recorded as its own company (PW14) |
+
+  UltraTech Cement, FSNL, L&T, IRB Infrastructure, SAIL, RINL and JSW Steel are unchanged.
+- **Files changed:**
+  - `scripts/matching_build.py`, `scripts/inventory_sources.py`, `scripts/verify_pathway_quotes.py`;
+  - `data/sources_files.csv`, `data/sources_inventory.csv`;
+  - `data/matching/pathways.csv`, `material_pathway_rules.csv`, `pathway_visual_checks.csv`;
+  - `docs/DESIGN_TRACEABILITY.md`, `docs/candidate_sources.md`;
+  - `tests/test_matching.py`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

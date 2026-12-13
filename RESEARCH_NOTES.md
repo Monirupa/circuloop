@@ -4195,6 +4195,24 @@ These rules were committed before any matching source was downloaded or any matc
   - new: `tests/model_check.py`;
   - changed: `tests/test_assistant.py`, `test_matching.py`, `test_forecast.py`, `test_insights.py`, `test_platform_ui.py`, `README.md`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-13 18:38] 8G — Open items, final state, final checks; end of Phase 8
+- **`docs/OPEN_ITEMS.md`:** every UNVERIFIED item and known limitation from the notes (the word UNVERIFIED appears 127 times, mostly repeats), grouped by who must act:
+  - **team:** 250 visual checks, paper reading, literature search, the 9 unclassified names (listed), review of the Claude-written questions, the pathway readings, a usability study;
+  - **owner:** key and deployment choices, push or merge, downloads;
+  - **plant contact:** sold-includes-recycled, the unsent Form V query, stockpiles;
+  - **engineering:** unsourced `/api/flow` raw-material figures, the meaning of 00:00, the catalogue route name cut by a comma, the model's pickle bytes, the single-split MAE, simulation limits, dashboard limits, pack key collisions.
+- **`docs/FINAL_STATE.md`:** one page covering what exists and what each module does; the paper's numbers by pointer to the generated tables (`docs/paper/tables/`, no retyped numbers); and what is deliberately not claimed (digital twin, savings or prices, buyers, anomaly detection, verified values, novelty, user validation).
+- **Final checks:**
+  - **all tests:** Ran 122, OK (skipped=1: live assistant test);
+  - **regression** (`reg_p8`): **23 / 23 identical**; `/api/sim/state` fixture byte-identical;
+  - **smoke test:** all checks passed, 41 screenshots regenerated;
+  - **unchanged:** `data/kg.json` `e5a2a3cf…`, model `cf45e8d1…`, `app/prep.py` `927f2ff4…`, old `index.html` `aaf69ac3…`, `style.css` `08cf4bdf…`;
+  - every file in `results/` unchanged since 8C (the published validation results were never touched); `uploads/` empty.
+- **Phase 8 commits:**
+  - `a7f6f90` (8A), `9970801` (8B), `57ced7e` (8C), `a5212e4` (8D), `080c44d` (8E), `7067d97` (8F), and this one (8G);
+  - nothing pushed or merged.
+- **Files:** `docs/OPEN_ITEMS.md`, `docs/FINAL_STATE.md`, `docs/screens/*`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

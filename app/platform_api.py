@@ -98,7 +98,15 @@ def upload_facts(upload_id: str):
     with open(f, newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
     # fact ids follow the numbering in app/graph/builder.py: r<row number, starting at 1>
-    return {"upload_id": upload_id, "facts": [{"fact_id": f"r{i}", **r} for i, r in enumerate(rows, start=1)]}
+    import verification
+    facts = []
+    for i, r in enumerate(rows, start=1):
+        f = {"fact_id": f"r{i}", **r}
+        st = verification.fact_status(r.get("note"), r.get("page"))
+        if st is not None:                       # team confirmation (8B), only when a record exists
+            f["confirmation"] = {"status": st["status"], "by": st["by"], "date": st["date"], "item_id": st["item_id"]}
+        facts.append(f)
+    return {"upload_id": upload_id, "facts": facts}
 
 
 @router.get("/api/platform/catalogue")

@@ -9,6 +9,7 @@ Errors: 404 unknown upload or insight, 409 mapping not applied, 400 bad paramete
 import json
 from datetime import datetime, timezone
 
+import verification
 from fastapi import APIRouter, Body, HTTPException, Query
 
 from graph.builder import load_canonical_csv
@@ -41,6 +42,8 @@ def _cached_insights(upload_id):
     parts = [(d / n).read_bytes() if (d / n).exists() else b"" for n in ("canonical.csv", "mapping.json", "report.json")]
     sc = d / "scenarios"
     parts += [f.name.encode() + f.read_bytes() for f in sorted(sc.glob("*.json"))] if sc.exists() else []
+    if verification.CONFIRMATIONS.exists():          # team confirmations change evidence status (8B); absent: key as before
+        parts += [verification.CONFIRMATIONS.read_bytes()]
     key = cache_key(parts)
     cf = d / "insights_cache.json"
     if cf.exists():

@@ -10,6 +10,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
+import verification
 import yaml
 
 from catalog import load_catalog
@@ -122,6 +123,17 @@ def unconfirmed(note):
     return any(m.lower() in n for m in UNCONFIRMED_MARKS) and not any(m in n for m in TEAM_CONFIRMED_MARKS)
 
 
+def _confirmation(item, st):
+    """Apply a team confirmation record (app/verification.py) to one evidence item. No record: item unchanged."""
+    if st is None or st["status"] == "UNCONFIRMED":
+        return item
+    item["unconfirmed"] = st["status"] != "CONFIRMED"
+    if st["status"] == "DISPUTED":
+        item["disputed"] = True
+    item["confirmation"] = {"status": st["status"], "by": st["by"], "date": st["date"], "item_id": st["item_id"]}
+    return item
+
+
 def _fact_evidence(G, fact_ids):
     idx = {e.get("fact_id"): e for _, _, e in G.edges(data=True) if e.get("fact_id")}
     ev = []
@@ -130,8 +142,8 @@ def _fact_evidence(G, fact_ids):
         if e is None:
             continue
         note = e.get("note") or ""
-        ev.append({"type": "fact", "fact_id": fid, "source_doc": e["source_doc"], "page": e.get("page"), "basis": e["basis"],
-                   "unconfirmed": unconfirmed(note)})
+        ev.append(_confirmation({"type": "fact", "fact_id": fid, "source_doc": e["source_doc"], "page": e.get("page"),
+                                 "basis": e["basis"], "unconfirmed": unconfirmed(note)}, verification.fact_status(note, e.get("page"))))
     return ev
 
 
@@ -151,8 +163,10 @@ def make(rule_id, key, args, evidence, family=None, period="", assumptions=(), s
     unconfirmed = any(e.get("unconfirmed") for e in evidence)
     sev = r["severity"]
     if sev == "action" and (wb == "ASSUMED" or unconfirmed):
-        sev = "review"                                  # 5a severity cap
+        sev = "review"                                  # 5a severity cap (a DISPUTED item is unconfirmed, so it caps too)
     a = list(assumptions)
+    if any(e.get("disputed") for e in evidence):
+        a.append("A source value is DISPUTED by the team's visual check (data/team_confirmations.csv); see the evidence.")
     if unconfirmed:
         a.append(RULES["R12"]["assumption_text"])       # R12
     iid = f"{rule_id}-" + hashlib.sha1(json.dumps([rule_id, key], sort_keys=True, default=str).encode()).hexdigest()[:10]
@@ -334,8 +348,9 @@ def unit_override_used(G, M, out):
 def documented_pathway_exists(G, M, out):
     for i, s_ in enumerate(out.get("pathways", [])):
         listing = "; ".join(f"{p['company']} ({p['evidence_class']}, {p['pathway']})" for p in s_["pathways"])
-        ev = [{"type": "document", "source": f"{p['document']}, PDF page {p['page'] or '(HTML)'} ({p['pathway_id']})",
-               "basis": "OBSERVED", "unconfirmed": True} for p in s_["pathways"]]   # quotes await the team's visual check
+        ev = [_confirmation({"type": "document", "source": f"{p['document']}, PDF page {p['page'] or '(HTML)'} ({p['pathway_id']})",
+                             "basis": "OBSERVED", "unconfirmed": True}, verification.pathway_status(p["pathway_id"]))
+              for p in s_["pathways"]]   # quotes await the team's visual check unless confirmed
         yield make("R13", s_["stream"], [lab(s_["stream"]), lab(listing)], ev, family=None,
                    assumptions=["Pathway quotes are text-extracted and await the team's visual check."])
 

@@ -4055,6 +4055,62 @@ These rules were committed before any matching source was downloaded or any matc
   - new: `app/static/platform/js/banner.js`, `tests/banner.test.mjs`;
   - changed: `js/app.js`, `chart.js`, `pages/forecast.js`, `scenarios.js`, `actions.js`, `assistant.js`, `validation.js`, `platform.css`, `tests/test_platform_ui.py`, `scripts/ui_smoke.py`, `docs/screens/*`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-13 18:07] 8B — Team verification pack and the confirmation logic
+- **Rule (fixed before any result exists; `app/verification.py`):**
+  - one team member's "match" makes an item CONFIRMED;
+  - any "mismatch" makes it DISPUTED, whatever the other results say;
+  - "unreadable" (or no result) leaves it unconfirmed.
+- **Pack** (`scripts/build_verification_pack.py` writes `docs/verification/pack.csv`, `checker_1..4.csv`, `README.md`):
+  - **Items:** **250** = 20 slag facts (`data/form_v_visual_checks.csv`) + 213 extended facts (`data/form_v_visual_checks_extended.csv`, which includes the priority-1 LD slag "Total Quantity Sold" FY2019-20 row) + 17 pathway records (`data/matching/pathway_visual_checks.csv`).
+  - **Columns** as requested: item_id, kind, document, PDF page, printed page, what to look for, extracted value, checker, date, result, comment; plus priority, file / URL and the overlap flag.
+  - **Split:** whole (document, PDF page) groups go to one person, priority groups first, then document and page order; each group goes to the person with the fewest items so far.
+  - **Overlap:** a 10 % sample (25 items, seed 20261213) is repeated for the next person, to measure agreement.
+  - **Per person** (own items / second checks / total rows / PDF pages to open):
+
+    | Checker | Own | Second checks | Total rows | Pages |
+    |---|---|---|---|---|
+    | 1 | 70 | 2 | **72** | 14 |
+    | 2 | 70 | 11 | **81** | 9 |
+    | 3 | 58 | 8 | **66** | 7 |
+    | 4 | 52 | 4 | **56** | 4 |
+
+    Loads are uneven because whole pages stay together (one page holds up to about 50 items).
+  - **7 key collisions:** items with the same file, page, column and value cannot be told apart by the fact link. The README says a result applies to all of them.
+  - The README explains how to open each page (local file under `data/sources/`, or the URL), what counts as match / mismatch / unreadable, and how to return and import the files.
+- **Import** (`scripts/import_confirmations.py`) writes `data/team_confirmations.csv` (item_id, checker, date, result, comment):
+  - it validates results, item ids and checker names, and stops the import on any error;
+  - it keeps existing rows and skips duplicates;
+  - it prints the status counts and the agreement on the overlap sample (items with two results, same result).
+  - `data/team_confirmations.csv` is committed with the header only (no results yet).
+- **Linking to uploaded facts:**
+  - key = (file name, PDF page, column, value as printed), read from the fact's note ("value as printed" for extended facts, "printed text" for the Phase 1 sample); pathway records by `pathway_id`;
+  - `tata_formv_as_upload`: 21 of 77 facts link to 21 items (all 20 slag-fact items plus the priority-1 item);
+  - `tata_formv_extended`: 205 of 205 facts link to 201 items.
+- **Engine** (`app/insights/engine.py`):
+  - **CONFIRMED:** the evidence item is no longer unconfirmed and gains `confirmation` {status, by, date, item_id}, so it no longer caps severity;
+  - **DISPUTED:** the item gets `unconfirmed: true` and `disputed: true`, so severity is capped at review, plus the assumption "A source value is DISPUTED …";
+  - **R13 pathway evidence:** uses the pathway record's status the same way.
+  - The insight cache key includes the confirmations file only when it exists (`app/insights/routes.py`).
+  - `data/kg.json` is never written.
+- **Byte-identity check:** insight JSON SHA-256 for the three samples, with the engine at HEAD (stashed) and with the new engine, without a confirmations file: `02157581b6c2fd62`, `54814067153f6ad4`, `d6e1821c1d64cdf7`, **identical**. Also identical with the header-only file.
+- **Dashboard:**
+  - a DISPUTED badge (white on dark red) replaces UNCONFIRMED when disputed;
+  - `isUnconfirmed` honours `confirmation.status`;
+  - the facts endpoint adds `confirmation` only when a record exists;
+  - the Provenance drawer gains a "Team confirmation" line ("CONFIRMED by <name> on <date> (item …)", or "no team result yet").
+- **Tests** (`tests/test_verification.py`, 6):
+  - the rule;
+  - state 1: no file = empty file, identical output with no new keys;
+  - state 2: CONFIRMED lifts the cap (an R3 insight goes back from review to action) and clears unconfirmed;
+  - state 3: DISPUTED keeps review, sets disputed and adds the assumption;
+  - the pack: each item exactly once as own work, the 10 % second checks go to a different person, each page to one person, priority first; import of a returned file;
+  - `kg.json` untouched.
+
+  All OK.
+- **Files:**
+  - new: `app/verification.py`, `scripts/build_verification_pack.py`, `scripts/import_confirmations.py`, `docs/verification/*`, `data/team_confirmations.csv`, `tests/test_verification.py`;
+  - changed: `app/insights/engine.py`, `app/insights/routes.py`, `app/platform_api.py`, `js/components.js`, `js/format.js`, `js/provenance.js`, `platform.css`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

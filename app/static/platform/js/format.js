@@ -63,6 +63,7 @@ export function parseNote(note) {
 // UNCONFIRMED unless the evidence says it was team-confirmed. An explicit "unconfirmed" flag from the API wins.
 export function isUnconfirmed(item) {
   if (!item) return true;
+  if (item.confirmation && item.confirmation.status) return item.confirmation.status !== "CONFIRMED";
   if (typeof item.unconfirmed === "boolean") return item.unconfirmed;
   return !parseNote(item.note).teamConfirmed;
 }

@@ -175,3 +175,4 @@ main { padding-bottom: 80px; }
 
 /* 8A */
 .dock-btn[hidden] { display: none; }
+.badge.disputed { background: var(--action-ink); color: #ffffff; border: 1px solid var(--action-ink); }

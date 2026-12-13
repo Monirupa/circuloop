@@ -25,15 +25,16 @@ function append(el, kids) {
 export function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); return el; }
 
 // Basis badge with the text label (never colour only) and an UNCONFIRMED marker.
-export function Badge(basis, unconfirmed = false) {
+export function Badge(basis, unconfirmed = false, disputed = false) {
   const b = ["OBSERVED", "DERIVED", "ASSUMED"].includes(basis) ? basis : "UNKNOWN";
   return h("span", { class: "badges" },
     h("span", { class: `badge basis-${b.toLowerCase()}`, title: `Basis: ${b}` }, b === "UNKNOWN" ? "BASIS NOT GIVEN" : b),
-    unconfirmed ? h("span", { class: "badge unconfirmed", title: "Not team-confirmed, or rests on text extraction only" }, "UNCONFIRMED") : null);
+    disputed ? h("span", { class: "badge disputed", title: "A team member's visual check found a mismatch" }, "DISPUTED")
+      : unconfirmed ? h("span", { class: "badge unconfirmed", title: "Not team-confirmed, or rests on text extraction only" }, "UNCONFIRMED") : null);
 }
 
 export function BadgeFor(item) {
-  return Badge(item && item.basis, isUnconfirmed(item));
+  return Badge(item && item.basis, isUnconfirmed(item), Boolean(item && (item.disputed || (item.confirmation && item.confirmation.status === "DISPUTED"))));
 }
 
 export function SeverityPill(sev) {

@@ -20,7 +20,7 @@ export function lineageView(L) {
       { key: "period", label: "Period" },
       { key: "source_doc", label: "Source document" },
       { key: "page", label: "PDF page" },
-      { key: "basis", label: "Basis", render: r => Badge(r.basis, isUnconfirmed(r)) },
+      { key: "basis", label: "Basis", render: r => BadgeFor(r) },
       { key: "reached_via", label: "Reached via" },
     ], L.path, { caption: "Lineage path" }),
     (L.dependents || []).length ? [h("h4", {}, "Figures that depend on this flow"),
@@ -32,21 +32,27 @@ export function lineageView(L) {
 }
 
 // Printed page and printed text come from the fact note (GET /api/platform/uploads/{id}/facts); lineage rows carry no note.
-const _notes = {};
+const _notes = {}, _conf = {};
 export async function notesFor(uploadId) {
   if (!_notes[uploadId]) {
     const F = await getJSON(`/api/platform/uploads/${enc(uploadId)}/facts`);
     _notes[uploadId] = Object.fromEntries(F.facts.map(f => [f.fact_id, f.note || ""]));
+    _conf[uploadId] = Object.fromEntries(F.facts.filter(f => f.confirmation).map(f => [f.fact_id, f.confirmation]));
   }
   return _notes[uploadId];
 }
+export function confirmationOf(uploadId, factId) { return (_conf[uploadId] || {})[factId] || null; }
 
 export async function openLineage(uploadId, flow) {
   const body = h("div", {}, Skeleton(4));
   openDrawer(`Provenance: ${flow}`, body);
   try {
     const [L, notes] = await Promise.all([getJSON(`/api/network/${enc(uploadId)}/lineage?flow=${enc(flow)}`), notesFor(uploadId)]);
-    for (const r of L.path.concat(L.dependents || [])) if (notes[r.fact_id] !== undefined) r.note = notes[r.fact_id];
+    for (const r of L.path.concat(L.dependents || [])) {
+      if (notes[r.fact_id] !== undefined) r.note = notes[r.fact_id];
+      const c = confirmationOf(uploadId, r.fact_id);
+      if (c) r.confirmation = c;
+    }
     clear(body).append(sourceCard(L.path[0], L.path[0] && L.path[0].note), lineageView(L));
   } catch (e) { clear(body).append(ErrorState(e)); }
 }
@@ -60,8 +66,10 @@ function sourceCard(f, note) {
     ["PDF page", f.page ?? "not given"],
     ["Printed page", n.printedPage ?? "not given in the record"],
     ["Printed text", n.printedText ?? "not given in the record"],
-    ["Basis", Badge(f.basis, isUnconfirmed({ note }))],
+    ["Basis", BadgeFor({ basis: f.basis, note, confirmation: f.confirmation })],
     ["Check status", n.teamConfirmed ? "team confirmed" : (n.visualCheck ? `visual check ${n.visualCheck}; not team-confirmed` : "not team-confirmed")],
+    ["Team confirmation", f.confirmation ? `${f.confirmation.status} by ${f.confirmation.by || "name not given"}${f.confirmation.date ? ` on ${f.confirmation.date}` : ""} (item ${f.confirmation.item_id})`
+      : "no team result yet (see docs/verification/)"],
   ]));
 }
 
@@ -116,7 +124,7 @@ export async function renderProvenance(main, st) {
       { key: "quantity", label: "Quantity", num: true, render: r => fmtQty(r.quantity, r.unit) },
       { key: "source_doc", label: "Source document" }, { key: "page", label: "PDF page" },
       { key: "printed_page", label: "Printed page", render: r => parseNote(notes[r.fact_id]).printedPage ?? "—" },
-      { key: "basis", label: "Basis", render: r => Badge(r.basis, isUnconfirmed({ note: notes[r.fact_id] })) },
+      { key: "basis", label: "Basis", render: r => BadgeFor({ basis: r.basis, note: notes[r.fact_id], confirmation: confirmationOf(st.uploadId, r.fact_id) }) },
       { key: "open", label: "Trace", render: r => h("button", { class: "btn small", onclick: () => openLineage(st.uploadId, r.fact_id) }, "Open") },
     ], rows, { caption: "Facts and derived flows", empty: "No facts for this period." }));
   } catch (e) { clear(box).append(ErrorState(e)); }

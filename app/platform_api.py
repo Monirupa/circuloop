@@ -104,7 +104,7 @@ def upload_facts(upload_id: str):
 @router.get("/api/platform/catalogue")
 def catalogue():
     cat = load_catalog()
-    fams = [{"id": p.id, "name": p.name, "producing_unit": p.producing_unit,
+    fams = [{"id": p.id, "name": p.name, "producing_unit": p.producing_unit, "inputs": list(p.inputs), "outputs": list(p.outputs),
              "data_fields_needed": [f.model_dump(exclude_none=True) for f in p.data_fields_needed],
              "reuse_routes": [{"id": r.id, "name": r.name, "destination": r.destination, "basis": r.basis, "source": r.source}
                               for r in p.reuse_routes]} for p in cat.processes]

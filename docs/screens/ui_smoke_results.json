@@ -7,7 +7,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__actions.jpg",
-   "bytes": 129495,
+   "bytes": 128871,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -30,7 +30,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__flows.jpg",
-   "bytes": 95952,
+   "bytes": 104370,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -53,7 +53,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__families.jpg",
-   "bytes": 126070,
+   "bytes": 126005,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -76,7 +76,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__family_bf_slag.jpg",
-   "bytes": 123497,
+   "bytes": 122884,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -99,7 +99,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__family__unclassified.jpg",
-   "bytes": 73919,
+   "bytes": 74017,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -122,7 +122,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__upload.jpg",
-   "bytes": 94772,
+   "bytes": 94764,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -145,7 +145,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__provenance.jpg",
-   "bytes": 132545,
+   "bytes": 132569,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -168,7 +168,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__actions.jpg",
-   "bytes": 130533,
+   "bytes": 122059,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -191,7 +191,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__flows.jpg",
-   "bytes": 88637,
+   "bytes": 97249,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -214,7 +214,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__families.jpg",
-   "bytes": 123142,
+   "bytes": 123129,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -237,7 +237,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__family_bf_slag.jpg",
-   "bytes": 112144,
+   "bytes": 119966,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -260,7 +260,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__family__unclassified.jpg",
-   "bytes": 99716,
+   "bytes": 99688,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -283,7 +283,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__upload.jpg",
-   "bytes": 94439,
+   "bytes": 94447,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -306,7 +306,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__provenance.jpg",
-   "bytes": 133657,
+   "bytes": 133670,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -329,7 +329,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__actions.jpg",
-   "bytes": 137390,
+   "bytes": 138931,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -352,7 +352,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__flows.jpg",
-   "bytes": 106646,
+   "bytes": 110680,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -375,7 +375,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__families.jpg",
-   "bytes": 129270,
+   "bytes": 129215,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -398,7 +398,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__family_bf_slag.jpg",
-   "bytes": 131139,
+   "bytes": 121778,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -421,7 +421,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__family__unclassified.jpg",
-   "bytes": 86598,
+   "bytes": 86538,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -444,7 +444,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__upload.jpg",
-   "bytes": 103741,
+   "bytes": 103700,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -467,7 +467,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__provenance.jpg",
-   "bytes": 141510,
+   "bytes": 141534,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {

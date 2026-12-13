@@ -3835,6 +3835,30 @@ These rules were committed before any matching source was downloaded or any matc
   No existing endpoint changes.
 - **Files:** `docs/DASHBOARD_DESIGN.md`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-13 16:34] 7B-1 — Polish pass on the existing pages
+- **Friendly names** (`js/names.js`), built from the catalogue endpoint and the id's own text:
+  - stream ids such as `bf_slag:bf_slag` become the catalogue family name;
+  - `Unit:BF` becomes "BF unit", `Use:Sold` becomes "Sold";
+  - route ids become route names;
+  - the boundary nodes become "More recorded than produced" and "Not accounted for", with a legend note that these are DERIVED balance terms.
+  - Insight titles and statements show friendly names, with the original text in the tooltip. Raw ids stay in tooltips and the Provenance drawer.
+  - Fact buttons read "Trace source 1, 2, …" (fact id in the tooltip).
+  - The catalogue helper now also returns each family's inputs and outputs, for the family header.
+- **Actions:**
+  - a summary strip, all from APIs: counts by severity (insights); families with data vs data needed (coverage); balance records needing review (`report.balance_flagged`); facts awaiting team confirmation (notes without "team confirmed").
+  - Insights grouped by rule in an expandable list ("Stock may be building up: N items", with the families named). First grouped by rule and family, but that left every group with one item, so changed to rule only.
+  - Cards keep evidence, status controls and the Why drawer.
+- **Flows:**
+  - labels per column pushed apart to at least 15 px, with a leader line when moved; capped at 28 characters with the full name and id in a tooltip; white halo for legibility.
+  - The in-band "ASSUMED" text collided with node labels and was removed. ASSUMED stays marked by the dashed centre line, the link tooltip, the table and the legend.
+- **Family pages:** a plain-language header ("What this stream is / What the upload knows / What is missing") built only from catalogue and coverage fields; process names shown as friendly names.
+- **Widths:** at 1024×768 (browser pane), `document.documentElement.scrollWidth` ≤ 1024 on Actions, Flows, Families, a family page, Upload and Provenance: no horizontal scroll. The 1366×900 smoke run (21 pages, 3 samples) passed with 0 console errors.
+- **Files:**
+  - `app/static/platform/js/names.js` (new);
+  - `pages/actions.js`, `flows.js`, `families.js`, `platform.css`;
+  - `app/platform_api.py` (catalogue inputs and outputs);
+  - `docs/screens/*` (regenerated), `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

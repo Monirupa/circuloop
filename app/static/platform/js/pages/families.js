@@ -5,6 +5,7 @@ import { h, clear, Badge, Card, DataTable, EmptyState, ErrorState, Skeleton, Sev
 import { fmtQty, fmtPct, isUnconfirmed } from "../format.js";
 import { openLineage, openWhy } from "../provenance.js";
 import { coverageMatrix } from "./upload.js";
+import { loadNames, nodeName } from "../names.js";
 
 let catCache = null;
 async function catalogue() { return catCache || (catCache = await getJSON("/api/platform/catalogue")); }
@@ -42,6 +43,7 @@ export async function renderFamily(main, st, fid) {
   const box = h("div", {}, Skeleton(8)); main.append(box);
   let cat, cov, bal, net, ins;
   try {
+    await loadNames();
     [cat, cov, bal, net, ins] = await Promise.all([catalogue(), getJSON(`/api/network/${enc(st.uploadId)}/coverage`),
       getJSON(`/api/network/${enc(st.uploadId)}/balance`), getJSON(`/api/network/${enc(st.uploadId)}`),
       getJSON(`/api/insights/${enc(st.uploadId)}?family=${enc(fid)}`)]);
@@ -50,7 +52,18 @@ export async function renderFamily(main, st, fid) {
   clear(box);
   if (!fam) { box.append(ErrorState({ status: 404, detail: `family ${fid} is not in the catalogue` })); return; }
   const c = cov.families.find(f => f.family === fid);
-  main.prepend(h("h1", {}, fam.name), h("p", { class: "lead" }, `Producing unit: ${fam.producing_unit}. Catalogue id: ${fam.id}.`));
+  const present = c ? (c.fields_present || []) : [];
+  const missingF = c ? (c.fields_missing || []) : fam.data_fields_needed;
+  const fieldTxt = f => `${String(f.material).replace(/_/g, " ")} (${f.direction === "out" ? "produced" : f.direction === "in" ? "received" : f.direction})`;
+  main.prepend(h("h1", { title: `catalogue id ${fam.id}` }, fam.name),
+    h("div", { class: "card plain" },
+      h("p", {}, h("strong", {}, "What this stream is: "), `${fam.name}, produced at the ${fam.producing_unit}`,
+        fam.inputs && fam.inputs.length ? ` from ${fam.inputs.join(", ")}` : "", ". ",
+        `The catalogue lists ${fam.reuse_routes.length} typical reuse route${fam.reuse_routes.length === 1 ? "" : "s"} (typical practice, not plant facts).`),
+      h("p", {}, h("strong", {}, "What the upload knows: "), present.length
+        ? `${present.map(fieldTxt).join("; ")}, in ${(c.periods_covered || []).length} period(s); weakest basis ${c.weakest_basis || "not given"}.`
+        : "nothing for this family."),
+      h("p", {}, h("strong", {}, "What is missing: "), missingF.length ? missingF.map(fieldTxt).join("; ") + "." : "no required field is missing.")));
 
   // Data needed
   if (!c || c.data_needed || (c.fields_missing || []).length) {
@@ -64,8 +77,8 @@ export async function renderFamily(main, st, fid) {
   const per = r => !st.period || r.period === st.period;
   const streams = bal.stream_balance.filter(r => fmap[`mat:${r.material}`] === fid && per(r));
   const procs = bal.process_balance.filter(r => fmap[r.node] === fid && per(r));
-  const factBtns = facts => Object.values(facts || {}).flat().map(f => h("button", { type: "button", class: "btn small ghost",
-    onclick: () => openLineage(st.uploadId, f.fact_id), "aria-label": `Open provenance of fact ${f.fact_id}` }, f.fact_id));
+  const factBtns = facts => Object.values(facts || {}).flat().map((f, n) => h("button", { type: "button", class: "btn small ghost",
+    onclick: () => openLineage(st.uploadId, f.fact_id), title: `fact ${f.fact_id}` }, `Trace source ${n + 1}`));
   box.append(Card("Stream balance",
     h("p", { class: "muted" }, "When two readings exist (A: recycled separate from sold; B: recycled inside sold) both are shown. ",
       "Where the engine gives no verdict, none is given here."),
@@ -82,7 +95,7 @@ export async function renderFamily(main, st, fid) {
     ], streams, { caption: "Stream balance", empty: "No stream balance rows for this family and period." })));
   box.append(Card("Process balance",
     DataTable([
-      { key: "period", label: "Period" }, { key: "process", label: "Process" },
+      { key: "period", label: "Period" }, { key: "process", label: "Process", render: r => h("span", { title: r.node }, nodeName(r.node, r.process)) },
       { key: "inputs", label: "Inputs", num: true, render: r => fmtQty(r.inputs, r.unit) },
       { key: "outputs", label: "Outputs", num: true, render: r => fmtQty(r.outputs, r.unit) },
       { key: "gap_pct", label: "Gap", num: true, render: r => fmtPct(r.gap_pct) },

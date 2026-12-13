@@ -125,3 +125,14 @@ dialog::backdrop { background: rgba(15,27,42,.45); }
   main { padding: var(--s2); }
 }
 .visually-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+/* 7B-1 */
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--s1); margin-bottom: var(--s2); }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: var(--s1) var(--s2); }
+.tile-v { font-size: 22px; font-weight: 700; }
+.tile-l { font-size: 13px; }
+.tile-s { font-size: 12px; }
+details.group > summary { cursor: pointer; padding: 4px 0; list-style-position: inside; }
+details.group[open] > summary { margin-bottom: var(--s1); }
+.card.plain p { margin: 4px 0; }
+main, .card, .table-wrap { min-width: 0; }
+.sankey-wrap text { paint-order: stroke; stroke: #ffffff; stroke-width: 3px; stroke-linejoin: round; }

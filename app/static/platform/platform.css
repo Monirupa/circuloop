@@ -144,3 +144,9 @@ fieldset.lever input[type=number], .card input[type=number], .card input:not([ty
 form.card > label, details.card label { display: flex; flex-direction: column; gap: 4px; margin: var(--s1) 0; font-weight: 600; max-width: 520px; }
 .twin-link[aria-disabled="true"] { opacity: .6; border-style: dashed; }
 ul.cols { columns: 3 220px; }
+/* 7B-3 */
+figure.bars { margin: var(--s1) 0; }
+.bar-row { display: grid; grid-template-columns: minmax(120px, 220px) 1fr 110px; gap: var(--s1); align-items: center; margin: 2px 0; font-size: 13px; }
+.bar-track { background: var(--slate-100); height: 12px; border-radius: 2px; }
+.bar { display: block; height: 12px; background: var(--accent); border-radius: 2px; }
+.bar.neg { background: #a2531a; }

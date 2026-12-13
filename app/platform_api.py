@@ -188,7 +188,7 @@ def eval_questions():
 
 @router.post("/api/platform/uploads/{upload_id}/scenario-notes")
 def scenario_notes(upload_id: str, body: dict):
-    """Who entered a scenario's coefficients and why. Stored next to the saved scenario; the scenario API is unchanged."""
+    """Who entered a scenario's coefficients and why, in uploads/<id>/scenario_notes/<name>.json. The scenario API is unchanged."""
     import re
     from datetime import datetime, timezone
     try:
@@ -205,8 +205,9 @@ def scenario_notes(upload_id: str, body: dict):
         raise HTTPException(400, "note must be text of at most 500 characters")
     rec = {"scenario": name, "by": by.strip(), "note": note, "coefficients": body.get("coefficients") or {},
            "basis": "ASSUMED", "label": "user-entered, ASSUMED", "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
-    (d / "scenarios").mkdir(exist_ok=True)
-    (d / "scenarios" / f"{name}.notes.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
+    # own folder: app/sim reads every *.json in uploads/<id>/scenarios/ as a scenario, so notes must not live there
+    (d / "scenario_notes").mkdir(exist_ok=True)
+    (d / "scenario_notes" / f"{name}.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
     return rec
 
 
@@ -218,3 +219,20 @@ async def platform_no_cache(request, call_next):
     if p == "/platform" or p.startswith("/static/platform/"):
         response.headers["Cache-Control"] = "no-cache"
     return response
+
+
+@router.get("/api/platform/uploads/{upload_id}/series-history")
+def series_history(upload_id: str, series: str = None):
+    """The points of one forecastable series, from the same builder the forecast uses (app/forecast/generic.py)."""
+    from forecast.generic import _series
+    from graph.routes import _load
+    if not series:
+        raise HTTPException(400, "give ?series=<id>; see /api/forecast/{upload_id}/series")
+    _, G = _load(upload_id)
+    S = _series(G)
+    if series not in S:
+        raise HTTPException(404, f"unknown series {series!r}")
+    v = S[series]
+    return {"upload_id": upload_id, "series": series, "kind": v["kind"], "unit": v["unit"], "version_set": v["version_set"],
+            "points": [{"period": p, "value": float(x)} for p, x in v["points"]],
+            "source": "app/forecast/generic.py _series (the forecast's own input)"}

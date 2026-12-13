@@ -3889,6 +3889,22 @@ These rules were committed before any matching source was downloaded or any matc
   - `app/static/platform/js/app.js`, `chart.js`, `pages/scenarios.js`, placeholders `pages/forecast.js`, `pathways.js`, `assistant.js`, `validation.js`;
   - `platform.css`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-13 16:40] 7B-3 — Forecast and alerts
+- **Bug introduced in 7B-2, found here and fixed:**
+  - `GET /api/insights/{id}` returned **500** (`KeyError: 'name'`) after a coefficient note was saved. The cause: `uploads/<id>/scenarios/<name>.notes.json` sat in the folder that `app/sim` reads as scenarios.
+  - Notes now go to `uploads/<id>/scenario_notes/<name>.json`; the one test note was moved; `docs/DASHBOARD_DESIGN.md` corrected.
+  - No committed data was affected (`uploads/` is git-ignored).
+- **New read-only helper `GET /api/platform/uploads/{id}/series-history?series=`:** the forecast API returns no history values, so this returns the points from `app/forecast/generic.py _series`, the forecast's own input.
+- **Page** (`pages/forecast.js`):
+  - **Alerts:** only insights of rule R8 (persistence), each with its Why drawer, otherwise "No persistence alerts for this upload". The caveat gives the fold flag-rate range from the API (`flag_rate_pct_range_A`, computed from `energy_walkforward_folds.json`) and the flag rule. Raw anomaly flags are not shown anywhere; the `flagged` field of the explain response is deliberately not rendered.
+  - **Series:** a selector with friendly names and a list of all series (points, unit, method class, version set). A chart of history plus the next-period forecast, with the 90 % interval as the band, floored at 0. The API's `display_note` ("forecast was negative; shown as 0") appears when present. Also: badges ASSUMED and "TOO SHORT TO TRUST" when the API says so, and the method-selection table (rolling-origin MAE per candidate).
+  - **Energy panel**, under the API's data label ("UCI … DAEWOO Steel, Korea …; a different plant from the slag data"):
+    - MAE per fold, ordering A, with every model side by side (HistGradientBoosting and the three baselines) in kWh, plus the full table (MAE, RMSE, R², both orderings);
+    - SHAP: mean |SHAP| bars over the last fold's test block, and a per-reading explanation for any index inside the block the API reports;
+    - the sentence "SHAP shows what the model uses for its predictions, not what causes energy use."
+- **Check** (browser pane, 1024×768, SYNTHETIC sample): no error states, 14 SHAP bar rows, no scientific notation, no horizontal scroll.
+- **Files:** `app/platform_api.py`, `app/static/platform/js/pages/forecast.js`, `platform.css`, `docs/DASHBOARD_DESIGN.md`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

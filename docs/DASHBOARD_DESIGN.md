@@ -45,7 +45,7 @@ mapping is applied, and the network and lineage responses carry no fact notes. T
 | `GET /api/platform/energy-walkforward` (7B) | walk-forward fold table and baselines (`results/energy_walkforward.csv`), fold flag rates and the last fold's test block range (for SHAP) from `results/energy_walkforward_folds.json` | results files, read only |
 | `GET /api/platform/validation-summary` (7B) | injected-error detection summary, definitions and limitations (`results/consistency_evaluation.json`), and the "Limitations" list of `RESEARCH_NOTES.md` §7 | results and notes, read only |
 | `GET /api/platform/eval-questions` (7B) | the committed evaluation questions (id, kind, question text only) for example prompts | `scripts/assistant_eval_questions.json` |
-| `POST /api/platform/uploads/{id}/scenario-notes` (7B) | stores who entered scenario coefficients and why, next to the saved scenario (`uploads/<id>/scenarios/<name>.notes.json`); the scenario API itself accepts only name, levers and coefficients | uploads/, git-ignored |
+| `POST /api/platform/uploads/{id}/scenario-notes` (7B) | stores who entered scenario coefficients and why, in `uploads/<id>/scenario_notes/<name>.json` (not in `scenarios/`, which the simulation reads); the scenario API itself accepts only name, levers and coefficients | uploads/, git-ignored |
 
 SYNTHETIC flag rule: an upload is SYNTHETIC when any fact's `source_doc` or `note` contains the word "SYNTHETIC".
 

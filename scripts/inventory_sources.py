@@ -57,6 +57,7 @@ URLS = [
     "https://www.jswcement.in/wp-content/uploads/2026/08/JSW-Cement-RHP.pdf",
     "https://sagarcements.in/Integrated-Report-2024-25/index.html",
     "https://dste.py.gov.in/ppcc/pdf/Guidelines/Guidelines for management of iron & steel slag for compliance of iron and steel industries.pdf",
+    "https://www.tatasteel.com/investors/integrated-report-2022-23/tata-steel-ir-2022-23.pdf",   # approved 2026-12-13
 ]
 URL_OF = {u.rsplit("/", 1)[1]: u for u in URLS}
 

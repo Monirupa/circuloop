@@ -3116,5 +3116,87 @@
   "labels": [
    "unmatched:BOT Sludge"
   ]
+ },
+ {
+  "id": "R13-7207e7fea2",
+  "rule_id": "R13",
+  "title": "Documented external pathway: mill_scale",
+  "statement": "A documented external pathway exists for mill_scale (advisory): Tata Steel (CONFIRMED_PATHWAY, internal reuse in sinter making). A documented pathway is about this kind of material, not a statement that any company takes this plant's material.",
+  "family": null,
+  "category": "operations",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "document",
+    "source": "Tata Steel Integrated Report & Annual Accounts 2022-23, PDF page 136 (PW11)",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   }
+  ],
+  "weakest_basis": "OBSERVED",
+  "assumptions": [
+   "Pathway quotes are text-extracted and await the team's visual check.",
+   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
+  ],
+  "not_claimed": [
+   "that any company takes or pays for this plant's material",
+   "a ranking of companies",
+   "any quantity, price or saving"
+  ],
+  "what_would_change_this": [
+   "the team's visual check of the quotes",
+   "a document confirming or ruling out a lead"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED); pathway evidence from data/matching/pathways.csv (documents listed there, quotes awaiting the team's visual check)",
+  "source_values": [],
+  "labels": [
+   "mill_scale",
+   "Tata Steel (CONFIRMED_PATHWAY, internal reuse in sinter making)"
+  ]
+ },
+ {
+  "id": "R13-e39e732387",
+  "rule_id": "R13",
+  "title": "Documented external pathway: dust_sludge",
+  "statement": "A documented external pathway exists for dust_sludge (advisory): Tata Steel (CONFIRMED_PATHWAY, internal reuse in sinter making). A documented pathway is about this kind of material, not a statement that any company takes this plant's material.",
+  "family": null,
+  "category": "operations",
+  "severity": "info",
+  "severity_before_cap": "info",
+  "audience": "shift supervisor (ASSUMED role)",
+  "period": "",
+  "evidence": [
+   {
+    "type": "document",
+    "source": "Tata Steel Integrated Report & Annual Accounts 2022-23, PDF page 136 (PW12)",
+    "basis": "OBSERVED",
+    "unconfirmed": true
+   }
+  ],
+  "weakest_basis": "OBSERVED",
+  "assumptions": [
+   "Pathway quotes are text-extracted and await the team's visual check.",
+   "Some evidence values are text-extraction-only or not yet visually confirmed; see the visual-check list before acting."
+  ],
+  "not_claimed": [
+   "that any company takes or pays for this plant's material",
+   "a ranking of companies",
+   "any quantity, price or saving"
+  ],
+  "what_would_change_this": [
+   "the team's visual check of the quotes",
+   "a document confirming or ruling out a lead"
+  ],
+  "scenario_ref": null,
+  "basis_for_rule": "team heuristic (ASSUMED); pathway evidence from data/matching/pathways.csv (documents listed there, quotes awaiting the team's visual check)",
+  "source_values": [],
+  "labels": [
+   "dust_sludge",
+   "Tata Steel (CONFIRMED_PATHWAY, internal reuse in sinter making)"
+  ]
  }
 ]

@@ -23,6 +23,8 @@ DOCS = [  # key, title, file, url, named PDF page (None = HTML)
      "https://www.jswcement.in/wp-content/uploads/2026/08/JSW-Cement-RHP.pdf", 50),
     ("sagar_ir_2024_25", "Sagar Cements Integrated Annual Report 2024-25 (HTML page)", "sagar_ir_2024_25/index.html",
      "https://sagarcements.in/Integrated-Report-2024-25/index.html", None),
+    ("tata_ir_2022_23", "Tata Steel Integrated Report & Annual Accounts 2022-23", "tata_ir_2022_23/tata-steel-ir-2022-23.pdf",
+     "https://www.tatasteel.com/investors/integrated-report-2022-23/tata-steel-ir-2022-23.pdf", 137),
     ("ppcc_slag_guidelines", "Guidelines on Management of Pyro-metallurgical Slags - Iron & Steel Slags (as served by Puducherry PCC)",
      "ppcc_slag_guidelines/Guidelines for management of iron & steel slag for compliance of iron and steel industries.pdf",
      "https://dste.py.gov.in/ppcc/pdf/Guidelines/Guidelines%20for%20management%20of%20iron%20%26%20steel%20slag%20for%20compliance%20of%20iron%20and%20steel%20industries.pdf", 21),

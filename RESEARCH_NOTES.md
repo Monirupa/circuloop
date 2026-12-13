@@ -3623,6 +3623,33 @@ These rules were committed before any matching source was downloaded or any matc
   - the leads in `docs/candidate_sources.md` are not downloaded;
   - the inventory's keyword scan reads every page of each PDF (recorded deviation, values masked);
   - pathway questions in offline mode are keyword-routed.
+- **Commit:** `a272ac3` at 23:56 (2026-12-12).
+
+#### [2026-12-13 08:23] Tata Steel Integrated Report 2022-23 read (user approval: "Yes, Tata IR 2022-23")
+- **Download:**
+  - Headers: 200, PDF, 14,850,049 bytes.
+  - Downloaded into a new folder, `data/sources/tata_ir_2022_23/` (git-ignored), from https://www.tatasteel.com/investors/integrated-report-2022-23/tata-steel-ir-2022-23.pdf.
+  - Verified: 14,850,049 bytes, starts with `%PDF-1.6`, 597 pages, **SHA-256 `c9ccaf37873ce4fbf8a1034288d4d5ba9c976f3f6656d45bcfb4165e4904bd27`**.
+  - Added to `scripts/inventory_sources.py` (URL) and `scripts/matching_build.py` (named page 137). Both were rerun: 17 files in the inventory; 93 passages from this report in `candidate_passages.csv` (git-ignored).
+- **Read:** PDF pages 135–139 (the named page 137 ±2) and the keyword passages.
+  - The by-product section is on **PDF page 136, printed page 23** (the report numbers its sections separately; the printed number is as detected in the footer).
+  - It describes the Industrial By-Product Management Division and lists external and internal applications. **None of the other 13 leads is named in this report's passages.**
+- **New pathway records** (both CONFIRMED_PATHWAY: Tata Steel's own internal reuse; quote, 18 words, "mill scale and sludge, iron-bearing muck, gas cleaning plant sludge, Steel Slag fines etc. are used for sinter-making"):
+  - PW11: Tata Steel, mill_scale, internal reuse in sinter making;
+  - PW12: Tata Steel, dust_sludge, internal reuse in sinter making.
+  - **Neither is evidence that Tata Steel takes any other plant's material** (stated in each note).
+- **New material–pathway rules** (from the same page):
+  - BF slag → cement manufacturing "as a replacement for clinker";
+  - LD (BOF) slag (condition "non-metallic component of steelmaking slag") → civil works, road construction, fly ash bricks;
+  - mill_scale → sinter making;
+  - dust_sludge → sinter making.
+- **Checks:**
+  - `scripts/verify_pathway_quotes.py` → **verified** (20 records, 2 specs, 9 rules).
+  - `data/matching/pathway_visual_checks.csv` now has 12 records, all "pending (team)".
+  - **Insight reports regenerated:** the extended sample gains 2 R13 insights (mill scale, dust and sludge; 53 → 55); SYNTHETIC 21 → 23; Tata unchanged (31).
+  - **96 tests OK** (1 skipped); regression snapshot (`reg_p7l`) **23 / 23 identical**; `data/kg.json` and the model unchanged.
+- **Lead status after this report:** Tata Steel is now also a CONFIRMED_PATHWAY for its own mill scale and gas cleaning sludge (internal sinter making), in addition to PROCESSING_PARTNER for its slag. The other 13 leads are unchanged.
+- **Files changed:** `scripts/matching_build.py`, `scripts/inventory_sources.py`, `data/sources_files.csv`, `data/sources_inventory.csv`, `data/matching/pathways.csv`, `material_pathway_rules.csv`, `pathway_visual_checks.csv`, `results/insights_tata_formv_extended.*`, `results/insights_synthetic_factory.*`, `RESEARCH_NOTES.md`.
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 

@@ -65,6 +65,12 @@ export async function renderTwin(main, st, arg) {
   }
   const names = SC ? SC.scenarios.map(x => x.name) : [];
   if (!names.includes(view.scenario)) { view.scenario = null; view.run = null; }
+  if (view.scenario && (!view.run || view.run.scenario.name !== view.scenario)) {
+    // opened with a scenario (the Scenario lab's link, or a reload): re-run it to get its differences against the baseline
+    const def = SC.scenarios.find(x => x.name === view.scenario);
+    try { view.run = await postJSON("/api/sim/run", { upload_id: st.uploadId, scenario: { name: def.name, levers: def.levers || [], coefficients: def.coefficients || {} } }); }
+    catch (e) { view.run = null; body.prepend(ErrorState(e)); }
+  }
   const sc = h("select", { id: "tw-scenario", disabled: !st.uploadId });
   const fillScenarios = list => clear(sc).append(...(st.uploadId
     ? list.map(n => h("option", { value: n === "baseline" ? "" : n, selected: (view.scenario || "") === (n === "baseline" ? "" : n) }, n === WHATIF ? "what-if (Twin view)" : n))

@@ -4318,6 +4318,12 @@ These rules were committed before any matching source was downloaded or any matc
   - new: `app/static/platform/js/twin3d.js`;
   - changed: `pages/twin.js`, `pages/scenarios.js` (export only), `platform.css`, `app/static/twin/README.md`, `docs/screens/*`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-16 23:21] 9-5 — Twin view opened with a scenario now shows its changes
+- **Problem:** opening the Twin view with a scenario already chosen (the Scenario lab's "Open in Twin view" link, or a reload on `#/twin/<name>`) showed that scenario's flows but no change highlights; differences were fetched only when the scenario menu changed.
+- **Fix** (`pages/twin.js`): on opening, if a scenario is chosen and its differences are not loaded, the saved scenario is re-run (`POST /api/sim/run`, paired with the baseline, so the same result) to get them.
+- **Check** (browser pane, `#/twin/twin_whatif` on `tata_formv_as_upload`): 4 glowing flows with "+1,405 t", "+805,129 t", "+113,386 t", "+256,137 t" at 2025-26+1 in the 3D view; 0 error states. `test_platform_ui` OK. The full test suite, smoke test and regression ran on the previous commit (`f3613cd`); this change touches only `twin.js`.
+- **Files:** `app/static/platform/js/pages/twin.js`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

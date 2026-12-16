@@ -4354,6 +4354,41 @@ These rules were committed before any matching source was downloaded or any matc
 - **First-run fix:** the older layout first gave 2 rows per statement instead of 6, because the whole-line match missed the number pair that shares its line with the label. The match now takes "two integers at the end of a line".
 - **Files:** `scripts/extract_form_v_water.py`, `data/samples/tata_formv_water.csv`, `data/form_v_visual_checks_water.csv`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-16 23:36] W2 — Company-level water and solid waste from the Tata Steel IR 2024-25 ESG Factsheet
+- **Download:**
+  - Header: 200, `application/pdf`, **402,765 bytes**.
+  - Saved into a new folder `data/sources/tata_ir_2024_25_esg/` (git-ignored) from https://www.tatasteel.com/investors/integrated-report-2024-25/pdf/Tata-Steel-IR-2024-25-ESG-Factsheet-140725.pdf.
+  - 402,765 bytes; starts with `%PDF-1.6`; **SHA-256 `683b43ec07d7d120b1f93dc1b9b1cf3f5e18acbf7cda368d9a64defeacff5ea2`**.
+  - Added to `scripts/inventory_sources.py`; inventory rerun: 19 files.
+- **"Pages 110 to 111" are printed page numbers, not PDF pages:** the factsheet PDF has **16 pages**.
+  - PDF page 4 carries the footer "110 -- 111" and holds the water table.
+  - PDF page 5 holds the waste table; no page number is found on it in the text.
+  - Only the row group "Tata Steel Limited@a" was used. Footnote @a: TS Jamshedpur, TS Kalinganagar for all years reported, TS Meramandali merged in FY2021-22, TS Gamharia merged in FY2023-24. **The scope changes over the five years.**
+  - NINL, Netherlands, UK and Thailand rows were ignored.
+- **Extraction** (`scripts/extract_tata_esg.py`, new): `pdftotext -layout` scrambles these tables (numbers are separated from their labels), so `pdftotext -table` was used; it keeps each row on one line.
+- **Year-to-column mapping, verified, not assumed:**
+  - Each number is assigned to the nearest year header (FY2020-21 … FY2024-25) by character position.
+  - Result: exactly one value per column in every row, in header order.
+  - Independent check: utilised ÷ generated gives 100, 98, 103, 115, 115 %, matching the factsheet's own printed "Solid waste utilisation %" row (100, 98, 103, 115, 115#).
+
+  | Row ("Tata Steel Limited@a") | Unit as printed | FY2020-21 | FY2021-22 | FY2022-23 | FY2023-24 | FY2024-25 |
+  |---|---|---|---|---|---|---|
+  | Fresh water consumption (footnote 4: drinking water not included) | Million m3 | 32.9 | 49.9 | 49.8 | 50.9 | 54.9 |
+  | Effluent discharge volume | Million m3 | 8.3 | 9.5 | 8.1 | 6.5 | 5.3# |
+  | Solid waste generated | Thousand Tonnes | 9,427 | 14,283 | 15,123 | 15,611 | 15,027 |
+  | Solid waste utilised | Thousand Tonnes | 9,417 | 14,057 | 15,559 | 17,955 | 17,242 |
+  | Solid waste sent to landfill / incineration | Thousand Tonnes | 5 | 12 | 15 | 16 | 5 |
+
+  "#" = KPI assured by Price Waterhouse & Co Chartered Accountants LLP (page footnote); kept in the value-as-printed text. Utilised exceeds generated from FY2022-23; footnote 5.a: "Some waste from previous year has been utilised". Kept as printed.
+- **`data/samples/tata_company_esg.csv`:** 35 rows = 25 printed values (basis OBSERVED, units as printed) + 10 DERIVED rows in m3.
+  - The DERIVED rows exist because "Million m3" is not an accepted upload unit; each is the million-m3 value × 1,000,000, with the conversion stated in its note.
+  - "Thousand Tonnes" is accepted by the upload (it converts it itself), so no extra row.
+  - Every row's note starts with "Tata Steel Limited, company level (not Main Works)" and the @a site list.
+  - Process ids: "Tata Steel Limited (company level)"; destinations "Solid waste utilised (company level)" and "Landfill or incineration (company level)".
+  - These rows are kept out of every Main Works sample.
+- **Visual-check list:** `data/esg_visual_checks.csv` (25 values, "pending (team)").
+- **Files:** `scripts/extract_tata_esg.py`, `scripts/inventory_sources.py`, `data/sources_files.csv`, `data/sources_inventory.csv`, `data/samples/tata_company_esg.csv`, `data/esg_visual_checks.csv`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

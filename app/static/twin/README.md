@@ -71,3 +71,30 @@ part names (e.g. `stock_bf_slag_bf_slag`, `use_sold`): they are expected to be m
       empty) per part. Names are case-sensitive; no spaces, no ".001" suffixes.
 - [ ] Y-up as exported by Blender's glTF exporter (default); 1 Blender unit = 1 m.
 - [ ] Check after export: open the GLB and confirm every `model_part` above that the plant has is present.
+
+## The viewer as built (2026-12-16)
+
+The viewer is the **Twin view** page of the platform dashboard (`/platform#/twin`, `app/static/platform/js/pages/twin.js`).
+`/static/twin/index.html` forwards there, passing `upload_id` and `scenario` from its query string.
+
+- **Data:** `GET /api/sim/state` only: the fixture when no upload is chosen, else `?upload_id=&scenario=&distribution=`.
+  Upload and scenario choices come from `/api/platform/uploads` and `/api/sim/scenarios`. The viewer computes no flow,
+  stock, balance or alert. It only scales drawing sizes (line width, fill height) to the largest value of the same unit
+  in the state.
+- **Drawing:** no 3D library and no download. An isometric projection in plain SVG, rotatable in 90-degree steps. While
+  `plant.glb` does not exist, **every node is a labelled generic box** at its `x, y, z` (the fallback above), with its
+  `model_part` in the tooltip and a "not in model" list. Box height depends on the node type only (process, route,
+  storage), never on data.
+- **Flows:** a curve between the two boxes, width by tonnes (per unit), and colour by evidence: OBSERVED, DERIVED or
+  ASSUMED, with ASSUMED also dashed. Moving dots show the direction. A zero flow is drawn thin and grey. Forecast steps
+  show the 90 % interval in the side panel.
+- **Stocks:** storage boxes fill to the step's level relative to their largest level in the timeline, with the tonnes
+  in text. Opening stock is unknown; the API's own note says so.
+- **Alerts:** the step's alerts ring their node (amber for warning, red for alarm) and are listed in the side panel.
+- **Time:** a slider and a play button step through `timeline`. Each step shows its period and kind (calibration,
+  validation or forecast).
+- **Honesty on screen:** `data_label`, the SYNTHETIC banner when `synthetic`, `validated` status, the notes and the
+  not-modelled list are always shown. The page title says "simulation-based digital model prototype (no live plant
+  link)". The word "digital twin" is not used as a claim.
+- **Accessibility:** a table of the current step's flows and stocks gives the same data as the drawing, and the
+  controls work with the keyboard.

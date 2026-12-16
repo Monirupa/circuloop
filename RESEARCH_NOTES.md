@@ -4233,6 +4233,18 @@ These rules were committed before any matching source was downloaded or any matc
 - The repository is public. Git-ignored files stay local only: `data/sources/`, `data/raw/*.csv`, models, `data/kg.json`, `uploads/`.
 - **Note:** this log entry itself is committed after the push, so the remote is one commit behind until the next push.
 
+### Phase 9 — Twin view (simulation-based digital model prototype viewer)
+
+#### [2026-12-16 19:10] 9-1 — Viewer design, before any code (user request: "make the digital twin simulation yourself and add it")
+- **What exists:**
+  - the simulation engine and the state contract (`GET /api/sim/state`, `app/sim/state.py`, `state_schema.py`; flows, stocks, alerts, evidence and a timeline over calibration / validation / forecast periods);
+  - a placeholder page `app/static/twin/index.html` that only printed the JSON.
+  - The Blender model `plant.glb` does not exist.
+- **Decision:** build the viewer now as a page of the platform dashboard, drawn in isometric plain SVG with no 3D library (no download, no CDN). Every part is a labelled generic box, the contract's own fallback for parts missing from `plant.glb`. A GLB-based 3D view stays possible later; it needs `plant.glb` from the team and a vendored 3D library (download needs approval).
+- **Naming** (CLAUDE.md rule 4): the page says "simulation-based digital model prototype (no live plant link)". The user's words "digital twin" are not used as a claim.
+- **Rules** written into `app/static/twin/README.md` ("The viewer as built"): the viewer computes nothing (drawing sizes only); evidence by colour plus dashes; honesty fields always shown; a table alternative to the drawing.
+- **Files:** `app/static/twin/README.md`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

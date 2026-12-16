@@ -4419,6 +4419,36 @@ These rules were committed before any matching source was downloaded or any matc
 - **Factsheet energy rows** (PDF page 6): total GJ and GJ/tcs, company level, with no split by gas or recovered heat. Year mapping ambiguous: three values under five headers. Not extracted.
 - **Files:** `docs/DATA_GAPS.md`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-16 23:44] W5 — Verification pack, tests, checks; end of Phase 10
+- **Pack builder** (`scripts/build_verification_pack.py`):
+  - adds the two new lists as item kinds **water fact** (WF001–WF030, from `data/form_v_visual_checks_water.csv`) and **company ESG fact** (CF001–CF025, from `data/esg_visual_checks.csv`);
+  - **keeps existing items and assignments stable:** the earlier assignment and agreement sample are read from the existing checker files. An existing item keeps its person; a new item on a page someone already owns goes to that person; new pages go to the least-loaded person. The earlier agreement sample is kept, and 10 % of the new items are added with their own seed (20261213 + 1).
+  - **Checked:** all 275 earlier checker rows are unchanged (none moved or lost); 61 rows added (55 own items, 6 second checks).
+- **Pack now:** 305 items (20 slag, 213 extended, 17 pathway, 30 water, 25 company ESG); agreement sample 31 items; 8 key collisions (7 before).
+
+  | Checker | Own | Second checks | Total rows | PDF pages |
+  |---|---|---|---|---|
+  | 1 | 76 | 5 | **81** | 16 |
+  | 2 | 76 | 11 | **87** | 10 |
+  | 3 | 76 | 8 | **84** | 10 |
+  | 4 | 77 | 7 | **84** | 8 |
+
+- **Tests:**
+  - `tests/test_water_data.py` (new, 6):
+    - extraction round trip: both scripts re-run reproduce the 4 committed files byte for byte (skipped if the PDFs are absent);
+    - the scope label starts every company-level note;
+    - no company-level row in `tata_formv_as_upload`, `tata_formv_extended` or `tata_formv_water`;
+    - water units kept as printed and marked TEXT EXTRACTION ONLY;
+    - DERIVED rows are exact ×1,000,000 conversions;
+    - the new items are in the pack.
+  - `tests/test_verification.py`: the agreement-sample size check now allows ±1 around 10 %: the stable sample is 25 earlier + 6 new = 31 for 305 items.
+- **Checks:**
+  - **all tests: Ran 129, OK (skipped=1)**;
+  - regression (`reg_p10`, fresh server on port 8007) **23 / 23 identical**; `/api/sim/state` fixture byte-identical;
+  - `results/` unchanged; `data/kg.json`, model, `consistency.py`, `prep.py` unchanged.
+- **Phase 10 commits:** `16d1763` (W1), `251efeb` (W2), `111472a` (W3), `3e4f3b3` (W4), and this one (W5). Not pushed.
+- **Files:** `scripts/build_verification_pack.py`, `docs/verification/*`, `tests/test_water_data.py`, `tests/test_verification.py`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

@@ -63,6 +63,23 @@ def items():
                     "what_to_look_for": f"quote: “{r['quote']}” ({r['company']}, {r['evidence_class']})",
                     "extracted_value": r["quote"], "match_key_file": "", "match_key_column": "", "match_key_value": "",
                     "match_key_pathway": r["pathway_id"], "source_list": "data/matching/pathway_visual_checks.csv"})
+    # Phase 10 (2026-12-16): Main Works water (Form V PART-B) and company-level ESG Factsheet values
+    for i, r in enumerate(rows("data/form_v_visual_checks_water.csv"), start=1):
+        f, url = where(r["file"])
+        out.append({"item_id": f"WF{i:03d}", "kind": "water fact", "priority": "", "document": Path(r["file"]).name,
+                    "file_or_url": f"{f or 'data/sources/' + r['file']} | {url}", "pdf_page": r["pdf_page"], "printed_page": r["printed_page"],
+                    "what_to_look_for": f"{r['item_as_printed']} ({r['column']}-year column{', ' + r['period_header_as_printed'] if r['period_header_as_printed'] else ''}): "
+                                        f"printed '{r['value_as_printed']}' {r['unit_as_printed']}" + (f". {r['interpretation']}" if r["interpretation"] else ""),
+                    "extracted_value": f"{r['value_as_printed']} {r['unit_as_printed']}", "match_key_file": r["file"], "match_key_column": r["column"],
+                    "match_key_value": r["value_as_printed"], "match_key_pathway": "", "source_list": "data/form_v_visual_checks_water.csv"})
+    for i, r in enumerate(rows("data/esg_visual_checks.csv"), start=1):
+        f, url = where(r["file"])
+        out.append({"item_id": f"CF{i:03d}", "kind": "company ESG fact", "priority": "", "document": Path(r["file"]).name,
+                    "file_or_url": f"{f} | {url}", "pdf_page": r["pdf_page"], "printed_page": r["printed_page"],
+                    "what_to_look_for": f"row '{r['row_label']}' under 'Tata Steel Limited@a', column {r['year_header']}: printed '{r['value_as_printed']}' "
+                                        f"{r['unit_as_printed']} (company level, not Main Works; check the year column)",
+                    "extracted_value": f"{r['value_as_printed']} {r['unit_as_printed']}", "match_key_file": r["file"], "match_key_column": "",
+                    "match_key_value": r["value_as_printed"], "match_key_pathway": "", "source_list": "data/esg_visual_checks.csv"})
     return out
 
 
@@ -73,18 +90,38 @@ def page_no(x):
         return 10 ** 6
 
 
-def split(its):
+def previous():
+    """Earlier assignment {item_id: checker index} and agreement sample {item_id: second checker index}, read from the
+    existing checker files, so that re-running keeps every existing item with the same person (Phase 10)."""
+    own, second = {}, {}
+    for c in range(N_CHECKERS):
+        f = OUT / f"checker_{c + 1}.csv"
+        if f.exists():
+            for r in csv.DictReader(open(f, encoding="utf-8")):
+                (second if r["overlap"].startswith("second") else own)[r["item_id"]] = c
+    return own, second
+
+
+def split(its, prev=None):
     """Whole (document, page) groups go to one person; priority groups first; then document and page order;
-    each group goes to the person with the fewest items so far (ties: lowest number)."""
+    each group goes to the person with the fewest items so far (ties: lowest number). Items assigned in an earlier run
+    keep their person; a new item on a page someone already owns goes to that person."""
+    prev = prev or {}
     groups = {}
     for it in its:
         groups.setdefault((it["document"], it["pdf_page"]), []).append(it)
     order = sorted(groups, key=lambda g: (0 if any(i["priority"] for i in groups[g]) else 1, g[0], page_no(g[1])))
     load, assign = [0] * N_CHECKERS, {}
+    for g in order:                                   # first the groups that already have an owner
+        owners = {prev[i["item_id"]] for i in groups[g] if i["item_id"] in prev}
+        if owners:
+            assign[g] = min(owners)
+            load[assign[g]] += len(groups[g])
     for g in order:
-        k = min(range(N_CHECKERS), key=lambda c: (load[c], c))
-        assign[g] = k
-        load[k] += len(groups[g])
+        if g not in assign:
+            k = min(range(N_CHECKERS), key=lambda c: (load[c], c))
+            assign[g] = k
+            load[k] += len(groups[g])
     return groups, order, assign
 
 
@@ -100,10 +137,14 @@ def main():
         w = csv.DictWriter(fh, fieldnames=PACK_COLS)
         w.writeheader()
         w.writerows({c: it.get(c, "") for c in PACK_COLS} for it in its)
-    groups, order, assign = split(its)
-    rng = random.Random(SEED)
+    prev_own, prev_second = previous()
+    groups, order, assign = split(its, prev_own)
     ids = sorted(it["item_id"] for it in its)
-    overlap = set(rng.sample(ids, max(1, round(OVERLAP_SHARE * len(ids)))))
+    if prev_own:                                      # keep the earlier sample; add 10 % of the new items (own seed)
+        new_ids = sorted(i for i in ids if i not in prev_own)
+        overlap = set(prev_second) | (set(random.Random(SEED + 1).sample(new_ids, round(OVERLAP_SHARE * len(new_ids)))) if new_ids else set())
+    else:
+        overlap = set(random.Random(SEED).sample(ids, max(1, round(OVERLAP_SHARE * len(ids)))))
     per = {c: [] for c in range(N_CHECKERS)}
     for g in order:
         for it in sorted(groups[g], key=lambda i: (0 if i["priority"] else 1, i["item_id"])):
@@ -112,7 +153,7 @@ def main():
     for g in order:                                   # the second person for an overlap item: the next checker
         for it in groups[g]:
             if it["item_id"] in overlap:
-                second = (assign[g] + 1) % N_CHECKERS
+                second = prev_second.get(it["item_id"], (assign[g] + 1) % N_CHECKERS)
                 per[second].append({**{c: it.get(c, "") for c in WORK_COLS}, "overlap": "second check (agreement sample)"})
                 extra[second] += 1
                 for row in per[assign[g]]:

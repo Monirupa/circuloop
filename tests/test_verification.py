@@ -105,7 +105,7 @@ class TestVerification(unittest.TestCase):
         own = [r for r in rows if not r["overlap"].startswith("second")]
         self.assertEqual(sorted(r["item_id"] for r in own), sorted(r["item_id"] for r in pack), "every item exactly once as own work")
         second = [r for r in rows if r["overlap"].startswith("second")]
-        self.assertEqual(len(second), round(0.10 * len(pack)))
+        self.assertLessEqual(abs(len(second) - 0.10 * len(pack)), 1, "about a 10 % agreement sample")
         first_checker = {}
         for c in range(1, 5):
             for r in csv.DictReader(open(ROOT / f"docs/verification/checker_{c}.csv", encoding="utf-8")):

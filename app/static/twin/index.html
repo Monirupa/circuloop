@@ -2,28 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Twin view (not built yet)</title>
-<style>
-  :root { --ink:#141211; --paper:#FFF8F3; --muted:#7a6a61; --line:#EBCDBB; }
-  body { margin:0; padding:16px; background:var(--paper); color:var(--ink); font:14px/1.5 system-ui, sans-serif; }
-  h1 { font-size:20px; margin:0 0 4px; }
-  p { margin:4px 0 12px; color:var(--muted); max-width:72ch; }
-  pre { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px; overflow:auto; font-size:12px; max-height:75vh; }
-  a { color:var(--ink); }
-</style>
+<title>Twin view</title>
+<link rel="icon" href="data:,">
 </head>
 <body>
-<h1>Twin view (not built yet)</h1>
-<p>Placeholder. The 3D twin will be built by the team in Blender and Three.js. It is a viewer only and computes nothing:
-it reads <code>/api/sim/state</code> and loads <code>models/plant.glb</code>. Below is the state it will read
-(currently a SYNTHETIC hand-written fixture). Contract: <code>app/static/twin/README.md</code>. <a href="/">Back to the dashboard</a></p>
-<pre id="state">Loading /api/sim/state ...</pre>
+<p>The Twin view is a page of the platform dashboard: <a href="/platform#/twin">open it</a>.</p>
 <script>
-fetch("/api/sim/state")
-  .then(r => r.ok ? r.json() : r.text().then(t => { throw new Error(r.status + " " + t); }))
-  .then(d => { document.getElementById("state").textContent = JSON.stringify(d, null, 2); })
-  .catch(e => { document.getElementById("state").textContent = "Could not load /api/sim/state: " + e.message; });
+// forwards old links (the original dashboard, the Scenario lab before 2026-12-16) to the Twin view page, keeping
+// upload_id and scenario; the viewer itself is app/static/platform/js/pages/twin.js (contract: README.md here)
+(function () {
+  var q = new URLSearchParams(location.search);
+  var up = q.get("upload_id"), sc = q.get("scenario");
+  if (up && /^[0-9a-f]{16}$/.test(up)) localStorage.setItem("cl.upload", up);
+  location.replace("/platform#/twin" + (sc && /^[A-Za-z0-9_-]{1,40}$/.test(sc) ? "/" + encodeURIComponent(sc) : ""));
+})();
 </script>
 </body>
 </html>

@@ -10,6 +10,7 @@ const cases = [
   () => assert.deepEqual(bannersFor("validation", false), { synthetic: false, docsNote: true }),
   () => assert.deepEqual(bannersFor("forecast", true), { synthetic: true, docsNote: false }),
   () => assert.deepEqual(bannersFor("unknown_page", true), { synthetic: false, docsNote: false }),
+  () => assert.deepEqual(bannersFor("twin", true), { synthetic: true, docsNote: false }),
 ];
 let fails = 0;
 cases.forEach((c, i) => { try { c(); } catch (e) { fails++; console.error(`case ${i}: ${e.message}`); } });

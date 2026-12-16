@@ -115,8 +115,8 @@ function result(st, R, notes) {
     notes ? h("p", { class: "note" }, `Coefficients user-entered, ASSUMED, by ${notes.by} (${notes.at})`, notes.note ? `: ${notes.note}` : "") : null,
     (R.user_coefficients || []).length ? DataTable([{ key: "coupling", label: "Coupling" }, { key: "value", label: "Coefficient", num: true },
       { key: "basis", label: "Basis", render: r => Badge(r.basis) }, { key: "source", label: "Source" }], R.user_coefficients) : null,
-    h("a", { class: "btn ghost twin-link", "aria-disabled": "true", title: "Placeholder viewer: the 3D model is not built yet",
-      href: `/static/twin/index.html?upload_id=${enc(st.uploadId)}&scenario=${enc(R.scenario.name)}` }, "Open in 3D twin view (placeholder)")));
+    h("a", { class: "btn", title: "Twin view: the simulation state of this scenario, drawn in 3D (generic boxes until the Blender model exists)",
+      href: `#/twin/${enc(R.scenario.name)}` }, "Open in Twin view")));
   for (const res of R.results) {
     const streams = [...new Set(res.differences.map(d => d.stream))];
     const sel = h("select", { "aria-label": "Stream" }, streams.map(x => h("option", { value: x }, streamName(x))));

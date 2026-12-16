@@ -140,6 +140,16 @@ class PlatformUI(unittest.TestCase):
             self.assertEqual(hashlib.sha256((ROOT / rel).read_bytes().replace(b"\r\n", b"\n")).hexdigest(), sha, rel)
         self.assertIn('href="/platform"', (ROOT / "app/static/app.js").read_text(encoding="utf-8"))
 
+    def test_twin_view_reads_the_state_and_forwards_old_links(self):
+        twin = (PLATFORM / "js" / "pages" / "twin.js").read_text(encoding="utf-8")
+        self.assertIn("/api/sim/state", twin)
+        self.assertIn("no live plant link", twin)
+        old = self.c.get("/static/twin/index.html")
+        self.assertEqual(old.status_code, 200)
+        self.assertIn("/platform#/twin", old.text)
+        self.assertNotRegex(old.text, r"https?://")
+        self.assertEqual(self.c.get("/api/sim/state").status_code, 200)
+
     def test_no_hard_coded_plant_or_company_names(self):
         names = re.compile(r"\b(Tata|JSW|Nuvoco|Dalmia|UltraTech|ACC|SAIL)\b")
         for p in ui_files(".html", ".js", ".css"):
@@ -148,7 +158,7 @@ class PlatformUI(unittest.TestCase):
 
     def test_new_pages_are_routed_and_load(self):
         app_js = (PLATFORM / "js" / "app.js").read_text(encoding="utf-8")
-        for page in ("scenarios", "forecast", "pathways", "assistant", "validation"):
+        for page in ("scenarios", "forecast", "pathways", "assistant", "validation", "twin"):
             self.assertIn(f"{page}: render", app_js.replace("scenarios: renderScenarios", "scenarios: render"), page)
             self.assertTrue((PLATFORM / "js" / "pages" / f"{page if page != 'scenarios' else 'scenarios'}.js").exists())
         self.assertNotIn("next release", app_js)

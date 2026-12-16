@@ -176,3 +176,21 @@ main { padding-bottom: 80px; }
 /* 8A */
 .dock-btn[hidden] { display: none; }
 .badge.disputed { background: var(--action-ink); color: #ffffff; border: 1px solid var(--action-ink); }
+
+/* Twin view (Phase 9) */
+.twin-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--s2); align-items: start; }
+.twin-stage { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: var(--s1); min-width: 0; }
+.twin-svg { display: block; max-height: 70vh; }
+.twin-side { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: var(--s2); max-height: 70vh; overflow-y: auto; }
+.twin-side h3 { margin: 0; }
+.twin-label { font-size: 13px; fill: var(--text); paint-order: stroke; stroke: #ffffff; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.twin-node, .twin-flow { cursor: pointer; }
+.twin-node:focus, .twin-flow:focus { outline: none; }
+.twin-node:focus polygon:last-of-type { stroke: var(--focus); stroke-width: 3; }
+.twin-flow:focus { stroke: var(--focus) !important; }
+.twin-player input[type=range] { width: 220px; }
+.twin-alerts { padding-left: 18px; font-size: 13px; }
+.twin-alerts .al-alarm strong { color: var(--action-ink); }
+.twin-alerts .al-warning strong { color: var(--review-ink); }
+@media (max-width: 1100px) { .twin-wrap { grid-template-columns: 1fr; } .twin-side { max-height: none; } }
+.meta { display: flex; flex-wrap: wrap; gap: var(--s1); align-items: center; margin: var(--s1) 0; }

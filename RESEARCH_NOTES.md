@@ -4245,6 +4245,31 @@ These rules were committed before any matching source was downloaded or any matc
 - **Rules** written into `app/static/twin/README.md` ("The viewer as built"): the viewer computes nothing (drawing sizes only); evidence by colour plus dashes; honesty fields always shown; a table alternative to the drawing.
 - **Files:** `app/static/twin/README.md`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-16 22:58] 9-2 — Twin view built, tested and linked
+- **Page:** `app/static/platform/js/pages/twin.js`, at `/platform#/twin`, listed under Plan in the navigation.
+  - Reads only `GET /api/sim/state`: the SYNTHETIC fixture when no upload is chosen, otherwise `?upload_id=&scenario=&distribution=`, with scenarios from `/api/sim/scenarios`.
+  - **Drawing:** isometric plain SVG with no library; 4 rotations; every part a labelled generic box at its x, y, z (box height by node type only); flows as curves with width by quantity within each unit, coloured by evidence (ASSUMED also dashed); moving dots for direction, which can be switched off and are off with reduced motion.
+  - **Stocks** fill their box relative to their own highest level. **Alerts** ring their part (amber dashed = warning, red = alarm).
+  - **Time:** a timeline slider and a play button through the calibration, validation and forecast steps.
+  - **Side panel:** the step's alerts, plus details of the selected part or flow (keyboard reachable). In forecast steps a note says the values are model output (ASSUMED) and the evidence badges describe the underlying records.
+  - **On screen:** `data_label`, validation status, notes, the not-modelled list and the parts missing from the 3D model; a table of each step's flows, stocks and alerts.
+  - The page computes nothing; only drawing sizes are scaled.
+- **Linked:** `/static/twin/index.html` (the old placeholder; still linked from the original dashboard) now forwards to `/platform#/twin`, passing `upload_id` and `scenario` (both checked against their patterns). The Scenario lab's link is now "Open in Twin view" (it was a disabled placeholder). The banner rule includes `twin` (SYNTHETIC when the upload is SYNTHETIC).
+- **Fixed during the browser check:** a stray "null" in the side panel (DOM `append(null)`; the panel now builds through `h()`), oversized arrowheads (marker scaled with the line width), status words running together (spacing), and a URL template that the API-path test could not read (the state URL is now written out in full).
+- **Checks:**
+  - **browser:** fixture 6 parts / 5 flows / 12 steps; the `tata_formv_as_upload` baseline 6 parts / 6 flows / 12 steps, "checked against held-out periods", part selection and the last forecast step working; no stray text, no exponent numbers, no horizontal scroll;
+  - **tests:** `test_platform_ui` 14 OK (new: the twin reads the state and the old page forwards with no external URL; twin in the routed-pages list); banner test 8 / 8; **all tests: Ran 123, OK (skipped=1)**;
+  - **smoke test** on a fresh server: Twin view loads for all three samples and at 1024 px with 0 console errors; **all checks passed**; 45 screenshots (4 new `*__twin.jpg`);
+  - **regression** (`reg_p9`): **23 / 23 identical**; `/api/sim/state` fixture byte-identical; `results/` unchanged.
+- **Limitations:**
+  - generic boxes until the team's `plant.glb` exists; a GLB view would need a vendored 3D library (download needs approval);
+  - labels overlap on the 35-part SYNTHETIC sample (the full name shows on hover and selection);
+  - one share distribution and one version set shown at a time.
+- **Not claimed:** a digital twin. There is no live plant link; the page says "simulation-based digital model prototype".
+- **Files:**
+  - new: `app/static/platform/js/pages/twin.js`, `docs/screens/*__twin.jpg`;
+  - changed: `app/static/twin/index.html`, `js/app.js`, `js/banner.js`, `pages/scenarios.js`, `platform.css`, `tests/test_platform_ui.py`, `tests/banner.test.mjs`, `scripts/ui_smoke.py`, `docs/screens/*`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

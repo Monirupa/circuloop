@@ -4464,6 +4464,11 @@ These rules were committed before any matching source was downloaded or any matc
 - **Open decision** (user asked to simulate water "similarly"): a routing fit needs recycled-water quantities. Possible routes: plant data, or an explicitly ASSUMED recycle share entered as a scenario. The latter needs an engine change and would be labelled ASSUMED and UNVALIDATED. Not done without a decision.
 - **Files:** `app/catalog/processes.yaml`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-16 23:54] Decision: water is not simulated until plant data arrives
+- **User decision:** "Wait for plant data". No ASSUMED recycle share is entered and the engine is unchanged. Process water keeps "complete" coverage (company-level rows) and "not modelled: no destinations reported" in the simulation.
+- **Needed from the plant:** yearly recycled-water quantities (the `water_recycle` route), ideally with Main Works fresh water and effluent volumes in m3, for at least five years. Recorded under "Plant contact" in `docs/OPEN_ITEMS.md`.
+- **Files:** `docs/OPEN_ITEMS.md`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

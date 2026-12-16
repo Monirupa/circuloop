@@ -48,6 +48,10 @@ exact context of each.
   not (reading A)? Without this, most balance rows stay "no verdict" (11 of 16 rows flag on clean data).
 - **The unsent Form V query** (`docs/drafts/form_v_query_draft.md`, to JSPCB or Tata Steel): the team decides whether to send
   it. Log any reply with its source and date before using it.
+- **Recycled water (decision 2026-12-16: wait for plant data):** yearly quantities of treated effluent sent back for reuse
+  (the `water_recycle` route), ideally with Main Works fresh water and effluent volumes in m3, for at least five years. Until
+  then process water shows coverage (company-level ESG Factsheet rows) but is not simulated; no ASSUMED recycle share is
+  used. See `docs/DATA_GAPS.md`.
 - **Stockpiles:** Form V reports no stock levels, so over-100 % utilisation (FY2020-21, FY2021-22) cannot be settled.
 
 ## Engineering

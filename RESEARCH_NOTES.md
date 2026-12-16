@@ -4405,6 +4405,20 @@ These rules were committed before any matching source was downloaded or any matc
 - Catalogue and engine unchanged.
 - **Files:** `scripts/report_water_coverage.py`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-16 23:39] W4 — Data gaps for by-product gas, waste heat, internal scrap, refractory (`docs/DATA_GAPS.md`)
+- **Search:** every non-duplicate source PDF in the inventory, page by page, with the patterns listed in the document. Every matching line that held a number was read. Command: a scratchpad script (pdftotext -layout plus regular expressions); the patterns and documents are listed in `docs/DATA_GAPS.md`.
+- **Finding, stated precisely:** in the documents searched, **no public plant-level (Main Works) time series of generation plus destinations** was found for any of the four families. The dashboard keeps "data needed".
+  - **The prompt's sentence would overstate it.** It asked to state "no public plant-level figures were found", but isolated figures exist, and `DATA_GAPS.md` lists them:
+    - by-product gas recovery rate 105,089 Nm3/hr, gas utilisation 97.48 %, LD gas recovery 62.62 % to 78.73 % (IR 2022-23 p. 282; one year; rates and shares);
+    - gas-holder capacities (EC report FY25 H2 p. 138);
+    - TRT power 110,354 MWh (IR 2022-23 p. 282; one year);
+    - company-level "Steel scrap recycled (internal & external)" (ESG Factsheet p. 7; IR 2022-23 p. 65);
+    - 12,000 t of used refractories recycled (IR 2022-23 pp. 53 / 135 / 147).
+
+    None gives generation and destinations for several years, so none can be modelled.
+- **Factsheet energy rows** (PDF page 6): total GJ and GJ/tcs, company level, with no split by gas or recovered heat. Year mapping ambiguous: three values under five headers. Not extracted.
+- **Files:** `docs/DATA_GAPS.md`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

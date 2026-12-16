@@ -29,9 +29,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCREENS = ROOT / "docs" / "screens"
 PAGES = ["actions", "flows", "families", "family/bf_slag", "family/_unclassified", "upload", "provenance",
-         "scenarios", "twin", "forecast", "pathways", "assistant", "validation"]
-TABLET = ["actions", "flows", "scenarios", "twin", "assistant"]          # also checked at 1024 x 768
-KEYWALK = ["actions", "assistant"]                               # Tab key walk
+         "scenarios", "twin", "forecast", "pathways", "buyers", "assistant", "validation"]
+TABLET = ["actions", "flows", "scenarios", "twin", "buyers", "assistant"]          # also checked at 1024 x 768
+KEYWALK = ["actions", "buyers", "assistant"]                               # Tab key walk
 SAMPLES = ["tata_formv_as_upload", "tata_formv_extended", "synthetic_factory"]
 MAX_BYTES = 300 * 1024
 # Known failures of EXISTING endpoints, reported in the results file instead of hidden. Each must name the API call.

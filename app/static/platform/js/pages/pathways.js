@@ -59,7 +59,8 @@ async function run(out, st, src) {
       ps.length ? ps.map(p => pathwayCard(p, byId[p.pathway_id])) : EmptyState("None", ["No record of this class for this stream."])));
   }
   out.append(h("details", { class: "card" }, h("summary", {}, `Names we could not confirm (${leads.length})`),
-    h("p", { class: "muted" }, "These names came up as leads, but the documents read do not show them using or processing this material. Names only."),
+    h("p", { class: "muted" }, "These names came up as leads, but the documents read do not show them using or processing this material. Names only. ",
+      "Later documents cover some of them: see ", h("a", { href: "#/buyers" }, "Potential buyers"), "."),
     h("ul", {}, leads.slice().sort((a, b) => a.company.localeCompare(b.company)).map(p => h("li", {}, p.company)))));
 }
 

@@ -160,7 +160,7 @@ class PlatformUI(unittest.TestCase):
 
     def test_new_pages_are_routed_and_load(self):
         app_js = (PLATFORM / "js" / "app.js").read_text(encoding="utf-8")
-        for page in ("scenarios", "forecast", "pathways", "assistant", "validation", "twin"):
+        for page in ("scenarios", "forecast", "pathways", "buyers", "assistant", "validation", "twin"):
             self.assertIn(f"{page}: render", app_js.replace("scenarios: renderScenarios", "scenarios: render"), page)
             self.assertTrue((PLATFORM / "js" / "pages" / f"{page if page != 'scenarios' else 'scenarios'}.js").exists())
         self.assertNotIn("next release", app_js)

@@ -1,0 +1,18 @@
+pathway_id,group,industry,role,evidence_period
+PW01,bf_slag,Cement,uses,not stated on the cited page
+PW02,bf_slag,Cement,uses,2024-25
+PW03,bf_slag,Cement,processes,2024-25
+PW04,ld_slag,Steel,own_reuse,2024-25
+PW05,bf_slag,Steel,own_reuse,2024-25
+PW06,ld_slag,Steel,own_reuse,2024-25
+PW07,bf_slag,Cement,uses,Fiscal 2025
+PW08,bf_slag,Cement,uses,Fiscal 2025
+PW09,bf_slag,Cement,uses,Fiscal 2025
+PW10,bf_slag,Cement,uses,not stated on the cited page
+PW11,iron_bearing,Steel,own_reuse,2022-23
+PW12,iron_bearing,Steel,own_reuse,2022-23
+PW13,bf_slag,Cement,uses,April to September 2020
+PW14,bf_slag,Cement,uses,April to September 2020
+PW15,bf_slag,Cement,uses,April to September 2020
+PW16,bf_slag,Cement,uses,April to September 2020
+PW17,bf_slag,Cement,uses,April to September 2020

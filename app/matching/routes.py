@@ -1,6 +1,7 @@
 """Matching endpoints (M5). No existing endpoint changes.
 
 GET /api/matching/sources                                   the evidence base with classes and check status
+GET /api/matching/buyers?upload_id=&period=                  potential buyers and industries, three by-product groups
 GET /api/matching/{upload_id}?stream=&iron=&free_lime=&quantity=&lat=&lon=
 GET /api/matching/{upload_id}/why?stream=&pathway_id=
 Errors: 404 unknown upload, stream or pathway; 409 mapping not applied; 400 missing or non-numeric parameter.
@@ -9,6 +10,7 @@ from fastapi import APIRouter, HTTPException, Query
 
 from graph.routes import _load
 
+from . import buyers as B
 from . import engine as E
 
 router = APIRouter()
@@ -33,6 +35,13 @@ def sources():
 def _props(iron, free_lime, quantity, lat, lon):
     return {"iron": _num("iron", iron), "free_lime": _num("free_lime", free_lime), "quantity": _num("quantity", quantity),
             "lat": _num("lat", lat), "lon": _num("lon", lon)}
+
+
+@router.get("/api/matching/buyers")
+def potential_buyers(upload_id: str = Query(None), period: str = Query(None)):
+    """upload_id is optional: the evidence is the same for every upload; with one, its own quantities are shown beside it."""
+    G = _load(upload_id)[1] if upload_id else None
+    return {"upload_id": upload_id, "period": period, **B.buyers(G, period or None)}
 
 
 @router.get("/api/matching/{upload_id}")

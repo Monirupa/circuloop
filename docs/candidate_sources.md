@@ -57,3 +57,12 @@ server headers only; nothing was downloaded or read.
 
 The Sagar Cements Integrated Report 2024-25 page links its full report as a PDF
 (`assets/pdf/SCL-Integrated-Report-FY-2024-25.pdf`); only the approved HTML page was read.
+
+## Potential buyers page: documents read on 2026-12-17
+
+Downloaded to `data/sources/` (git-ignored); title, URL, size and SHA-256 of each are in `data/matching/buyer_sources.csv`.
+Checked on the same day and **not available** (404): the JSW Steel Raigarh report (Oct 2024 to Mar 2025), the JSW Steel
+Vijayanagar EC report (Oct 2023 to Mar 2024) and the JSW Steel Salem environment statement 2024-25. The FSNL annual report
+2022-23 (fsnl.nic.in) did not answer; two FSNL fact sheets on steel.gov.in returned 404. Read but nothing used: Ministry of
+Steel Annual Report 2025-26, Shree Cement BRSR 2025-26, UltraTech ESG Factbook 2024-25, HeidelbergCement India directors'
+report (third-party copy).

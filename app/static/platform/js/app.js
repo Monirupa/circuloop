@@ -10,21 +10,22 @@ import { renderScenarios } from "./pages/scenarios.js";
 import { bannersFor, DOCS_NOTE } from "./banner.js";
 import { renderForecast } from "./pages/forecast.js";
 import { renderPathways } from "./pages/pathways.js";
+import { renderBuyers } from "./pages/buyers.js";
 import { renderAssistant, mountDock } from "./pages/assistant.js";
 import { renderValidation } from "./pages/validation.js";
 import { renderTwin } from "./pages/twin.js";
 
 const NAV = [
   ["Today", [["actions", "Actions"]]],
-  ["Materials", [["flows", "Flows"], ["families", "Process families"], ["pathways", "Pathways"]]],
+  ["Materials", [["flows", "Flows"], ["families", "Process families"], ["pathways", "Pathways"], ["buyers", "Potential buyers"]]],
   ["Plan", [["scenarios", "Scenario lab"], ["twin", "Twin view"], ["forecast", "Forecast and alerts"]]],
   ["Data", [["upload", "Upload and quality"], ["provenance", "Provenance"]]],
   ["Help", [["assistant", "Assistant"], ["validation", "What this system can and cannot tell you"]]],
 ];
 const PAGES = { actions: renderActions, flows: renderFlows, families: renderFamilies, family: renderFamily,
                 upload: renderUpload, provenance: renderProvenance, scenarios: renderScenarios, forecast: renderForecast,
-                pathways: renderPathways, assistant: renderAssistant, validation: renderValidation, twin: renderTwin };
-const NEEDS_UPLOAD = new Set(["actions", "flows", "families", "family", "provenance", "scenarios", "forecast", "pathways"]);
+                pathways: renderPathways, buyers: renderBuyers, assistant: renderAssistant, validation: renderValidation, twin: renderTwin };
+const NEEDS_UPLOAD = new Set(["actions", "flows", "families", "family", "provenance", "scenarios", "forecast", "pathways", "buyers"]);
 
 export const st = {
   uploadId: localStorage.getItem("cl.upload") || null,

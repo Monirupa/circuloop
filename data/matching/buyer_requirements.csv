@@ -1,0 +1,8 @@
+group,applies_to,requirement,quote,context_quote,source_id,pdf_page,printed_page,note
+bf_slag,ACC (Jhinkpani),glass content above 79 %,32.80 0.4 7.2 23.3 32.6 0.80,Analysis of Granulated Slag Consumed for the Manufacture of Slag Cement,ibm_2018,7,16-7,"Last column of Table 3. Reported analysis of slag consumed, not a tender limit."
+bf_slag,Penna Cement,particle size 0 to 2 mm,size : 0-2 mm,Analysis of Granulated Slag Consumed for the Manufacture of Slag Cement,ibm_2018,7,16-7,"Reported analysis of slag consumed, not a tender limit."
+bf_slag,Century Cement,"MgO at most 5.5 %, Al2O3 at most 17.0 %, sulphur at most 2.0 %",(max.) (max.) (max.),Analysis of Granulated Slag Consumed for the Manufacture of Slag Cement,ibm_2018,7,16-7,The only row of the table given as maximum limits.
+bf_slag,Slag cement makers in general,granulated form,Cement plants in the country producing slag cement require BF slag in granulated form,,ibm_2018,6,16-6,
+ld_slag,General,"limits on use: phosphorus, free lime, weight",The utilisation of SMS (particularly LD) slag is limited due to its,,ibm_2018,6,16-6,"The page lists phosphorous content, high free lime content and higher specific weight. No numeric limit is given."
+ld_slag,General,ageing and fine grinding before use,steel slag need to be properly aged and ground to very fine size before it can be explored to be utilised,,mos_energy_env,,,Undated web page. No duration or size is given.
+ld_slag,Railway ballast,"not allowed by the railway standard, according to the Ministry page",the RDSO standards do not presently allow use of iron and steel slag,,mos_energy_env,,,Undated web page; the present standard was not checked.

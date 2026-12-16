@@ -22,6 +22,7 @@ The dashboard is advisory decision support. It is not connected to plant control
 | Plan | Scenario lab | `#/scenarios` | `GET /api/sim/scenarios?upload_id=`, `POST /api/sim/run`, `GET /api/sim/model-parts?upload_id=`, `POST /api/platform/uploads/{id}/scenario-notes` |
 | Plan | Forecast and alerts | `#/forecast` | `GET /api/forecast/{id}/series`, `GET /api/forecast/{id}?series=`, `GET /api/forecast/explain?index=`, `GET /api/platform/energy-walkforward`, `GET /api/insights/{id}?` (rule R8 only for alerts) |
 | Plan | Pathways | `#/pathways` | `GET /api/matching/sources`, `GET /api/matching/{id}?stream=&iron=&free_lime=&quantity=&lat=&lon=`, `GET /api/matching/{id}/why?pathway_id=` |
+| Materials | Potential buyers | `#/buyers` | `GET /api/matching/buyers?upload_id=&period=` (companies and industries per by-product group: BF slag; LD slag; dust, sludge and mill scale) |
 | Help | Assistant (page `#/assistant` and a dock on every page) | `#/assistant` | `GET /api/assistant/status`, `POST /api/assistant/chat`, `POST /api/assistant/proposals/{id}/confirm`, `GET /api/platform/eval-questions` |
 | Help | What this system can and cannot tell you | `#/validation` | `GET /api/sim/validation?upload_id=`, `GET /api/platform/validation-summary`, `GET /api/platform/energy-walkforward`, coverage |
 

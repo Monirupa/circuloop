@@ -4469,6 +4469,8 @@ These rules were committed before any matching source was downloaded or any matc
 - **Needed from the plant:** yearly recycled-water quantities (the `water_recycle` route), ideally with Main Works fresh water and effluent volumes in m3, for at least five years. Recorded under "Plant contact" in `docs/OPEN_ITEMS.md`.
 - **Files:** `docs/OPEN_ITEMS.md`, `RESEARCH_NOTES.md`.
 
+- [2026-12-17 00:07] **Wording: "not modelled" → plain language**: 7 display phrases changed (2 section headings "Not modelled" → "Needs data" in `pages/twin.js` and `pages/validation.js`; 2 list-item templates → "<family> can't be simulated yet: <reason>"; 3 simulation reason texts reworded at display time by `plainReason()` in `js/names.js`; API values and the key `not_modelled` unchanged). Same commit: Twin view draws each family that needs data as a grey part (catalogue position from a new `viz` key of `/api/platform/catalogue`; no flow or number). No test asserted the old phrase. 129 tests OK; smoke test passed (45 screenshots); regression 23 / 23. Commit `f7e7f78`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

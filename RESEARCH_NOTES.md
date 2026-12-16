@@ -4449,6 +4449,21 @@ These rules were committed before any matching source was downloaded or any matc
 - **Phase 10 commits:** `16d1763` (W1), `251efeb` (W2), `111472a` (W3), `3e4f3b3` (W4), and this one (W5). Not pushed.
 - **Files:** `scripts/build_verification_pack.py`, `docs/verification/*`, `tests/test_water_data.py`, `tests/test_verification.py`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-16 23:54] Catalogue aliases for the company-level water rows (user decision: "Add catalogue aliases")
+- **Change** (`app/catalog/processes.yaml`, family `process_water`, match lists only):
+  - `process_water` gains "fresh water consumption";
+  - `effluent` gains "effluent discharge volume".
+  - A comment records that these are the ESG Factsheet's **company-level** row names (Tata Steel Limited, several sites, not Main Works). Facts keep their source document and scope note, so coverage and balance show where they came from.
+  - No route, value or other entry changed.
+- **Effect** (`scripts/report_water_coverage.py` rerun):
+  - `tata_company_esg.csv`: **process_water: complete** (process_water in and effluent out present, 5 periods FY2020-21 to FY2024-25, from the DERIVED m3 rows; the "Million m3" rows are still rejected by the unit check);
+  - the solid-waste rows stay unmatched (no catalogue family for total solid waste);
+  - `tata_formv_water.csv` unchanged (rate units rejected).
+- **Simulation:** still not modelled. `build_model` gives "process_water:effluent: no destinations reported: routing not modelled (generation only)". The routing model needs, for past periods, the quantity of effluent sent to the recycle route (`water_recycle`), and **no public row gives it**.
+- **Checks:** **all tests: Ran 129, OK (skipped=1)**; regression (`reg_p10b`, fresh server on 8007) **23 / 23 identical**; fixture byte-identical; `results/` unchanged.
+- **Open decision** (user asked to simulate water "similarly"): a routing fit needs recycled-water quantities. Possible routes: plant data, or an explicitly ASSUMED recycle share entered as a scenario. The latter needs an engine change and would be labelled ASSUMED and UNVALIDATED. Not done without a decision.
+- **Files:** `app/catalog/processes.yaml`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

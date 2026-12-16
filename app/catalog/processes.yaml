@@ -167,8 +167,11 @@ processes:
     inputs: [make-up water]
     outputs: [effluent, recycled water]
     match:
-      process_water: [process water, cooling water, make-up water, water]
-      effluent: [effluent, wastewater]
+      # "fresh water consumption" and "effluent discharge volume" (user decision 2026-12-16): the printed row names of
+      # the Tata Steel IR 2024-25 ESG Factsheet, which are COMPANY LEVEL (Tata Steel Limited, several sites), not Main
+      # Works. Facts keep their source and scope note, so the coverage and balance show which document they came from.
+      process_water: [process water, cooling water, make-up water, water, fresh water consumption]
+      effluent: [effluent, wastewater, effluent discharge volume]
     data_fields_needed:
       - {material: process_water, direction: in, unit_kind: volume, boundary: source, boundary_name: make_up_water}
       - {material: effluent, direction: out, unit_kind: volume}

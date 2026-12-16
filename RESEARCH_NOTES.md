@@ -4324,6 +4324,36 @@ These rules were committed before any matching source was downloaded or any matc
 - **Check** (browser pane, `#/twin/twin_whatif` on `tata_formv_as_upload`): 4 glowing flows with "+1,405 t", "+805,129 t", "+113,386 t", "+256,137 t" at 2025-26+1 in the 3D view; 0 error states. `test_platform_ui` OK. The full test suite, smoke test and regression ran on the previous commit (`f3613cd`); this change touches only `twin.js`.
 - **Files:** `app/static/platform/js/pages/twin.js`, `RESEARCH_NOTES.md`.
 
+### Phase 10 — Public water data, and the families still without data
+
+#### [2026-12-16 23:33] W1 — Main Works water from Form V PART-B
+- **Script:** `scripts/extract_form_v_water.py` (new), using the statement-to-file mapping of `scripts/extract_form_v_extended.py`. It reads PART-B "WATER & RAW MATERIAL CONSUMPTION" with `pdftotext -layout`, searching the 5 pages before PART-D.
+- **Output:** `data/samples/tata_formv_water.csv` in the extended sample's schema, and the visual-check list `data/form_v_visual_checks_water.csv`.
+  - Each row: basis OBSERVED; source document; SHA-256; URL; PDF and printed page; printed text; value and unit as printed; "TEXT EXTRACTION ONLY …, visual check pending".
+  - Units are kept as printed (**m3/day**, **m3/tcs**); nothing is converted.
+- **Every statement FY2019-20 to FY2024-25 prints a water block. No statement is missing one.**
+
+  | Statement | File | PDF / printed page | Rows | Printed categories |
+  |---|---|---|---|---|
+  | FY2019-20 | `form_v_fy2019-20/…2019-to-march-2020.pdf` | 4 / 2 | 6 | Industrial Consumption (inside Works as Makeup water), Domestic Consumption (Inside Works as drinking water), m3/day, previous and current year; specific water m3/tcs |
+  | FY2020-21 | `form_v/ec-compliance-…-april-2021-to-september-2021.pdf` | 86 / 2 | 6 | as FY2019-20 |
+  | FY2021-22 | `form_v/1-20230531_eccr_fy23h2_tsj-works.pdf` | 100 / 2 | 6 | as FY2019-20 |
+  | FY2022-23 | `form_v/1-20231128_eccr_tsj-works_fy24h1.pdf` | 107 / 2 | 4 | "Process & Cooling" and "Domestic Consumption", m3/day, one figure; specific water m3/tcs |
+  | FY2023-24 | `form_v/1-20240927_main-works-tsj_es_fy24.pdf` | 3 / 2 | 4 | as FY2022-23 |
+  | FY2024-25 | `form_v/es_fy25_tsj-main-works_s.pdf` | 3 / 2 | 4 | as FY2022-23 |
+
+- **30 rows** in total.
+  - Specific water consumption, crude steel (m3/tcs, by year as printed): 2018-19 3.27; 2019-20 2.80; 2020-21 2.25; 2021-22 2.18; 2022-23 1.97; 2023-24 1.62; 2024-25 1.37. Each year after 2018-19 is printed twice: as the current year of its own statement and as the previous year of the next. Both copies are kept with their source; they are equal as extracted.
+  - Water in m3/day, industrial: 2018-19 91,540; 2019-20 78,212; 2020-21 54,497; 2021-22 61,214.
+  - Water in m3/day, domestic: 10,680; 10,691; 10,586; 10,071.
+  - "Process & Cooling" / "Domestic": 2022-23 57,584 / 10,250; 2023-24 47,133 / 10,008; 2024-25 39,423 / 10,464.
+- **Interpretations, both stated in the row notes and on the visual-check list:**
+  1. **Older layout:** in the text the first number pair (industrial) shares a line with the "Domestic Consumption" label, and the second pair (domestic) sits on the next line. Values are paired with labels by line order.
+  2. **Newer layout:** no year is printed beside the m3/day figures; the period is taken from the statement year.
+- **Category change:** the older statements print "Industrial" (makeup) and "Domestic"; the newer print "Process & Cooling" and "Domestic". Kept as printed; the categories are not mapped onto each other.
+- **First-run fix:** the older layout first gave 2 rows per statement instead of 6, because the whole-line match missed the number pair that shares its line with the label. The match now takes "two integers at the end of a line".
+- **Files:** `scripts/extract_form_v_water.py`, `data/samples/tata_formv_water.csv`, `data/form_v_visual_checks_water.csv`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

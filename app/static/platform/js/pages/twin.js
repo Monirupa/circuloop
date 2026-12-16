@@ -1,17 +1,20 @@
 // Twin view: a viewer of GET /api/sim/state, the simulation-based digital model prototype (no live plant link).
-// It computes nothing: flows, stocks, alerts and evidence all come from the state. Drawing sizes (line width, fill
-// height) are scaled to the largest value of the same unit in the state. Every part is a labelled generic box at its
-// x, y, z (the contract's fallback while plant.glb does not exist). Rules: app/static/twin/README.md.
-import { getJSON, enc } from "../api.js";
+// It computes nothing: flows, stocks, alerts and evidence come from the state; "what changed" comes from POST
+// /api/sim/run (differences against the baseline with the same random draws). Drawing sizes (line width, heap height)
+// are scaled to the largest value of the same unit or part in the state. Shapes are illustrative by part type and
+// positions are the catalogue's drawing hints (js/twin3d.js). Rules: app/static/twin/README.md.
+import { getJSON, postJSON, enc } from "../api.js";
 import { h, clear, Badge, Banner, Card, DataTable, ErrorState, Skeleton, kv } from "../components.js";
 import { fmtNum, fmtQty, fmtInterval } from "../format.js";
 import { loadNames, streamName, nodeName } from "../names.js";
+import { partShape, makeProjector, faceSvg } from "../twin3d.js";
+import { leverRow } from "./scenarios.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const EV_COLOR = { OBSERVED: "#1d5c2e", DERIVED: "#2e3a7a", ASSUMED: "#a2531a" };
-const HEIGHT = { process: 8, route: 4.5, storage: 4.5 };   // drawing only: by node type, never by data
-const BOX = 5, K = 6.2;
-const view = { rot: 0, step: 0, playing: null, selected: null, dist: "normal", scenario: null };
+const WHATIF = "twin_whatif";                 // the Twin view's own saved scenario (overwritten on each Apply)
+const view = { mode: "plan", rot: 0, cam: { yaw: 35, pitch: 32, dist: 150 }, step: 0, playing: null, selected: null,
+               dist: "normal", scenario: null, run: null, labels: null };
 
 function s(tag, attrs = {}, ...kids) {
   const el = document.createElementNS(NS, tag);
@@ -27,39 +30,69 @@ function friendly(n) {
   if (id.startsWith("dst:")) return nodeName(id.slice(4), id.slice(4));
   return n.label;
 }
-
-// rotate (x, y) about the grid centre in 90-degree steps, then project isometrically
-function rot(x, y) {
-  let dx = x - 50, dy = y - 50;
-  for (let i = 0; i < view.rot; i++) [dx, dy] = [dy, -dx];
-  return [dx, dy];
-}
-const P = (rx, ry, z) => [(rx - ry) * 0.866 * K, (rx + ry) * 0.5 * K - z * K * 0.9];
-
 function unitOf(state, material) { return state.units[`stream:${material}`] || state.units.flows || "unit not given"; }
+function camera() {
+  return view.mode === "plan" ? { yaw: 45 + 90 * view.rot, pitch: 35, persp: false, dist: 150 } : { ...view.cam, persp: true };
+}
+
+// differences of the applied scenario for one period, keyed by twin flow id / producer node id (values from the API)
+function changesAt(S, period) {
+  if (!view.run) return { flows: {}, nodes: {}, rows: [] };
+  const res = view.run.results.find(r => r.distribution === view.dist && r.version_set === S.version_set) || view.run.results[0];
+  const rows = res.differences.filter(d => d.period === period && Math.abs(d.difference.median) > 0);
+  const flows = {}, nodes = {};
+  for (const d of rows) {
+    const m = String(d.quantity).match(/^flow to (.+)$/);
+    if (m) flows[`src:${d.stream}->dst:${m[1]}`] = d;
+    else if (d.quantity === "generated") nodes[`src:${d.stream}`] = d;
+  }
+  return { flows, nodes, rows };
+}
 
 export async function renderTwin(main, st, arg) {
-  view.scenario = arg ? decodeURIComponent(arg) : view.scenario;
+  if (arg) view.scenario = decodeURIComponent(arg);
   main.append(h("h1", {}, "Twin view"),
     h("p", { class: "lead" }, "Simulation-based digital model prototype (no live plant link). It replays the simulation state; it does not watch the plant."));
   const controls = h("div", { class: "filters twin-controls" });
+  const whatif = h("div");
   const body = h("div", {}, Skeleton(6));
-  main.append(controls, body);
+  main.append(controls, whatif, body);
   await loadNames();
-  let scenarios = [];
+  let SC = null;
   if (st.uploadId) {
-    try { scenarios = (await getJSON(`/api/sim/scenarios?upload_id=${enc(st.uploadId)}`)).scenarios.map(x => x.name); }
+    try { SC = await getJSON(`/api/sim/scenarios?upload_id=${enc(st.uploadId)}`); }
     catch (e) { clear(body).append(ErrorState(e)); return; }
   }
-  if (!scenarios.includes(view.scenario)) view.scenario = null;
-  const sc = h("select", { id: "tw-scenario", disabled: !st.uploadId },
-    st.uploadId ? scenarios.map(n => h("option", { value: n === "baseline" ? "" : n, selected: (view.scenario || "") === (n === "baseline" ? "" : n) }, n))
-      : h("option", {}, "fixture (no upload chosen)"));
+  const names = SC ? SC.scenarios.map(x => x.name) : [];
+  if (!names.includes(view.scenario)) { view.scenario = null; view.run = null; }
+  const sc = h("select", { id: "tw-scenario", disabled: !st.uploadId });
+  const fillScenarios = list => clear(sc).append(...(st.uploadId
+    ? list.map(n => h("option", { value: n === "baseline" ? "" : n, selected: (view.scenario || "") === (n === "baseline" ? "" : n) }, n === WHATIF ? "what-if (Twin view)" : n))
+    : [h("option", {}, "fixture (no upload chosen)")]));
+  fillScenarios(names);
   const di = h("select", { id: "tw-dist", disabled: !st.uploadId }, ["normal", "lognormal"].map(d => h("option", { value: d, selected: view.dist === d }, d)));
-  sc.addEventListener("change", () => { view.scenario = sc.value || null; view.step = 0; load(); });
+  sc.addEventListener("change", async () => {
+    view.scenario = sc.value || null; view.step = 0;
+    view.run = null;
+    const def = SC && SC.scenarios.find(x => x.name === view.scenario);
+    if (def) {   // re-run the saved scenario to get its differences against the baseline (same random draws)
+      try { view.run = await postJSON("/api/sim/run", { upload_id: st.uploadId, scenario: { name: def.name, levers: def.levers || [], coefficients: def.coefficients || {} } }); }
+      catch (e) { body.prepend(ErrorState(e)); }
+    }
+    load();
+  });
   di.addEventListener("change", () => { view.dist = di.value; load(); });
   controls.append(h("label", { for: "tw-scenario" }, "Scenario", sc), h("label", { for: "tw-dist" }, "Share distribution", di),
-    h("span", { class: "muted" }, st.uploadId ? "Saved scenarios come from the Scenario lab." : "Choose an upload in the top bar to view its simulation; until then the SYNTHETIC fixture is shown."));
+    h("span", { class: "muted" }, st.uploadId ? "Change the factory below, or pick a scenario saved in the Scenario lab." : "Choose an upload in the top bar to view its simulation; until then the SYNTHETIC fixture is shown."));
+  if (SC) whatif.append(whatIfPanel(st, SC, async R => {
+    view.run = R; view.scenario = WHATIF;
+    SC = await getJSON(`/api/sim/scenarios?upload_id=${enc(st.uploadId)}`);
+    fillScenarios(SC.scenarios.map(x => x.name));
+    view.step = 0;
+    await load();
+    const firstForecast = view.state ? view.state.timeline.findIndex(t => t.kind === "forecast") : -1;
+    if (firstForecast >= 0) { view.step = firstForecast; draw(body, view.state); }
+  }));
 
   async function load() {
     stop();
@@ -69,17 +102,55 @@ export async function renderTwin(main, st, arg) {
       : "/api/sim/state";                                   // no upload: the SYNTHETIC fixture
     let S;
     try { S = await getJSON(url); } catch (e) { clear(body).append(ErrorState(e)); return; }
+    view.state = S;
     view.step = Math.min(view.step, S.timeline.length - 1);
     view.selected = null;
+    if (view.labels === null) view.labels = S.nodes.length <= 15;
     draw(body, S);
   }
   await load();
 }
 
+function whatIfPanel(st, SC, onApplied) {
+  const levers = [];
+  const msg = h("div");
+  const apply = h("button", { type: "submit", class: "btn primary" }, "Apply to the twin");
+  const reset = h("button", { type: "button", class: "btn ghost" }, "Back to baseline");
+  const f = h("form", { class: "whatif-form" },
+    h("p", { class: "muted" }, "Pick one or more changes and apply them. The simulation reruns and the plant redraws; flows that changed are highlighted in the forecast steps, ",
+      "with the change against the baseline as the simulation reports it. Every result is ASSUMED: a model run, not a plant measurement."),
+    h("div", { class: "whatif-levers" }, SC.levers.map(lv => leverRow(lv, levers))), h("p", {}, apply, " ", reset), msg);
+  f.addEventListener("submit", async e => {
+    e.preventDefault(); clear(msg);
+    const lv = [];
+    for (const r of levers) {
+      if (!r.on.checked) continue;
+      const v = Number(r.val.value);
+      if (r.val.value === "" || !Number.isFinite(v)) { msg.append(ErrorState({ status: 400, detail: `give a value for ${r.lever}` })); return; }
+      const o = { lever: r.lever, value: v };
+      for (const [k, el] of Object.entries(r.extra)) o[k] = el.value;
+      lv.push(o);
+    }
+    if (!lv.length) { msg.append(ErrorState({ status: 400, detail: "tick at least one change and give its value" })); return; }
+    apply.disabled = true; msg.append(Skeleton(1));
+    try {
+      const R = await postJSON("/api/sim/run", { upload_id: st.uploadId, scenario: { name: WHATIF, levers: lv, coefficients: {} } });
+      clear(msg).append(h("p", { class: "note" }, `Applied: ${lv.map(x => `${x.lever.replace(/_/g, " ")} ${fmtNum(x.value)}`).join("; ")}. ${R.label}.`));
+      f.closest("details").open = false;                     // fold the panel so the redrawn plant is in view
+      await onApplied(R);
+      document.querySelector(".twin-player")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (e2) { clear(msg).append(ErrorState(e2)); }
+    apply.disabled = false;
+  });
+  reset.addEventListener("click", () => { const sel = document.getElementById("tw-scenario"); sel.value = ""; sel.dispatchEvent(new Event("change")); });
+  return h("details", { class: "card whatif", open: !view.run }, h("summary", {}, h("strong", {}, "Change the factory (what-if)"),
+    h("span", { class: "muted" }, " — open to change production, routes, recycling, gas use or scrap return")), f);
+}
+
 function stop() { if (view.playing) { clearInterval(view.playing); view.playing = null; } }
 
 function draw(body, S) {
-  const max = {};                                       // drawing scale per unit (largest value in the state)
+  const max = {};
   const fUnit = Object.fromEntries(S.flows.map(f => [f.id, unitOf(S, f.material)]));
   for (const t of S.timeline) for (const [fid, v] of Object.entries(t.flows)) max[fUnit[fid]] = Math.max(max[fUnit[fid]] || 0, v);
   const stockMax = {};
@@ -91,7 +162,7 @@ function draw(body, S) {
     h("div", { class: "meta" },
       h("span", { class: `badge ${S.validated === true ? "basis-observed" : "unconfirmed"}` },
         S.validated === true ? "CHECKED AGAINST HELD-OUT PERIODS" : S.validated === undefined ? "FIXTURE (NOT A SIMULATION RUN)" : "UNVALIDATED"),
-      S.scenario ? h("span", {}, `Scenario: ${S.scenario.name}`, (S.scenario.levers || []).length ? " (ASSUMED)" : "") : null,
+      S.scenario ? h("span", {}, `Scenario: ${S.scenario.name === WHATIF ? "what-if (Twin view)" : S.scenario.name}`, (S.scenario.levers || []).length ? " (ASSUMED)" : "") : null,
       S.version_set ? h("span", { class: "muted" }, `Version set: ${S.version_set}`) : null,
       h("span", { class: "muted" }, `${fmtNum(S.nodes.length, 0)} parts, ${fmtNum(S.flows.length, 0)} flows, ${fmtNum(S.timeline.length, 0)} steps`)));
   const stage = h("div", { class: "twin-stage" });
@@ -99,21 +170,35 @@ function draw(body, S) {
   const slider = h("input", { type: "range", id: "tw-step", min: 0, max: S.timeline.length - 1, step: 1, value: view.step, "aria-describedby": "tw-step-label" });
   const stepLabel = h("span", { id: "tw-step-label", class: "tabnum" });
   const play = h("button", { type: "button", class: "btn primary" }, "Play");
-  const rotL = h("button", { type: "button", class: "btn", "aria-label": "Rotate view left" }, "Rotate left");
-  const rotR = h("button", { type: "button", class: "btn", "aria-label": "Rotate view right" }, "Rotate right");
+  const mode = h("div", { class: "tabs", role: "group", "aria-label": "View" },
+    [["plan", "Plan view"], ["3d", "3D view"]].map(([m, t]) => h("button", { type: "button", class: "btn", "aria-pressed": String(view.mode === m),
+      onclick: () => { view.mode = m; draw(body, S); } }, t)));
+  const camBtns = view.mode === "plan"
+    ? [h("button", { type: "button", class: "btn", onclick: () => { view.rot = (view.rot + 3) % 4; render(); } }, "Rotate left"),
+       h("button", { type: "button", class: "btn", onclick: () => { view.rot = (view.rot + 1) % 4; render(); } }, "Rotate right")]
+    : [h("button", { type: "button", class: "btn small", "aria-label": "Orbit left", onclick: () => { view.cam.yaw -= 20; render(); } }, "↺"),
+       h("button", { type: "button", class: "btn small", "aria-label": "Orbit right", onclick: () => { view.cam.yaw += 20; render(); } }, "↻"),
+       h("button", { type: "button", class: "btn small", "aria-label": "Tilt up", onclick: () => { view.cam.pitch = Math.min(80, view.cam.pitch + 8); render(); } }, "↑"),
+       h("button", { type: "button", class: "btn small", "aria-label": "Tilt down", onclick: () => { view.cam.pitch = Math.max(8, view.cam.pitch - 8); render(); } }, "↓"),
+       h("button", { type: "button", class: "btn small", "aria-label": "Zoom in", onclick: () => { view.cam.dist = Math.max(70, view.cam.dist - 20); render(); } }, "+"),
+       h("button", { type: "button", class: "btn small", "aria-label": "Zoom out", onclick: () => { view.cam.dist = Math.min(400, view.cam.dist + 20); render(); } }, "−"),
+       h("span", { class: "muted" }, "or drag the view to orbit, scroll to zoom")];
+  const motion = h("input", { type: "checkbox", id: "tw-motion", checked: !matchMedia("(prefers-reduced-motion: reduce)").matches });
+  const labels = h("input", { type: "checkbox", id: "tw-labels", checked: view.labels });
   const tables = h("div");
-  const player = h("div", { class: "filters twin-player" }, play, h("label", { for: "tw-step" }, "Step", slider), stepLabel, rotL, rotR,
-    h("label", { class: "muted" }, h("input", { type: "checkbox", id: "tw-motion", checked: !matchMedia("(prefers-reduced-motion: reduce)").matches }), " moving dots"));
+  const player = h("div", { class: "filters twin-player" }, mode, play, h("label", { for: "tw-step" }, "Step", slider), stepLabel, ...camBtns,
+    h("label", { for: "tw-motion", class: "muted" }, motion, " moving dots"), h("label", { for: "tw-labels", class: "muted" }, labels, " all labels"));
   clear(body).append(head, player, h("div", { class: "twin-wrap" }, stage, side), legend(), tables, extras(S, missing));
 
-  const render = () => {
+  function render() {
     const step = S.timeline[view.step];
     slider.value = view.step;
     stepLabel.textContent = `${step.period} (${step.kind || "fixture"}), step ${view.step + 1} of ${S.timeline.length}`;
-    clear(stage).append(scene(S, step, max, fUnit, stockMax, missing, sel => { view.selected = sel; render(); }));
-    clear(side).append(sidePanel(S, step, fUnit, missing));
+    const ch = changesAt(S, step.period);
+    clear(stage).append(scene(S, step, max, fUnit, stockMax, missing, ch, motion.checked, labels.checked, sel => { view.selected = sel; render(); }));
+    clear(side).append(sidePanel(S, step, fUnit, missing, ch));
     clear(tables).append(stepTables(S, step, fUnit));
-  };
+  }
   slider.addEventListener("input", () => { stop(); play.textContent = "Play"; view.step = Number(slider.value); render(); });
   play.addEventListener("click", () => {
     if (view.playing) { stop(); play.textContent = "Play"; return; }
@@ -124,82 +209,102 @@ function draw(body, S) {
       view.step += 1; render();
     }, 1400);
   });
-  rotL.addEventListener("click", () => { view.rot = (view.rot + 3) % 4; render(); });
-  rotR.addEventListener("click", () => { view.rot = (view.rot + 1) % 4; render(); });
-  player.querySelector("#tw-motion").addEventListener("change", render);
+  motion.addEventListener("change", render);
+  labels.addEventListener("change", () => { view.labels = labels.checked; render(); });
+  if (view.mode === "3d") {                                   // drag to orbit, wheel to zoom
+    let drag = null;
+    stage.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, yaw: view.cam.yaw, pitch: view.cam.pitch }; stage.setPointerCapture(e.pointerId); });
+    stage.addEventListener("pointermove", e => {
+      if (!drag) return;
+      view.cam.yaw = drag.yaw + (e.clientX - drag.x) * 0.4;
+      view.cam.pitch = Math.max(8, Math.min(80, drag.pitch + (e.clientY - drag.y) * 0.3));
+      render();
+    });
+    stage.addEventListener("pointerup", () => { drag = null; });
+    stage.addEventListener("wheel", e => { e.preventDefault(); view.cam.dist = Math.max(70, Math.min(400, view.cam.dist + Math.sign(e.deltaY) * 15)); render(); }, { passive: false });
+  }
   render();
 }
 
-function scene(S, step, max, fUnit, stockMax, missing, onSelect) {
-  const motion = document.getElementById("tw-motion") ? document.getElementById("tw-motion").checked : false;
-  const nodes = S.nodes.map(n => {
-    const [rx, ry] = rot(n.x, n.y);
-    return { n, rx, ry, z: n.z, hgt: HEIGHT[n.type] || 4.5 };
+function scene(S, step, max, fUnit, stockMax, missing, ch, motion, allLabels, onSelect) {
+  const pr = makeProjector(camera());
+  const parts = S.nodes.map(n => {
+    const lvl = (step.stocks || {})[n.id] !== undefined && stockMax[n.id] > 0 ? Math.max(0, Math.min(1, step.stocks[n.id] / stockMax[n.id])) : null;
+    return { n, ...partShape(n, lvl) };
   });
-  const byId = Object.fromEntries(nodes.map(o => [o.n.id, o]));
-  const pts = nodes.flatMap(o => [P(o.rx - BOX, o.ry - BOX, o.z), P(o.rx + BOX, o.ry + BOX, o.z), P(o.rx, o.ry, o.z + o.hgt + 6)]);
-  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-  const x0 = Math.min(...xs) - 120, x1 = Math.max(...xs) + 120, y0 = Math.min(...ys) - 80, y1 = Math.max(...ys) + 40;
-  const svg = s("svg", { viewBox: `${x0} ${y0} ${x1 - x0} ${y1 - y0}`, width: "100%", role: "img", class: "twin-svg",
-    "aria-label": `Isometric view of ${S.nodes.length} plant parts and ${S.flows.length} flows at ${step.period}. A table of the same values follows.` });
+  const byId = Object.fromEntries(parts.map(p => [p.n.id, p]));
+  // faces of every part, sorted far to near
+  const faces = [];
+  parts.forEach(p => p.faces.forEach(f => faces.push({ ...faceSvg(f, pr), part: p })));
+  faces.sort((a, b) => b.depth - a.depth);
+  const all = faces.flatMap(f => f.points.split(" ").map(xy => xy.split(",").map(Number)));
+  const xs = all.map(p => p[0]), ys = all.map(p => p[1]);
+  const x0 = Math.min(...xs) - 90, x1 = Math.max(...xs) + 90, y0 = Math.min(...ys) - 110, y1 = Math.max(...ys) + 30;
+  const svg = s("svg", { viewBox: `${x0} ${y0} ${x1 - x0} ${y1 - y0}`, width: "100%", role: "img", class: `twin-svg mode-${view.mode}`,
+    "aria-label": `${view.mode === "plan" ? "Plan" : "3D"} view of ${S.nodes.length} plant parts and ${S.flows.length} flows at ${step.period}. A table of the same values follows.` });
   svg.append(s("defs", {}, s("marker", { id: "tw-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerUnits: "userSpaceOnUse", markerWidth: 14, markerHeight: 14, orient: "auto-start-reverse" },
-    s("path", { d: "M0,0L10,5L0,10z", fill: "#4f5d6b" }))));
-  // ground grid
-  const g0 = s("g", { "aria-hidden": "true" });
-  for (let k = -50; k <= 50; k += 25) {
-    const a = P(k, -50, 0), b = P(k, 50, 0), c = P(-50, k, 0), d = P(50, k, 0);
-    g0.append(s("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "#d5dde5" }), s("line", { x1: c[0], y1: c[1], x2: d[0], y2: d[1], stroke: "#d5dde5" }));
+    s("path", { d: "M0,0L10,5L0,10z", fill: "#3c4753" }))));
+  // ground: a site pad with roads
+  const pad = [[-8, -8, 0], [108, -8, 0], [108, 108, 0], [-8, 108, 0]].map(pr.project);
+  svg.append(s("polygon", { points: pad.map(p => `${p.x},${p.y}`).join(" "), fill: "#d9d6cf", stroke: "#c4c0b6" }));
+  const gGround = s("g", { "aria-hidden": "true" });
+  for (let k = 0; k <= 100; k += 25) {
+    for (const [a, b] of [[[k, -8, 0], [k, 108, 0]], [[-8, k, 0], [108, k, 0]]]) {
+      const p = pr.project(a), q = pr.project(b);
+      gGround.append(s("line", { x1: p.x, y1: p.y, x2: q.x, y2: q.y, stroke: "#bdb8ad", "stroke-width": 6, "stroke-linecap": "round" }));
+    }
   }
-  svg.append(g0);
-  // boxes, far to near
-  const gBox = s("g"), gFlow = s("g"), gLab = s("g");
+  svg.append(gGround);
+  // alert rings on the ground
   const alertsBy = {};
   for (const a of step.alerts || []) (alertsBy[a.node] = alertsBy[a.node] || []).push(a);
-  nodes.slice().sort((a, b) => (a.rx + a.ry) - (b.rx + b.ry)).forEach(o => {
-    const { rx, ry, z, hgt } = o;
-    const c = (dx, dy, dz) => P(rx + dx, ry + dy, z + dz).join(",");
-    const top = [c(-BOX, -BOX, hgt), c(BOX, -BOX, hgt), c(BOX, BOX, hgt), c(-BOX, BOX, hgt)].join(" ");
-    const right = [c(BOX, -BOX, 0), c(BOX, BOX, 0), c(BOX, BOX, hgt), c(BOX, -BOX, hgt)].join(" ");
-    const left = [c(-BOX, BOX, 0), c(BOX, BOX, 0), c(BOX, BOX, hgt), c(-BOX, BOX, hgt)].join(" ");
-    const base = { process: ["#1f5f99", "#174a77", "#2a73b5"], route: ["#4f5d6b", "#3c4753", "#66768a"], storage: ["#7a6a3a", "#5f522c", "#94834c"] }[o.n.type] || ["#4f5d6b", "#3c4753", "#66768a"];
-    const sel = view.selected && view.selected.kind === "node" && view.selected.id === o.n.id;
-    const lvl = (alertsBy[o.n.id] || []).reduce((m, a) => (a.level === "alarm" ? "alarm" : m === "alarm" ? m : a.level === "warning" ? "warning" : m), null);
-    const g = s("g", { class: "twin-node", tabindex: 0, role: "button",
-      "aria-label": `${friendly(o.n)} (${o.n.type})${lvl ? `, ${lvl}` : ""}. Select for details.` });
-    if (lvl && lvl !== "info") {
-      const [ex, ey] = P(rx, ry, z);
-      g.append(s("ellipse", { cx: ex, cy: ey, rx: BOX * K * 1.7, ry: BOX * K * 0.85, fill: "none", stroke: lvl === "alarm" ? "#8a1c1c" : "#b7791f", "stroke-width": 3, "stroke-dasharray": lvl === "alarm" ? null : "6 3" }));
-    }
-    g.append(s("polygon", { points: left, fill: base[1] }), s("polygon", { points: right, fill: base[0] }), s("polygon", { points: top, fill: base[2] }));
-    const stock = (step.stocks || {})[o.n.id];
-    if (stock !== undefined && stockMax[o.n.id] > 0) {             // fill level on the front face (drawing scale only)
-      const f = Math.max(0, Math.min(1, stock / stockMax[o.n.id])) * hgt;
-      g.append(s("polygon", { points: [c(-BOX, BOX, 0), c(BOX, BOX, 0), c(BOX, BOX, f), c(-BOX, BOX, f)].join(" "), fill: "#e0b84c", "fill-opacity": 0.9 }));
-    }
-    if (sel) g.append(s("polygon", { points: top, fill: "none", stroke: "#f2a900", "stroke-width": 3 }));
-    g.append(s("title", {}, `${friendly(o.n)}\nid: ${o.n.id}\nmodel part: ${o.n.model_part}${missing.has(o.n.model_part) ? " (not in plant.glb: generic box)" : ""}` +
-      (stock !== undefined ? `\nstock: ${fmtNum(stock)}` : "")));
-    const pick = () => onSelect({ kind: "node", id: o.n.id });
-    g.addEventListener("click", pick);
-    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
-    gBox.append(g);
-    const [lx, ly] = P(rx, ry, z + hgt);
-    const name = friendly(o.n);
-    gLab.append(s("text", { x: lx, y: ly - 8, "text-anchor": "middle", class: "twin-label" }, name.length > 26 ? name.slice(0, 25) + "…" : name,
-      s("title", {}, name)));
+  parts.forEach(p => {
+    const lvl = (alertsBy[p.n.id] || []).reduce((m, a) => (a.level === "alarm" ? "alarm" : m === "alarm" ? m : a.level === "warning" ? "warning" : m), null);
+    if (!lvl || lvl === "info") return;
+    const ring = Array.from({ length: 24 }, (_, i) => pr.project([p.n.x + 6 * Math.cos((i / 24) * 2 * Math.PI), p.n.y + 6 * Math.sin((i / 24) * 2 * Math.PI), 0.1]));
+    svg.append(s("polygon", { points: ring.map(q => `${q.x},${q.y}`).join(" "), fill: "none", stroke: lvl === "alarm" ? "#8a1c1c" : "#b7791f", "stroke-width": 3,
+      "stroke-dasharray": lvl === "alarm" ? null : "8 4" }));
   });
-  // flows above the boxes
+  // buildings
+  const groups = {};
+  const gParts = s("g");
+  faces.forEach(f => {
+    const id = f.part.n.id;
+    if (!groups[id]) {
+      const sel = view.selected && view.selected.kind === "node" && view.selected.id === id;
+      const g = s("g", { class: `twin-node${sel ? " selected" : ""}`, tabindex: 0, role: "button", "aria-label": `${friendly(f.part.n)} (${f.part.n.type}). Select for details.` },
+        s("title", {}, `${friendly(f.part.n)}\nid: ${id}\nmodel part: ${f.part.n.model_part}${missing.has(f.part.n.model_part) ? " (illustrative shape; not in plant.glb)" : ""}` +
+          ((step.stocks || {})[id] !== undefined ? `\nstock: ${fmtNum(step.stocks[id])}` : "")));
+      const pick = () => onSelect({ kind: "node", id });
+      g.addEventListener("click", pick);
+      g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+      groups[id] = g;
+    }
+    // faces of one part stay in depth order inside its group; groups are appended in order of their nearest face
+    groups[id].append(s("polygon", { points: f.points, fill: f.fill, stroke: "#3c4753", "stroke-width": 0.6, "stroke-linejoin": "round" }));
+    gParts.append(groups[id]);                                // re-appending moves the group after nearer faces of others
+  });
+  svg.append(gParts);
+  // flows: 3D arcs above the site
+  const gFlow = s("g");
   S.flows.forEach(f => {
     const a = byId[f.from], b = byId[f.to];
     if (!a || !b) return;
     const v = step.flows[f.id] || 0, u = fUnit[f.id], ev = S.evidence[f.id];
-    const [ax, ay] = P(a.rx, a.ry, a.z + a.hgt), [bx, by] = P(b.rx, b.ry, b.z + b.hgt);
-    const mx = (ax + bx) / 2, my = Math.min(ay, by) - 40 - Math.hypot(bx - ax, by - ay) * 0.12;
-    const d = `M${ax},${ay}Q${mx},${my} ${bx},${by}`;
+    const pa = [a.n.x, a.n.y, a.top * 0.8], pb = [b.n.x, b.n.y, b.top * 0.8];
+    const lift = Math.max(a.top, b.top) + 6 + Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) * 0.12;
+    const pts = Array.from({ length: 17 }, (_, i) => {
+      const t = i / 16, mt = 1 - t;
+      return pr.project([pa[0] * mt + pb[0] * t, pa[1] * mt + pb[1] * t, mt * mt * pa[2] + 2 * mt * t * lift + t * t * pb[2]]);
+    });
+    const d = "M" + pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join("L");
     const w = v > 0 && max[u] > 0 ? 1.5 + 9 * Math.sqrt(v / max[u]) : 1;
     const sel = view.selected && view.selected.kind === "flow" && view.selected.id === f.id;
-    const label = `${friendly(a.n)} to ${friendly(b.n)}: ${fmtQty(v, u)}, evidence ${ev || "not given"}`;
-    const p = s("path", { d, fill: "none", stroke: v > 0 ? (EV_COLOR[ev] || "#4f5d6b") : "#b6c2cf", "stroke-width": sel ? w + 3 : w, "stroke-opacity": 0.75,
+    const c = ch.flows[f.id];
+    const label = `${friendly(a.n)} to ${friendly(b.n)}: ${fmtQty(v, u)}, evidence ${ev || "not given"}` +
+      (c ? `; change against the baseline ${fmtInterval(c.difference.median, c.difference.lo, c.difference.hi, c.unit)} (ASSUMED)` : "");
+    if (c) gFlow.append(s("path", { d, fill: "none", stroke: "#f2a900", "stroke-width": w + 8, "stroke-opacity": 0.55, "pointer-events": "none" }));
+    const p = s("path", { d, fill: "none", stroke: v > 0 ? (EV_COLOR[ev] || "#4f5d6b") : "#9aa5b1", "stroke-width": sel ? w + 3 : w, "stroke-opacity": 0.85,
       "stroke-dasharray": ev === "ASSUMED" ? "9 5" : null, "marker-end": "url(#tw-arrow)", class: "twin-flow", tabindex: 0, role: "button", "aria-label": label },
       s("title", {}, label));
     const pick = () => onSelect({ kind: "flow", id: f.id });
@@ -208,17 +313,43 @@ function scene(S, step, max, fUnit, stockMax, missing, onSelect) {
     gFlow.append(p);
     if (motion && v > 0) gFlow.append(s("circle", { r: 3, fill: "#ffffff", stroke: EV_COLOR[ev] || "#4f5d6b", "pointer-events": "none" },
       s("animateMotion", { dur: "2.4s", repeatCount: "indefinite", path: d })));
+    if (c) {
+      const m = pts[8];
+      gFlow.append(s("text", { x: m.x, y: m.y - 8, "text-anchor": "middle", class: "twin-change" },
+        `${c.difference.median > 0 ? "+" : ""}${fmtQty(c.difference.median, c.unit)}`));
+    }
   });
-  svg.append(gBox, gFlow, gLab);
+  svg.append(gFlow);
+  // labels
+  const gLab = s("g");
+  parts.forEach(p => {
+    const sel = view.selected && view.selected.kind === "node" && view.selected.id === p.n.id;
+    const c = ch.nodes[p.n.id];
+    if (!allLabels && !sel && !c && p.n.type !== "process") return;
+    const q = pr.project([p.n.x, p.n.y, p.top + 1.5]);
+    const name = friendly(p.n);
+    gLab.append(s("text", { x: q.x, y: q.y - 4, "text-anchor": "middle", class: "twin-label" }, name.length > 26 ? name.slice(0, 25) + "…" : name, s("title", {}, name)));
+    if (c) gLab.append(s("text", { x: q.x, y: q.y - 20, "text-anchor": "middle", class: "twin-change" },
+      `generated ${c.difference.median > 0 ? "+" : ""}${fmtQty(c.difference.median, c.unit)}`));
+  });
+  svg.append(gLab);
   return svg;
 }
 
-function sidePanel(S, step, fUnit, missing) {
+function sidePanel(S, step, fUnit, missing, ch) {
   const out = h("div", {});
   // h() drops null children; DOM append() would print them as "null", so every append below goes through h()
   const add = (...kids) => out.append(h("div", {}, ...kids));
   add(h("h3", {}, step.period), h("p", { class: "muted" }, `Kind: ${step.kind || "fixture step"}`),
     step.kind === "forecast" ? h("p", { class: "note" }, "Forecast step: these values are model output (ASSUMED). The evidence badges describe the records each flow is built from, not this forecast.") : null);
+  if (view.run) {
+    add(h("h4", {}, `Changes against the baseline this step (${ch.rows.length})`),
+      ch.rows.length ? h("ul", { class: "twin-alerts" }, ch.rows.slice(0, 12).map(d => h("li", {},
+        `${streamName(d.stream)}, ${d.quantity.replace(/^flow to (.+)$/, (m, r) => `to ${nodeName(r, r)}`)}: `,
+        h("strong", {}, fmtInterval(d.difference.median, d.difference.lo, d.difference.hi, d.unit)))))
+        : h("p", { class: "muted" }, step.kind === "forecast" ? "No change in this step." : "Scenarios change the forecast steps only; play or slide to a forecast step."),
+      h("p", { class: "muted" }, "From the simulation run: differences against the baseline with the same random draws, median (5th to 95th percentile). ASSUMED."));
+  }
   const al = step.alerts || [];
   add(h("h4", {}, `Alerts this step (${al.length})`),
     al.length ? h("ul", { class: "twin-alerts" }, al.slice(0, 12).map(a => h("li", { class: `al-${a.level}` }, h("strong", {}, a.level.toUpperCase()), ` ${a.message}`)))
@@ -230,15 +361,18 @@ function sidePanel(S, step, fUnit, missing) {
     const ins = S.flows.filter(f => f.to === n.id), outs = S.flows.filter(f => f.from === n.id);
     const fl = f => h("li", {}, `${friendly(S.nodes.find(x => x.id === (f.from === n.id ? f.to : f.from)) || { id: "", label: "?" })}: ${fmtQty(step.flows[f.id], fUnit[f.id])} `, Badge(S.evidence[f.id]));
     add(h("h4", { title: n.id }, friendly(n)), kv([["Type", n.type], ["Model part", h("code", {}, n.model_part)],
-      ["In the 3D model", missing.has(n.model_part) ? "no: drawn as a generic box" : "yes"],
+      ["Shape", missing.has(n.model_part) ? "illustrative, by part type (no plant.glb yet)" : "from plant.glb"],
       (step.stocks || {})[n.id] !== undefined ? ["Stock this step", fmtNum(step.stocks[n.id])] : null]),
       outs.length ? [h("h4", {}, "Flows out"), h("ul", {}, outs.map(fl))] : null, ins.length ? [h("h4", {}, "Flows in"), h("ul", {}, ins.map(fl))] : null);
   } else {
     const f = S.flows.find(x => x.id === selected.id);
     const iv = step.intervals && step.intervals[f.id];
+    const c = ch.flows[f.id];
     add(h("h4", { title: f.id }, `${friendly(S.nodes.find(x => x.id === f.from))} → ${friendly(S.nodes.find(x => x.id === f.to))}`),
       kv([["Material", streamName(f.material)], ["This step", fmtQty(step.flows[f.id], fUnit[f.id])],
-        iv ? ["Forecast interval", fmtInterval(iv.median, iv.lo, iv.hi, fUnit[f.id])] : null, ["Evidence", Badge(S.evidence[f.id])]]));
+        iv ? ["Forecast interval", fmtInterval(iv.median, iv.lo, iv.hi, fUnit[f.id])] : null,
+        c ? ["Change against the baseline", fmtInterval(c.difference.median, c.difference.lo, c.difference.hi, c.unit)] : null,
+        ["Evidence", Badge(S.evidence[f.id])]]));
   }
   return out;
 }
@@ -260,9 +394,9 @@ function stepTables(S, step, fUnit) {
 function legend() {
   return h("div", { class: "legend" }, "Flows: ",
     h("span", {}, Badge("OBSERVED"), " green"), h("span", {}, Badge("DERIVED"), " blue"), h("span", {}, Badge("ASSUMED"), " orange, dashed"),
-    h("span", {}, "grey = zero this step; width shows the quantity within each unit"),
-    h("span", {}, "Boxes: blue = process, grey = route, brown = storage (yellow fill = stock level relative to its own highest level)"),
-    h("span", {}, "Rings: amber dashed = warning, red = alarm"));
+    h("span", {}, "grey = zero this step; width shows the quantity within each unit; yellow glow and +/- label = changed by the what-if"),
+    h("span", {}, "Heaps grow with the stock level (relative to the part's own highest level)"), h("span", {}, "Ground rings: amber dashed = warning, red = alarm"),
+    h("span", { class: "muted" }, "Shapes are illustrative by part type; positions are catalogue drawing hints, not the plant's real layout."));
 }
 
 function extras(S, missing) {
@@ -270,7 +404,7 @@ function extras(S, missing) {
     (S.notes || []).length ? Card("Notes from the simulation", h("ul", {}, S.notes.map(n => h("li", {}, n)))) : null,
     (S.not_modelled || []).length ? h("details", { class: "card" }, h("summary", {}, `Not modelled (${S.not_modelled.length})`),
       h("ul", {}, S.not_modelled.map(n => h("li", {}, `${streamName(n.stream || n.family || "")}: ${n.reason || "no reason given"}`)))) : null,
-    h("details", { class: "card" }, h("summary", {}, `Parts not in the 3D model yet (${missing.size}): drawn as generic boxes`),
-      h("p", { class: "muted" }, "The team's Blender model (app/static/twin/models/plant.glb) does not exist yet. Each part below is drawn as a labelled box at its catalogue position."),
+    h("details", { class: "card" }, h("summary", {}, `Parts not in the 3D model yet (${missing.size}): drawn as illustrative shapes`),
+      h("p", { class: "muted" }, "The team's Blender model (app/static/twin/models/plant.glb) does not exist yet. Each part below is drawn as a simple shape for its type at its catalogue position."),
       h("ul", { class: "cols" }, [...missing].sort().map(m => h("li", {}, m)))));
 }

@@ -98,3 +98,17 @@ The viewer is the **Twin view** page of the platform dashboard (`/platform#/twin
   link)". The word "digital twin" is not used as a claim.
 - **Accessibility:** a table of the current step's flows and stocks gives the same data as the drawing, and the
   controls work with the keyboard.
+
+### Additions (2026-12-16, later the same day)
+- **Shapes:** `js/twin3d.js` draws simple industrial shapes by `model_part` name, or by node type when the name has no
+  shape: blast furnace with stoves, converter, mill and furnace halls, coke-oven battery, sinter and pellet halls, power
+  plant with stacks and a cooling tower, gas holder, water-treatment tanks, slag, scrap and refractory heaps (heap height
+  shows the stock level relative to that part's own highest level). The shapes are illustrative; the positions are the
+  catalogue's drawing hints, not the plant's real layout. The page says so.
+- **Views:** a plan view (isometric, 4 rotations) and a 3D view (perspective; drag to orbit, scroll or buttons to zoom,
+  buttons to tilt). No 3D library: flat-shaded polygons in SVG, drawn far to near.
+- **Change the factory (what-if):** the Scenario lab's levers, inside the Twin view. Apply runs `POST /api/sim/run` as
+  the scenario `twin_whatif` (overwritten each time), then redraws from `GET /api/sim/state` for that scenario. Flows
+  that changed glow, labelled with the change against the baseline taken from the run's `differences` (median, 5th to
+  95th percentile; ASSUMED). Choosing a saved scenario re-runs it to get its differences (paired with the baseline, so
+  the result is the same). Scenarios change the forecast steps only.

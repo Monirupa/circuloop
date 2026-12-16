@@ -25,10 +25,10 @@ export async function renderScenarios(main, st) {
     .catch(e => clear(parts).append(Card("3D model parts this upload needs", ErrorState(e))));
 }
 
-const LEVER_LABEL = { production_change_pct: "Production change (%)", route_shift_pp: "Shift share between routes (percentage points)",
+export const LEVER_LABEL = { production_change_pct: "Production change (%)", route_shift_pp: "Shift share between routes (percentage points)",
   water_recycle_rate_pct: "Water recycle rate (%)", gas_use_share_pct: "Gas use share (%)", scrap_return_share_pct: "Scrap return share (%)" };
 
-function leverRow(lv, state) {
+export function leverRow(lv, state) {
   const id = `lv-${lv.lever}`;
   const on = h("input", { type: "checkbox", id: `${id}-on`, disabled: !lv.enabled });
   const val = h("input", { type: "number", id, min: lv.range[0], max: lv.range[1], step: "any", value: "", disabled: !lv.enabled,

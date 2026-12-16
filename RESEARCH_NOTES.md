@@ -4280,6 +4280,44 @@ These rules were committed before any matching source was downloaded or any matc
 - **Checks:** **all tests: Ran 123, OK (skipped=1)**; regression (`reg_p9b`) **23 / 23 identical** (the snapshot covers `/` and `/static/style.css`, whose bodies are unchanged).
 - **Files:** `app/platform_api.py`, `app/static/app.js`, `tests/test_platform_ui.py`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-16 23:19] 9-4 — Realistic shapes, a 3D view, and changing the factory from the Twin view (user requests)
+- **Requests:**
+  - "can you show changes in the twin with the changing processes of the factory";
+  - "make the twin look a little more realistic like actual factory and give 3d view option";
+  - "the twin should changes with the simulation".
+- **Shapes** (`app/static/platform/js/twin3d.js`, new; no library), chosen by `model_part`, else by node type:
+  - blast furnace with three stoves;
+  - converter, mill and furnace halls with a pitched roof and a chimney;
+  - coke-oven battery with a stack; sinter and pellet halls;
+  - power plant with two stacks and a cooling tower; gas holder; water-treatment tanks;
+  - slag, scrap and refractory heaps on a pad; small plant units with a tank; warehouses for destinations; a generic hall for other processes.
+  - Heap height shows the stock level relative to the part's own highest level (drawing scale only).
+  - The page and the legend say that shapes are illustrative by part type and positions are catalogue drawing hints, not the real layout.
+- **Views:**
+  - **Plan view:** isometric, 4 rotations.
+  - **3D view:** perspective; drag to orbit, scroll to zoom; buttons for orbit, tilt and zoom (keyboard reachable).
+  - Both use flat-shaded SVG polygons drawn far to near, a site pad with roads, alert rings on the ground, and flows as 3D arcs.
+- **Change the factory (what-if)** inside the Twin view:
+  - the Scenario lab's lever controls (`leverRow`, now exported from `pages/scenarios.js`), disabled with the API's reason where the data cannot support them;
+  - **Apply** runs `POST /api/sim/run` as scenario `twin_whatif` (overwritten each time), redraws from `GET /api/sim/state` for it, jumps to the first forecast step and folds the panel;
+  - changed flows glow, labelled with the median change against the baseline taken from the run's `differences`; producers show "generated +… t";
+  - the side panel lists every change of the step as median (5th to 95th percentile), ASSUMED;
+  - choosing a saved scenario re-runs it to get its differences; scenarios change forecast steps only, and the panel says so on other steps.
+  - **Still computes nothing:** every value and every change comes from the API.
+- **Check** (browser pane, `tata_formv_as_upload`): production +20 % gave, at 2025-26+1 (forecast), 4 glowing flows (for example "+805,129 t" to Sold; "generated +805,702 t" for BF slag) and 10 changes in the side panel; the 3D view renders; 0 error states.
+- **Fixed during the check:**
+  - the lever checkboxes sat above their names (a label rule from another card);
+  - the open panel pushed the plant out of view; it now folds after Apply;
+  - **sideways scroll at 1024 px** on the SYNTHETIC upload: `<fieldset>` defaults to `min-width: min-content`, and a 401 px stream select widened the page; fieldsets and selects may now shrink.
+- **Checks:**
+  - **all tests: Ran 123, OK (skipped=1)**;
+  - **smoke test:** all checks passed (Twin view on 3 samples and at 1024 px); 45 screenshots;
+  - **regression** (`reg_p9c`): **23 / 23 identical**, `/api/sim/state` fixture byte-identical, `results/` unchanged.
+  - Caveat: a server was already listening on port 8003, so the snapshot was taken from it. This round changed only front-end files and a README, none of which the snapshot covers.
+- **Files:**
+  - new: `app/static/platform/js/twin3d.js`;
+  - changed: `pages/twin.js`, `pages/scenarios.js` (export only), `platform.css`, `app/static/twin/README.md`, `docs/screens/*`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

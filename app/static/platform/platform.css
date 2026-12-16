@@ -194,3 +194,14 @@ main { padding-bottom: 80px; }
 .twin-alerts .al-warning strong { color: var(--review-ink); }
 @media (max-width: 1100px) { .twin-wrap { grid-template-columns: 1fr; } .twin-side { max-height: none; } }
 .meta { display: flex; flex-wrap: wrap; gap: var(--s1); align-items: center; margin: var(--s1) 0; }
+.twin-change { font-size: 13px; font-weight: 700; fill: #6b4a00; paint-order: stroke; stroke: #fff3c4; stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.twin-svg.mode-3d { cursor: grab; touch-action: none; }
+.twin-node.selected polygon { stroke: var(--focus); stroke-width: 1.6; }
+.whatif-levers { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--s1); }
+details.whatif > summary { cursor: pointer; }
+details.whatif fieldset.lever legend label { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; margin: 0; }
+details.whatif fieldset.lever { margin: 0; }
+/* fieldsets default to min-width: min-content, so a long option text widened the page at 1024 px */
+fieldset.lever { min-width: 0; }
+fieldset.lever select, fieldset.lever .filters label { max-width: 100%; min-width: 0; }
+.whatif-levers > * { min-width: 0; }

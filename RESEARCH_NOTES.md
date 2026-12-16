@@ -4389,6 +4389,22 @@ These rules were committed before any matching source was downloaded or any matc
 - **Visual-check list:** `data/esg_visual_checks.csv` (25 values, "pending (team)").
 - **Files:** `scripts/extract_tata_esg.py`, `scripts/inventory_sources.py`, `data/sources_files.csv`, `data/sources_inventory.csv`, `data/samples/tata_company_esg.csv`, `data/esg_visual_checks.csv`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-16 23:37] W3 — Coverage after uploading the water samples
+- **Script:** `scripts/report_water_coverage.py` (new). Each CSV goes through `POST /api/upload` and `POST /api/upload/{id}/mapping` with the suggested mapping (no unit override), then `GET /api/network/{id}` and `/coverage`. The test uploads are deleted afterwards. Command: `venv\Scripts\python.exe scripts\report_water_coverage.py`.
+- **`tata_formv_water.csv` (30 rows): accepted 0, rejected 30.**
+  - Every row: "unit 'm3/day' (or 'm3/tcs') rejected: not in the conversion table".
+  - The upload schema accepts quantities only (t, MWh, GJ, m3 and their spellings). These are rates, and converting them would need an assumed number of days or a production figure. As instructed, they are kept as printed.
+- **`tata_company_esg.csv` (35 rows): accepted 25** (15 OBSERVED thousand-tonne waste rows and 10 DERIVED m3 water rows); **rejected 10** ("unit 'Million m3' … not in the conversion table", as expected; their DERIVED twins were accepted).
+  - The balance validator flags 15 rows: utilised exceeds generated from FY2022-23, as printed (footnote 5.a).
+  - Unmatched names: the materials "Fresh water consumption", "Effluent discharge volume", "Solid waste generated", "Solid waste utilised", "Solid waste sent to landfill / incineration", and the three company-level process ids.
+- **Coverage per family, both uploads: every family "none":** bf_slag, bof_slag, dust_sludge, mill_scale, internal_scrap, byproduct_gases, waste_heat, process_water, refractory, spent_chemicals.
+- **What process_water still lacks:**
+  1. **Field names:** matching is exact on normalised names, so "Fresh water consumption" and "Effluent discharge volume" do not match the catalogue's "process water / cooling water / make-up water / water" and "effluent / wastewater". Making them count needs a decision: add aliases in the catalogue (not done: the catalogue must not change in this step), or rename in a separate upload. Note that company-level fresh water is not the same as Main Works process water; an alias would mix scopes.
+  2. **The recycle route** (`water_recycle`): needs a quantity of treated effluent sent back for reuse. **No public row read gives it**, neither Form V PART-B (consumption only) nor the factsheet (consumption and discharge).
+  3. **Main Works quantities:** PART-B gives m3/day and m3/tcs, not period volumes in m3.
+- Catalogue and engine unchanged.
+- **Files:** `scripts/report_water_coverage.py`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

@@ -4226,6 +4226,13 @@ These rules were committed before any matching source was downloaded or any matc
 - **Not regenerated:** the dashboard screenshots in `docs/screens/` that show the old truncated name in the forecast series list. They will update on the next smoke run.
 - **Files:** `app/catalog/processes.yaml`, `app/static/twin/models/parts_manifest.json`, `docs/OPEN_ITEMS.md` (item marked fixed), `RESEARCH_NOTES.md`.
 
+#### [2026-12-16 18:54] Branch pushed to GitHub (user request: "push this to github")
+- **Before the push:** working tree clean at `209434b`; `scripts/scan_secrets.py` → no key-like strings (only the three test canaries); the remote had `main` and `phase2-kg-provenance`, but no `phase7-platform`.
+- **Command:** `git push -u origin phase7-platform`, which created the new branch `phase7-platform` on https://github.com/Monirupa/circuloop.git at `209434b` (checked with `git ls-remote`).
+- **Not done:** `main` not changed; no merge; no pull request opened (GitHub offers https://github.com/Monirupa/circuloop/pull/new/phase7-platform).
+- The repository is public. Git-ignored files stay local only: `data/sources/`, `data/raw/*.csv`, models, `data/kg.json`, `uploads/`.
+- **Note:** this log entry itself is committed after the push, so the remote is one commit behind until the next push.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

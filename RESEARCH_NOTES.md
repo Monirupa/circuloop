@@ -4270,6 +4270,16 @@ These rules were committed before any matching source was downloaded or any matc
   - new: `app/static/platform/js/pages/twin.js`, `docs/screens/*__twin.jpg`;
   - changed: `app/static/twin/index.html`, `js/app.js`, `js/banner.js`, `pages/scenarios.js`, `platform.css`, `tests/test_platform_ui.py`, `tests/banner.test.mjs`, `scripts/ui_smoke.py`, `docs/screens/*`, `RESEARCH_NOTES.md`.
 
+#### [2026-12-16 23:04] 9-3 — Old twin address served a cached placeholder
+- **Symptom** (user report): the browser showed the old "Twin view (not built yet)" placeholder at `/static/twin/index.html`. The server was already serving the new forwarding page (checked with curl), so the browser had a cached copy: `/static/twin/` was not covered by the no-cache rule.
+- **Fix:**
+  - `platform_no_cache` (`app/platform_api.py`) now also covers `/static/twin/`;
+  - the original dashboard's "Twin view" link (`app/static/app.js`) goes straight to `/platform#/twin`.
+  - A browser that already holds the old copy needs one hard refresh (Ctrl+F5); the server on port 8000 needs a restart to send the new header.
+- **Test:** `test_platform_ui`: the old address answers with `Cache-Control: no-cache`, and the old link points to `/platform#/twin`.
+- **Checks:** **all tests: Ran 123, OK (skipped=1)**; regression (`reg_p9b`) **23 / 23 identical** (the snapshot covers `/` and `/static/style.css`, whose bodies are unchanged).
+- **Files:** `app/platform_api.py`, `app/static/app.js`, `tests/test_platform_ui.py`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

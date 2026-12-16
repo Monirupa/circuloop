@@ -221,10 +221,11 @@ def scenario_notes(upload_id: str, body: dict):
 
 async def platform_no_cache(request, call_next):
     """HTTP middleware: the dashboard's own files are revalidated on every load (Cache-Control: no-cache), so staff
-    never run a stale page after an update. Applies only to /platform and /static/platform/; nothing else changes."""
+    never run a stale page after an update. Applies only to /platform, /static/platform/ and /static/twin/ (the old twin
+    address, which now forwards to the Twin view); nothing else changes."""
     response = await call_next(request)
     p = request.url.path
-    if p == "/platform" or p.startswith("/static/platform/"):
+    if p == "/platform" or p.startswith("/static/platform/") or p.startswith("/static/twin/"):
         response.headers["Cache-Control"] = "no-cache"
     return response
 

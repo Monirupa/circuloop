@@ -149,6 +149,8 @@ class PlatformUI(unittest.TestCase):
         self.assertIn("/platform#/twin", old.text)
         self.assertNotRegex(old.text, r"https?://")
         self.assertEqual(self.c.get("/api/sim/state").status_code, 200)
+        self.assertEqual(old.headers.get("cache-control"), "no-cache", "the old address must never serve a cached placeholder")
+        self.assertIn('href="/platform#/twin"', (ROOT / "app/static/app.js").read_text(encoding="utf-8"))
 
     def test_no_hard_coded_plant_or_company_names(self):
         names = re.compile(r"\b(Tata|JSW|Nuvoco|Dalmia|UltraTech|ACC|SAIL)\b")

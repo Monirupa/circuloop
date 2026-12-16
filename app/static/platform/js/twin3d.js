@@ -53,6 +53,12 @@ const chimney = (cx, cy, z0, h) => prism(cx, cy, z0, 0.55, h, "#9b8f86", 0.45, 6
 const C = { wall: "#8f99a3", roof: "#56616c", rust: "#8a5a40", steel: "#6f7a85", concrete: "#b5afa4", tank: "#7f97ab", slag: "#5d5853",
   ldslag: "#6e6258", scrap: "#7c6a55", water: "#5f8fb0", green: "#7a8a66" };
 
+// a family that needs data: the same shape, all grey (the viewer draws no flow or number for it)
+export function ghostShape(node) {
+  const s = partShape(node, 0.3);
+  return { faces: s.faces.map(f => ({ ...f, color: "#c9cdd2" })), top: s.top };
+}
+
 export function partShape(node, heapLevel) {
   const { x, y } = node, mp = node.model_part || "";
   const hh = 1.5 + 5 * (heapLevel ?? 0.4);

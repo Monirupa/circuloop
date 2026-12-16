@@ -6,8 +6,8 @@
 import { getJSON, postJSON, enc } from "../api.js";
 import { h, clear, Badge, Banner, Card, DataTable, ErrorState, Skeleton, kv } from "../components.js";
 import { fmtNum, fmtQty, fmtInterval } from "../format.js";
-import { loadNames, streamName, nodeName } from "../names.js";
-import { partShape, makeProjector, faceSvg } from "../twin3d.js";
+import { loadNames, streamName, nodeName, plainReason } from "../names.js";
+import { partShape, ghostShape, makeProjector, faceSvg } from "../twin3d.js";
 import { leverRow } from "./scenarios.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -58,6 +58,7 @@ export async function renderTwin(main, st, arg) {
   const body = h("div", {}, Skeleton(6));
   main.append(controls, whatif, body);
   await loadNames();
+  try { view.cat = view.cat || await getJSON("/api/platform/catalogue"); } catch { view.cat = null; }
   let SC = null;
   if (st.uploadId) {
     try { SC = await getJSON(`/api/sim/scenarios?upload_id=${enc(st.uploadId)}`); }
@@ -238,6 +239,7 @@ function scene(S, step, max, fUnit, stockMax, missing, ch, motion, allLabels, on
     const lvl = (step.stocks || {})[n.id] !== undefined && stockMax[n.id] > 0 ? Math.max(0, Math.min(1, step.stocks[n.id] / stockMax[n.id])) : null;
     return { n, ...partShape(n, lvl) };
   });
+  needsData(S).forEach(n => parts.push({ n, ghost: true, ...ghostShape(n) }));
   const byId = Object.fromEntries(parts.map(p => [p.n.id, p]));
   // faces of every part, sorted far to near
   const faces = [];
@@ -278,8 +280,11 @@ function scene(S, step, max, fUnit, stockMax, missing, ch, motion, allLabels, on
     const id = f.part.n.id;
     if (!groups[id]) {
       const sel = view.selected && view.selected.kind === "node" && view.selected.id === id;
-      const g = s("g", { class: `twin-node${sel ? " selected" : ""}`, tabindex: 0, role: "button", "aria-label": `${friendly(f.part.n)} (${f.part.n.type}). Select for details.` },
-        s("title", {}, `${friendly(f.part.n)}\nid: ${id}\nmodel part: ${f.part.n.model_part}${missing.has(f.part.n.model_part) ? " (illustrative shape; not in plant.glb)" : ""}` +
+      const ghost = f.part.ghost;
+      const g = s("g", { class: `twin-node${sel ? " selected" : ""}${ghost ? " ghost" : ""}`, tabindex: 0, role: "button",
+          "aria-label": ghost ? `${friendly(f.part.n)}: needs data, can't be simulated yet. Select for the reason.` : `${friendly(f.part.n)} (${f.part.n.type}). Select for details.` },
+        s("title", {}, ghost ? `${friendly(f.part.n)}\nNeeds data: can't be simulated yet (${plainReason(f.part.n.reason)})\nNo flows or numbers are drawn for it.`
+          : `${friendly(f.part.n)}\nid: ${id}\nmodel part: ${f.part.n.model_part}${missing.has(f.part.n.model_part) ? " (illustrative shape; not in plant.glb)" : ""}` +
           ((step.stocks || {})[id] !== undefined ? `\nstock: ${fmtNum(step.stocks[id])}` : "")));
       const pick = () => onSelect({ kind: "node", id });
       g.addEventListener("click", pick);
@@ -287,7 +292,8 @@ function scene(S, step, max, fUnit, stockMax, missing, ch, motion, allLabels, on
       groups[id] = g;
     }
     // faces of one part stay in depth order inside its group; groups are appended in order of their nearest face
-    groups[id].append(s("polygon", { points: f.points, fill: f.fill, stroke: "#3c4753", "stroke-width": 0.6, "stroke-linejoin": "round" }));
+    groups[id].append(s("polygon", { points: f.points, fill: f.fill, stroke: f.part.ghost ? "#8a939c" : "#3c4753", "stroke-width": 0.6,
+      "stroke-dasharray": f.part.ghost ? "3 2" : null, "stroke-linejoin": "round" }));
     gParts.append(groups[id]);                                // re-appending moves the group after nearer faces of others
   });
   svg.append(gParts);
@@ -333,8 +339,8 @@ function scene(S, step, max, fUnit, stockMax, missing, ch, motion, allLabels, on
     const c = ch.nodes[p.n.id];
     if (!allLabels && !sel && !c && p.n.type !== "process") return;
     const q = pr.project([p.n.x, p.n.y, p.top + 1.5]);
-    const name = friendly(p.n);
-    gLab.append(s("text", { x: q.x, y: q.y - 4, "text-anchor": "middle", class: "twin-label" }, name.length > 26 ? name.slice(0, 25) + "…" : name, s("title", {}, name)));
+    const name = p.ghost ? `Needs data: ${friendly(p.n)}` : friendly(p.n);
+    gLab.append(s("text", { x: q.x, y: q.y - 4, "text-anchor": "middle", class: `twin-label${p.ghost ? " ghost" : ""}` }, name.length > 30 ? name.slice(0, 29) + "…" : name, s("title", {}, name)));
     if (c) gLab.append(s("text", { x: q.x, y: q.y - 20, "text-anchor": "middle", class: "twin-change" },
       `generated ${c.difference.median > 0 ? "+" : ""}${fmtQty(c.difference.median, c.unit)}`));
   });
@@ -362,6 +368,12 @@ function sidePanel(S, step, fUnit, missing, ch) {
       : h("p", { class: "muted" }, "None."), al.length > 12 ? h("p", { class: "muted" }, `${al.length - 12} more in the table below.`) : null);
   const selected = view.selected;
   if (!selected) { add(h("p", { class: "muted" }, "Select a part or a flow in the drawing (or press Tab to reach them) for its values.")); return out; }
+  if (selected.kind === "node" && String(selected.id).startsWith("needs:")) {
+    const n = needsData(S).find(x => x.id === selected.id);
+    add(h("h4", {}, n ? n.label : selected.id), h("p", {}, h("strong", {}, "Needs data. "), `It can't be simulated yet: ${plainReason(n && n.reason)}.`),
+      h("p", { class: "muted" }, "The part is drawn grey at its catalogue position so the plant has no gaps. No flow, stock or number is shown for it, because nothing was simulated."));
+    return out;
+  }
   if (selected.kind === "node") {
     const n = S.nodes.find(x => x.id === selected.id);
     const ins = S.flows.filter(f => f.to === n.id), outs = S.flows.filter(f => f.from === n.id);
@@ -405,11 +417,24 @@ function legend() {
     h("span", { class: "muted" }, "Shapes are illustrative by part type; positions are catalogue drawing hints, not the plant's real layout."));
 }
 
+// Families the simulation lists as needing data (family-level entries of not_modelled) that have no part in the state:
+// drawn grey at their catalogue position, with no flow and no number. Positions come from GET /api/platform/catalogue.
+function needsData(S) {
+  if (!view.cat) return [];
+  const have = new Set(S.nodes.map(n => String(n.id).replace(/^src:/, "").split(":")[0]));
+  return (S.not_modelled || []).filter(e => e.family && !e.stream && !have.has(e.family)).map(e => {
+    const f = view.cat.families.find(x => x.id === e.family);
+    if (!f || !f.viz) return null;
+    return { id: `needs:${e.family}`, label: f.name, type: "process", model_part: f.viz.model_part, x: f.viz.x, y: f.viz.y, z: f.viz.z,
+             reason: e.reason, needsData: true };
+  }).filter(Boolean);
+}
+
 function extras(S, missing) {
   return h("div", {},
     (S.notes || []).length ? Card("Notes from the simulation", h("ul", {}, S.notes.map(n => h("li", {}, n)))) : null,
-    (S.not_modelled || []).length ? h("details", { class: "card" }, h("summary", {}, `Not modelled (${S.not_modelled.length})`),
-      h("ul", {}, S.not_modelled.map(n => h("li", {}, `${streamName(n.stream || n.family || "")}: ${n.reason || "no reason given"}`)))) : null,
+    (S.not_modelled || []).length ? h("details", { class: "card" }, h("summary", {}, `Needs data (${S.not_modelled.length})${needsData(S).length ? ": families shown as grey parts" : ""}`),
+      h("ul", {}, S.not_modelled.map(n => h("li", {}, `${streamName(n.stream || n.family || "")} can't be simulated yet: ${plainReason(n.reason)}`)))) : null,
     h("details", { class: "card" }, h("summary", {}, `Parts not in the 3D model yet (${missing.size}): drawn as illustrative shapes`),
       h("p", { class: "muted" }, "The team's Blender model (app/static/twin/models/plant.glb) does not exist yet. Each part below is drawn as a simple shape for its type at its catalogue position."),
       h("ul", { class: "cols" }, [...missing].sort().map(m => h("li", {}, m)))));

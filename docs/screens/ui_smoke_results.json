@@ -7,7 +7,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__actions.jpg",
-   "bytes": 123752,
+   "bytes": 123799,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -33,7 +33,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__flows.jpg",
-   "bytes": 107312,
+   "bytes": 107274,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -59,7 +59,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__families.jpg",
-   "bytes": 126772,
+   "bytes": 126786,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -85,7 +85,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__family_bf_slag.jpg",
-   "bytes": 123462,
+   "bytes": 123438,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -111,7 +111,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__family__unclassified.jpg",
-   "bytes": 75112,
+   "bytes": 74973,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -137,7 +137,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__upload.jpg",
-   "bytes": 95414,
+   "bytes": 95356,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -163,7 +163,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__provenance.jpg",
-   "bytes": 132862,
+   "bytes": 132807,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -189,7 +189,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__scenarios.jpg",
-   "bytes": 104596,
+   "bytes": 104619,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -215,7 +215,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__twin.jpg",
-   "bytes": 126673,
+   "bytes": 126621,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -226,7 +226,7 @@
     },
     "tables": 3,
     "tables_without_th": 0,
-    "interactive": 63,
+    "interactive": 71,
     "not_keyboard_reachable": [],
     "unlabelled_controls": [],
     "error_states": 0,
@@ -241,7 +241,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__forecast.jpg",
-   "bytes": 113035,
+   "bytes": 113022,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -267,7 +267,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__pathways.jpg",
-   "bytes": 144309,
+   "bytes": 144259,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -293,7 +293,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__assistant.jpg",
-   "bytes": 87923,
+   "bytes": 87930,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -319,7 +319,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_as_upload__validation.jpg",
-   "bytes": 152049,
+   "bytes": 152001,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -345,7 +345,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__actions.jpg",
-   "bytes": 127140,
+   "bytes": 127104,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -371,7 +371,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__flows.jpg",
-   "bytes": 99891,
+   "bytes": 99926,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -397,7 +397,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__families.jpg",
-   "bytes": 123936,
+   "bytes": 123891,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -423,7 +423,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__family_bf_slag.jpg",
-   "bytes": 120768,
+   "bytes": 120814,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -449,7 +449,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__family__unclassified.jpg",
-   "bytes": 100573,
+   "bytes": 100510,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -475,7 +475,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__upload.jpg",
-   "bytes": 95080,
+   "bytes": 95075,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -501,7 +501,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__provenance.jpg",
-   "bytes": 134031,
+   "bytes": 134000,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -527,7 +527,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__scenarios.jpg",
-   "bytes": 105408,
+   "bytes": 105393,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -553,7 +553,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__twin.jpg",
-   "bytes": 127468,
+   "bytes": 127421,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -564,7 +564,7 @@
     },
     "tables": 3,
     "tables_without_th": 0,
-    "interactive": 65,
+    "interactive": 72,
     "not_keyboard_reachable": [],
     "unlabelled_controls": [],
     "error_states": 0,
@@ -579,7 +579,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__forecast.jpg",
-   "bytes": 112206,
+   "bytes": 112167,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -605,7 +605,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__pathways.jpg",
-   "bytes": 141749,
+   "bytes": 141747,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -631,7 +631,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__assistant.jpg",
-   "bytes": 87836,
+   "bytes": 87789,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -657,7 +657,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "tata_formv_extended__validation.jpg",
-   "bytes": 167191,
+   "bytes": 167172,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -683,7 +683,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__actions.jpg",
-   "bytes": 115442,
+   "bytes": 115435,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -709,7 +709,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__flows.jpg",
-   "bytes": 111158,
+   "bytes": 111138,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -735,7 +735,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__families.jpg",
-   "bytes": 130732,
+   "bytes": 130625,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -761,7 +761,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__family_bf_slag.jpg",
-   "bytes": 122613,
+   "bytes": 122657,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -787,7 +787,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__family__unclassified.jpg",
-   "bytes": 88246,
+   "bytes": 88231,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -813,7 +813,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__upload.jpg",
-   "bytes": 104908,
+   "bytes": 104883,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -839,7 +839,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__provenance.jpg",
-   "bytes": 142114,
+   "bytes": 142119,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -865,7 +865,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__scenarios.jpg",
-   "bytes": 107294,
+   "bytes": 107275,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -891,7 +891,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__twin.jpg",
-   "bytes": 123315,
+   "bytes": 123314,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -917,7 +917,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__forecast.jpg",
-   "bytes": 124581,
+   "bytes": 124564,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -943,7 +943,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__pathways.jpg",
-   "bytes": 136530,
+   "bytes": 136593,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -969,7 +969,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__assistant.jpg",
-   "bytes": 99585,
+   "bytes": 99579,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -995,7 +995,7 @@
    "loaded": true,
    "console_errors": [],
    "screenshot": "synthetic_factory__validation.jpg",
-   "bytes": 140553,
+   "bytes": 140534,
    "jpeg_quality": 75,
    "a11y": {
     "landmarks": {
@@ -1043,7 +1043,7 @@
    "console_errors": []
   }
  },
- "base": "http://127.0.0.1:8006",
+ "base": "http://127.0.0.1:8007",
  "tablet": [
   {
    "page": "actions",
@@ -1051,7 +1051,7 @@
    "console_errors": [],
    "horizontal_scroll": false,
    "screenshot": "tablet1024__actions.jpg",
-   "bytes": 93626
+   "bytes": 93607
   },
   {
    "page": "flows",
@@ -1059,7 +1059,7 @@
    "console_errors": [],
    "horizontal_scroll": false,
    "screenshot": "tablet1024__flows.jpg",
-   "bytes": 86246
+   "bytes": 86206
   },
   {
    "page": "scenarios",
@@ -1067,7 +1067,7 @@
    "console_errors": [],
    "horizontal_scroll": false,
    "screenshot": "tablet1024__scenarios.jpg",
-   "bytes": 84632
+   "bytes": 84602
   },
   {
    "page": "twin",
@@ -1075,7 +1075,7 @@
    "console_errors": [],
    "horizontal_scroll": false,
    "screenshot": "tablet1024__twin.jpg",
-   "bytes": 97283
+   "bytes": 97200
   },
   {
    "page": "assistant",
@@ -1083,7 +1083,7 @@
    "console_errors": [],
    "horizontal_scroll": false,
    "screenshot": "tablet1024__assistant.jpg",
-   "bytes": 92799
+   "bytes": 92821
   }
  ],
  "keyboard": {

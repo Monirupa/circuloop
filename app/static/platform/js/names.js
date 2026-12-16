@@ -41,3 +41,16 @@ export function friendlyText(s) {
   if (!FAM) return String(s ?? "");
   return String(s ?? "").replace(/\b([a-z0-9_]+):([a-z0-9_]+)\b/g, (all, a) => (a in FAM ? streamName(all) : all));
 }
+
+// Plain wording for the simulation's "not modelled" reasons, for display only. The API keeps its own text (and the key
+// "not_modelled"); the reason itself is never dropped.
+const REASON = [
+  [/^not modell?ed: data needed$/i, "needs data: the upload has no figures for this family"],
+  [/^no destinations reported: routing not modell?ed \(generation only\)$/i, "only the generated quantity is reported; where it went is not, so its routing can't be simulated yet"],
+  [/^stream not modell?ed in this upload$/i, "this stream can't be simulated yet in this upload"],
+];
+export function plainReason(reason) {
+  const r = String(reason ?? "").trim();
+  for (const [rx, text] of REASON) if (rx.test(r)) return text;
+  return r.replace(/\bnot modell?ed\b/gi, "can't be simulated yet") || "no reason given";
+}

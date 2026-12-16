@@ -5,7 +5,7 @@ import { getJSON, enc } from "../api.js";
 import { h, clear, Card, DataTable, EmptyState, ErrorState, Skeleton, kv } from "../components.js";
 import { fmtNum, fmtQty, fmtPct } from "../format.js";
 import { coverageMatrix } from "./upload.js";
-import { loadNames, streamName, nodeName, friendlyText } from "../names.js";
+import { loadNames, streamName, nodeName, friendlyText, plainReason } from "../names.js";
 
 // Baseline definitions as written in app/sim/validate.py (method descriptions, not data)
 const BASELINES = { b1: "Baseline 1: last calibration tonnes carried forward",
@@ -57,8 +57,8 @@ async function simPart(box, st) {
           ? h("span", { class: "crit crit-not-met" }, `WORSE THAN ${r.beaten.map(b => b.toUpperCase()).join(", ")}`)
           : typeof r.normal_mape === "number" ? h("span", { class: "crit crit-met" }, "NOT WORSE") : "no MAPE" },
     ], rows, { caption: "Model versus baselines on held-out periods" }),
-    (S.not_modelled || []).length ? h("details", {}, h("summary", {}, `Not modelled (${S.not_modelled.length})`),
-      h("ul", {}, S.not_modelled.map(n => h("li", {}, `${streamName(n.stream)}: ${n.reason}`)))) : null));
+    (S.not_modelled || []).length ? h("details", {}, h("summary", {}, `Needs data (${S.not_modelled.length})`),
+      h("ul", {}, S.not_modelled.map(n => h("li", {}, `${streamName(n.stream || n.family || "")} can't be simulated yet: ${plainReason(n.reason)}`)))) : null));
 }
 
 async function covPart(box, st) {

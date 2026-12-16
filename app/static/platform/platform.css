@@ -205,3 +205,4 @@ details.whatif fieldset.lever { margin: 0; }
 fieldset.lever { min-width: 0; }
 fieldset.lever select, fieldset.lever .filters label { max-width: 100%; min-width: 0; }
 .whatif-levers > * { min-width: 0; }
+.twin-label.ghost { fill: #4f5d6b; font-style: italic; }

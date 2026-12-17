@@ -4471,6 +4471,32 @@ These rules were committed before any matching source was downloaded or any matc
 
 - [2026-12-17 00:07] **Wording: "not modelled" → plain language**: 7 display phrases changed (2 section headings "Not modelled" → "Needs data" in `pages/twin.js` and `pages/validation.js`; 2 list-item templates → "<family> can't be simulated yet: <reason>"; 3 simulation reason texts reworded at display time by `plainReason()` in `js/names.js`; API values and the key `not_modelled` unchanged). Same commit: Twin view draws each family that needs data as a grey part (catalogue position from a new `viz` key of `/api/platform/catalogue`; no flow or number). No test asserted the old phrase. 129 tests OK; smoke test passed (45 screenshots); regression 23 / 23. Commit `f7e7f78`.
 
+#### [2026-12-17 07:40] Twin view: detailed buildings and a steelworks site layout (user requests "More detailed buildings", "and realistic layout both")
+- **Detailed shapes** (`app/static/platform/js/twin3d.js`; drawing only, no data):
+  - new primitives: banded red-and-white stacks, tubes between any two points (pipes, conveyor galleries), window bands, halls with a roof monitor, cones;
+  - **blast furnace:** cast house, furnace shell, downcomer, dust catcher, three domed stoves, a gas main, a stack;
+  - **converter, mill and reheating halls:** window bands and banded stacks, plus a gas-cleaning tower at the converter;
+  - **coke-oven battery:** oven-door stripes, a top deck, a quench tower and a stack;
+  - **sinter and pellet halls:** a conveyor gallery;
+  - **power plant:** turbine hall, two stacks, a curved cooling tower;
+  - **gas holder:** rim, ribs and dome; **water treatment:** tanks with rims and a pipe;
+  - **yards:** a pad, a rail track and a stacker boom (the heap still grows with stock);
+  - small plant units with a tank and a pipe; dispatch sheds; a generic hall with a stack.
+  - No smoke, which could suggest a live plant.
+- **Site layout** (`SITE`, `siteLayout()`; the viewer only):
+  - a typical integrated steelworks along the process route, west to east: coke ovens, waste-heat unit, sinter and pellet plants; gas-cleaning plant, blast furnace, granulation unit and BF slag yard; gas holder and power plant to the north; converter shop with its scrap yard and refractory store; reheating furnace, rolling mill, acid regeneration and chemical store; water treatment to the south;
+  - stocks beside their producer; destinations without a part of their own in a dispatch row along the south; parts sharing a spot spread 9 units apart.
+  - A switch, "Steelworks layout" (default) / "Catalogue positions", keeps the catalogue's drawing hints available. The legend says the layout is illustrative, not the real plant plan.
+  - **The API, the catalogue and `/api/sim/state` are unchanged.** Only drawing positions in the browser differ.
+- **Answer to the user:** the simulation, and the Twin view drawn from it, change with the data: both are rebuilt from whichever upload is chosen.
+- **Checks:**
+  - **all tests: Ran 129, OK (skipped=1)**;
+  - **smoke test:** all checks passed (Twin view on 3 samples and at 1024 px); 45 screenshots refreshed;
+  - 4 full-size views of the plant added (`docs/screens/twin_plan__*.jpg`, `twin_3d__*.jpg` for `synthetic_factory` and `tata_formv_as_upload`);
+  - regression (`reg_p12`) **23 / 23 identical**; fixture byte-identical; `results/` unchanged.
+- **Known:** labels still crowd on the busiest views (the full name shows on hover and selection).
+- **Files:** `js/twin3d.js`, `pages/twin.js`, `docs/screens/*`, `RESEARCH_NOTES.md`.
+
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.

@@ -7,13 +7,13 @@ import { getJSON, postJSON, enc } from "../api.js";
 import { h, clear, Badge, Banner, Card, DataTable, ErrorState, Skeleton, kv } from "../components.js";
 import { fmtNum, fmtQty, fmtInterval } from "../format.js";
 import { loadNames, streamName, nodeName, plainReason } from "../names.js";
-import { partShape, ghostShape, makeProjector, faceSvg } from "../twin3d.js";
+import { partShape, ghostShape, makeProjector, faceSvg, siteLayout } from "../twin3d.js";
 import { leverRow } from "./scenarios.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const EV_COLOR = { OBSERVED: "#1d5c2e", DERIVED: "#2e3a7a", ASSUMED: "#a2531a" };
 const WHATIF = "twin_whatif";                 // the Twin view's own saved scenario (overwritten on each Apply)
-const view = { mode: "plan", rot: 0, cam: { yaw: 35, pitch: 32, dist: 150 }, step: 0, playing: null, selected: null,
+const view = { layout: "site", mode: "plan", rot: 0, cam: { yaw: 35, pitch: 32, dist: 150 }, step: 0, playing: null, selected: null,
                dist: "normal", scenario: null, run: null, labels: null };
 
 function s(tag, attrs = {}, ...kids) {
@@ -177,6 +177,10 @@ function draw(body, S) {
   const slider = h("input", { type: "range", id: "tw-step", min: 0, max: S.timeline.length - 1, step: 1, value: view.step, "aria-describedby": "tw-step-label" });
   const stepLabel = h("span", { id: "tw-step-label", class: "tabnum" });
   const play = h("button", { type: "button", class: "btn primary" }, "Play");
+  const layout = h("div", { class: "tabs", role: "group", "aria-label": "Layout" },
+    [["site", "Steelworks layout"], ["catalogue", "Catalogue positions"]].map(([m, t]) => h("button", { type: "button", class: "btn small", "aria-pressed": String(view.layout === m),
+      title: m === "site" ? "A typical integrated steelworks arrangement (illustrative), not the real plant plan" : "The catalogue's drawing hints",
+      onclick: () => { view.layout = m; draw(body, S); } }, t)));
   const mode = h("div", { class: "tabs", role: "group", "aria-label": "View" },
     [["plan", "Plan view"], ["3d", "3D view"]].map(([m, t]) => h("button", { type: "button", class: "btn", "aria-pressed": String(view.mode === m),
       onclick: () => { view.mode = m; draw(body, S); } }, t)));
@@ -193,7 +197,7 @@ function draw(body, S) {
   const motion = h("input", { type: "checkbox", id: "tw-motion", checked: !matchMedia("(prefers-reduced-motion: reduce)").matches });
   const labels = h("input", { type: "checkbox", id: "tw-labels", checked: view.labels });
   const tables = h("div");
-  const player = h("div", { class: "filters twin-player" }, mode, play, h("label", { for: "tw-step" }, "Step", slider), stepLabel, ...camBtns,
+  const player = h("div", { class: "filters twin-player" }, mode, layout, play, h("label", { for: "tw-step" }, "Step", slider), stepLabel, ...camBtns,
     h("label", { for: "tw-motion", class: "muted" }, motion, " moving dots"), h("label", { for: "tw-labels", class: "muted" }, labels, " all labels"));
   clear(body).append(head, player, h("div", { class: "twin-wrap" }, stage, side), legend(), tables, extras(S, missing));
 
@@ -235,11 +239,14 @@ function draw(body, S) {
 
 function scene(S, step, max, fUnit, stockMax, missing, ch, motion, allLabels, onSelect) {
   const pr = makeProjector(camera());
-  const parts = S.nodes.map(n => {
+  // every part the state has, plus the families that need data (grey); then the drawing positions of the chosen layout
+  const allNodes = [...S.nodes, ...needsData(S)];
+  const placed = view.layout === "site" ? siteLayout(allNodes) : allNodes;
+  const parts = placed.map(n => {
+    if (n.needsData) return { n, ghost: true, ...ghostShape(n) };
     const lvl = (step.stocks || {})[n.id] !== undefined && stockMax[n.id] > 0 ? Math.max(0, Math.min(1, step.stocks[n.id] / stockMax[n.id])) : null;
     return { n, ...partShape(n, lvl) };
   });
-  needsData(S).forEach(n => parts.push({ n, ghost: true, ...ghostShape(n) }));
   const byId = Object.fromEntries(parts.map(p => [p.n.id, p]));
   // faces of every part, sorted far to near
   const faces = [];
@@ -414,7 +421,7 @@ function legend() {
     h("span", {}, Badge("OBSERVED"), " green"), h("span", {}, Badge("DERIVED"), " blue"), h("span", {}, Badge("ASSUMED"), " orange, dashed"),
     h("span", {}, "grey = zero this step; width shows the quantity within each unit; yellow glow and +/- label = changed by the what-if"),
     h("span", {}, "Heaps grow with the stock level (relative to the part's own highest level)"), h("span", {}, "Ground rings: amber dashed = warning, red = alarm"),
-    h("span", { class: "muted" }, "Shapes are illustrative by part type; positions are catalogue drawing hints, not the plant's real layout."));
+    h("span", { class: "muted" }, "Shapes are illustrative by part type. The steelworks layout is a typical integrated-plant arrangement along the process route, not the real plant plan; “Catalogue positions” shows the catalogue's drawing hints."));
 }
 
 // Families the simulation lists as needing data (family-level entries of not_modelled) that have no part in the state:

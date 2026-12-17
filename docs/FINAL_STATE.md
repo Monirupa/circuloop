@@ -1,4 +1,4 @@
-# CircuLoop: final state (end of Phase 8, branch `phase7-platform`, not pushed)
+# CircuLoop: current state (after Phase 10, branch `phase7-platform`, pushed to GitHub as a branch; `main` not merged)
 
 Advisory decision support for in-plant circular economy in steel plants. It does not control any equipment. Data:
 public Tata Steel Jamshedpur Form V filings (slag), UCI Steel Industry Energy Consumption (DAEWOO Steel, Korea; energy).
@@ -16,8 +16,10 @@ These are different plants. A SYNTHETIC factory is used for testing only.
 | Insight engine (`app/insights/`) | 13 rules turning results into advisory insights with evidence, severity caps and "what would change this". |
 | Assistant (`app/assistant/`) | Answers about an upload from the platform APIs only, with citations; proposals need a person's confirmation; offline mode. |
 | By-product matching (`app/matching/`) | Documented external pathways by evidence class, with criteria shown as met / not met / unknown. No scores, no buyers. |
-| Team verification (`app/verification.py`, `docs/verification/`) | 250 visual-check items for 4 people; confirmations change evidence status only. |
-| Dashboard (`/platform`) | 12 pages built on the APIs; evidence badges; SYNTHETIC banners; Provenance drawer; smoke-tested. |
+| Team verification (`app/verification.py`, `docs/verification/`) | 305 visual-check items for 4 people (Form V slag and extended facts, water rows, company ESG values, pathway quotes); confirmations change evidence status only. None returned yet. |
+| Dashboard (`/platform`) | Pages built on the APIs; evidence badges; SYNTHETIC banners; Provenance drawer; smoke-tested. |
+| Twin view (`/platform#/twin`) | Draws the simulation state as a plant (plan and 3D views; illustrative shapes and steelworks layout); a what-if panel reruns the simulation and highlights changed flows; families without data shown grey as "Needs data". Computes nothing. |
+| Public water data (Phase 10) | Form V PART-B water rows (rates, as printed) and Tata Steel Limited company-level water and waste (ESG Factsheet). Process water has coverage from company-level rows only and is not simulated (no recycled-water figures). |
 | Deployment safety (`app/hosting.py`, `docs/DEPLOY.md`) | Hosted mode: uploads off by default, limits, cleanup; health endpoint; secrets scan. |
 
 ## Numbers for the paper (always cite the generated table, never this page)

@@ -4,6 +4,102 @@ Purpose: a factual record of everything done, so the IEEE paper's methodology, r
 
 > Reformat note (2026-12-08 21:21): this file was first written at 21:18 in a provisional layout, because `CLAUDE.md` and `RESEARCH_NOTES_TEMPLATE.md` were not yet in the repo. On the user's instruction it was reformatted once to follow `RESEARCH_NOTES_TEMPLATE.md`. No finding, number or command was changed. Entries from here on are appended only.
 
+## Paper brief (start here)
+
+*Added 2026-12-17 07:47 as a guide for writing the paper. It summarises and points; it does not replace or change any dated entry
+below. Every number here is copied from the file named next to it. Check against that file before citing, and prefer
+the generated tables in `docs/paper/tables/`.*
+
+### What the project is
+CircuLoop is an advisory decision-support web app for in-plant circular economy in an Indian integrated steel plant. It
+builds a provenance-carrying record of by-product flows from public filings, checks the records for internal
+consistency, forecasts energy use, runs a simulation-based digital model prototype of by-product routing, matches
+by-products to documented external uses, and explains every output with its evidence. It never controls equipment.
+
+Data:
+- **Slag and waste:** public Tata Steel Jamshedpur Main Works Form V statements (FY2019-20 to FY2025-26).
+- **Energy:** public UCI Steel Industry Energy Consumption dataset (DAEWOO Steel, Korea, 2018, CC BY 4.0).
+- **These are two different plants.**
+- A SYNTHETIC factory tests the code only.
+
+### Where to find things
+- **Methods, decisions and every number with its command:** the phase sections of §2 below (headings "Phase 0" to "Phase 10").
+- **Results tables, generated from the results files:** `docs/paper/tables/*.md` (each names its source file and SHA-256).
+- **Claims, with status and wording to avoid:** `docs/paper/claims_register.csv`.
+- **Design-to-paper traceability** (no paper has been read in full by the team yet): `docs/paper/TRACEABILITY_FOR_PAPER.md`, `docs/DESIGN_TRACEABILITY.md`.
+- **Figures with captions:** `docs/paper/figures.md`, `docs/screens/`.
+- **What is open, and who must act:** `docs/OPEN_ITEMS.md`, `docs/DATA_GAPS.md`. One-page summary: `docs/FINAL_STATE.md`.
+
+### Phases at a glance (headings in §2)
+
+| Phase | What was built or measured | Main outputs |
+|---|---|---|
+| 0 | Audit of the starting app; baseline forecast on one 80/20 split | §3 baseline table |
+| 1 | Multi-year Form V extraction with PDF and printed pages; visual-check lists | `data/form_v_*.csv` |
+| 2 | Knowledge graph with provenance, validators, lineage, competency questions | `data/kg.json` (not in git), `results/network_cq.md` |
+| 3 | Record-consistency check (two readings of recycled vs sold; 2 % tolerance); injected-error evaluation, real and synthetic | `results/consistency_evaluation*.json` |
+| 4–5 | Energy forecast; slag simulation fitted on calibration years and checked on held-out years; plausibility against the published kg-per-tonne band | `results/simulation_validation*.md`, `results/slag_plausibility*.md` |
+| 7 (parts 1–8) | Upload-driven platform: ingestion, process network, simulation on any upload, walk-forward energy validation with SHAP, insight engine, assistant, by-product matching | `results/energy_walkforward.md`, `results/insights_*.md`, `results/assistant_eval.md`, `data/matching/` |
+| 7A–7B | Platform dashboard for plant staff | `app/static/platform/`, `docs/DASHBOARD_DESIGN.md` |
+| 8 | Polish, team verification pack, paper pack, deployment safety, fresh-checkout check | `docs/verification/`, `docs/paper/`, `docs/DEPLOY.md` |
+| 9 | Twin view: a viewer of the simulation state (plan and 3D, illustrative shapes and layout, what-if, grey "Needs data" parts) | `app/static/platform/js/pages/twin.js`, `app/static/twin/README.md` |
+| 10 | Public water data (Form V PART-B; company-level ESG Factsheet); data-gap report | `data/samples/tata_formv_water.csv`, `tata_company_esg.csv`, `docs/DATA_GAPS.md` |
+
+### Headline results (copied, with source)
+- **Energy forecast, walk-forward validation on the DAEWOO data** (`results/energy_walkforward.md`, "Reading the results"):
+  - Ordering A: HistGradientBoosting mean MAE 4.376 vs the best baseline, persistence (lag1), 5.662; the model beats every baseline on mean MAE, by 22.7 % against the best one.
+  - Ordering B (each 00:00 row moved to the next day): 4.334 vs 5.636 (23.1 %).
+  - 00:00 sensitivity −1.0 %, with the same model ranking.
+  - Table: `docs/paper/tables/energy_walkforward.md`.
+  - The older single-split figure (MAE 4.184, `results/energy_holdout.csv`) is not the headline.
+- **Raw anomaly flags:** 12.4 % to 22.1 % of readings per fold, with no labels, so **not usable as an alarm** (Phase 7 part 5).
+- **Record-consistency check on the public Form V records** (`results/consistency_evaluation.json`; table `consistency_injected_errors.md`):
+
+  | Injected error | Detected / applicable | Rate |
+  |---|---|---|
+  | Unit slip ×1000 | 13 / 13 | 1.0 |
+  | Swapped stream | 14 / 15 | 0.9333 |
+  | Doubled recycled | 0 / 3 | 0.0 |
+  | Double count | 0 / 3 | 0.0 |
+  | All types combined | 27 / 34 | 0.7941 |
+
+  - False-alarm rate 0.0.
+  - 11 of 16 rows are already flagged on the unmodified records, because the filings do not say whether recycled is inside sold. **The two zero rates are a negative result to report.**
+  - Synthetic sweep: `consistency_synthetic_sweep.md` (SYNTHETIC).
+- **Slag simulation:**
+  - On the public filings, held-out validation shows **8 of 12 model rows worse than at least one naive baseline** (Phase 7B, step 7B-6).
+  - The LD routing model's MAPE is 148–155 % against 62 % for the naive baseline (§7).
+  - Tables: `simulation_validation.md`, `simulation_validation_production.md`.
+  - The routing walk-forward analysis is **post-hoc**: `routing_walkforward_posthoc.md`.
+- **Plausibility** against the Indian Minerals Yearbook band: `slag_plausibility*.md` (inputs text-extraction only).
+- **Process network, injected errors (SYNTHETIC):** `network_injected_errors.md`.
+- **By-product matching:** 23 pathway records (9 confirmed pathways, 4 processing partners, 4 potential recipients, 6 unverified leads; `matching_evidence_classes.md`). Every quote awaits the team's visual check, and no company is a buyer.
+- **Assistant:** "Passed 55 of 56 runs" on the committed evaluation set (`results/assistant_eval.md` line 5). The questions were written by Claude and are not team-reviewed.
+- **Insights on the public filings:** 31 (action 10, review 19, info 2) (`results/insights_tata_formv_as_upload.md`).
+- **Team verification:** 305 items across four people (81 / 87 / 84 / 84 rows); **no team confirmation yet** (`docs/verification/README.md`).
+- **Data coverage by family:**
+  - BF and LD slag: from the public filings.
+  - Some dust and mill-scale streams: from the extended Form V tables.
+  - Process water: coverage from **company-level** rows only, and not simulated (no recycled-water figures).
+  - By-product gas, waste heat, internal scrap and refractory: "Needs data" (`docs/DATA_GAPS.md`).
+
+### Do not claim
+- **Digital twin:** not claimable. Say "simulation-based digital model prototype" (CLAUDE.md rule 4; no live plant link).
+- **Money:** any savings, cost, price or tonnes-saved figure.
+- **Buyers:** that any company buys or takes the plant's material.
+- **Anomaly detection:** see the flag rate above.
+- **Verification:** that Form V values are verified (team visual check pending), or that the records are wrong.
+- **Novelty:** no literature search has been done yet.
+- **Users:** that plant staff validated the tool (no usability study yet).
+- **One plant:** that the slag and energy data describe one plant.
+
+### Suggested mapping to the paper
+- **Methods:** Phases 1–3 (data, graph, consistency), 4–5 and 7 part 5 (forecasting, simulation), 7 parts 6–8 (insights, assistant, matching).
+- **System:** 7A–7B and 9 (dashboard, Twin view).
+- **Results:** the tables above.
+- **Threats to validity:** §7 Limitations, `docs/DATA_GAPS.md`, and the "worse than baseline" and zero-detection results.
+- **Reproducibility:** README "First run" and Phase 8F.
+
 ## How to write an entry
 Copy the template at the bottom. Be specific: exact numbers, file names, commands, versions. Mark anything unchecked as **UNVERIFIED**.
 
@@ -4499,6 +4595,8 @@ These rules were committed before any matching source was downloaded or any matc
 
 ## 3. Results tables (paste final numbers here, with the command or script that produced them)
 
+**Final tables (2026-12-17 07:47):** every results table for the paper is generated from the results files by `scripts/build_paper_tables.py` into `docs/paper/tables/` (each file names its source and SHA-256). Headline figures with sources: "Paper brief" at the top of this file.
+
 **Phase 5 results:** `results/simulation_validation.md` (routing), `results/simulation_validation_production.md` (production-driven), `results/slag_plausibility.md` and `results/slag_plausibility_production.md` (plausibility), `results/energy_holdout.md` (energy), `results/routing_walkforward_posthoc.md` (POST-HOC, not validation). Commands are in each Phase 5 entry and in each file's header.
 
 **Baseline forecast (Phase 0, 2026-12-08).** Command: `.\venv\Scripts\python.exe train.py`.
@@ -4563,7 +4661,13 @@ Novelty search log (queries run, dates, what was found): none run yet.
 - Simulation (Phase 5): crude steel production is printed for only 2 years and never for the validation years, so slag generation is an input and not validated. The routing model is worse than a naive baseline for LD (MAPE 148–155 % vs 62 %). There are only 3 calibration years.
 - In FY2020-21 and FY2021-22, recorded slag dispositions exceed generation for at least one stream. Form V does not report stockpiles, so the cause cannot be settled from the filings alone.
 
+- *Added 2026-12-17 07:47:* the platform's families other than BF and LD slag have no public plant-level series of generation plus destinations. By-product gas, waste heat, internal scrap and refractory show "Needs data" (`docs/DATA_GAPS.md`).
+- *Added 2026-12-17 07:47:* process water has coverage only from **company-level** rows (Tata Steel Limited, several sites, ESG Factsheet), mapped to the family by catalogue aliases. It is not simulated: no recycled-water figures exist in the documents read.
+- *Added 2026-12-17 07:47:* the Twin view's shapes and steelworks layout are illustrative, not the real plant plan; it draws the simulation state and computes nothing.
+- *Added 2026-12-17 07:47:* no team visual check has been returned yet: all 305 verification items are unconfirmed, including the 17 pathway quotes.
+
 ## 8. Open questions / to-do
+- *Current list (2026-12-17 07:47):* `docs/OPEN_ITEMS.md` holds every open item grouped by who must act (team: 305 visual checks, paper reading, literature search, the 9 unclassified names; owner: key and deployment; plant contact: sold-includes-recycled, the unsent Form V query, recycled-water figures; engineering: remaining issues). The items below are the original running list.
 - [ ] Confirm UCI CSV date range and interval. *Partly done (Phase 0): parsed range 2018-01-01 00:00 → 2018-12-31 23:45, 15-min interval, 0 gaps. The meaning of `00:00` is still UNVERIFIED (see the pending fix below).*
 - [ ] Extract multi-year Form V slag figures with page numbers. *Partly done (Phase 1, 2026-12-08): FY2022-23 to FY2025-26 extracted to `data/form_v_slag_extracted.csv` with pages. Human check against the PDFs is pending. FY2021-22 (used by the app) and earlier years were not found.*
 - [x] Decide which FY2023-24 figures to use (restated between the FY24 and FY25 statements). *Decided 2026-12-08: keep both, with sources (see §4).*

@@ -1,8 +1,102 @@
 # CircuLoop
 
-Advisory dashboard for in-plant circular economy in a steel plant. It shows where by-products (slag) go, checks the records against a knowledge graph, forecasts energy use with a plain-language explanation, lets staff test what-if changes, records their decisions, and answers questions in a chat panel.
+CircuLoop is an **advisory decision-support and monitoring web app for in-plant circular economy in an Indian integrated
+steel plant** (RVCE CS team, Experiential Learning, AY 2026/27), developed towards an IEEE paper. It traces where
+by-products such as slag go, checks the published records for consistency, forecasts energy use, simulates what-if
+changes, matches by-products to documented external uses, and explains everything with its evidence. **It only
+advises. Nothing connects to plant equipment, and nothing here is a live digital twin.**
 
-The slag tonnes are the Tata Steel Jamshedpur Form V figures for FY2021-22. The energy readings are the open UCI steel-plant dataset (2018), replayed in sequence. They come from different plants. Nothing is connected to plant equipment, and the app only advises.
+Two data sources are kept separate everywhere:
+- **Slag and waste:** the public Tata Steel Jamshedpur (Main Works) Form V environmental statements, FY2019-20 to FY2025-26.
+- **Energy:** the public UCI Steel Industry Energy Consumption dataset (DAEWOO Steel, Korea, 2018, CC BY 4.0).
+
+**They are different plants and are never presented as one.** A SYNTHETIC test factory is used to test the code; it is
+labelled on every page.
+
+---
+
+## For the paper: start here
+
+| Read | What it gives you |
+|---|---|
+| [`RESEARCH_NOTES.md`](RESEARCH_NOTES.md), section "Paper brief" at the top | A guide to the work: phases, methods, headline results with their sources, decisions, limitations and where each detail is logged. The rest of the file is the dated log (methods, commands, numbers, problems), written as the work happened. |
+| [`docs/FINAL_STATE.md`](docs/FINAL_STATE.md) | One page: what exists, what each module does, what is deliberately not claimed. |
+| [`docs/paper/tables/`](docs/paper/tables/) | Every results table, generated from the results files by `scripts/build_paper_tables.py`. Each file names its source and SHA-256. **Cite these; do not retype numbers.** |
+| [`docs/paper/claims_register.csv`](docs/paper/claims_register.csv) | Each claim the paper might make: status (supported / partly / unsupported / pending team check), evidence file and line, and wording to avoid. |
+| [`docs/paper/TRACEABILITY_FOR_PAPER.md`](docs/paper/TRACEABILITY_FOR_PAPER.md) | Which design decision rests on which paper. **No paper has been read in full by the team yet**; fill the columns while reading. |
+| [`docs/paper/figures.md`](docs/paper/figures.md) and [`docs/screens/`](docs/screens/) | Screenshots with captions stating the data source and whether it is SYNTHETIC. |
+| [`docs/OPEN_ITEMS.md`](docs/OPEN_ITEMS.md), [`docs/DATA_GAPS.md`](docs/DATA_GAPS.md) | What is unverified or missing, and who must act. |
+| [`CLAUDE.md`](CLAUDE.md) | The project's standing rules: honesty, provenance, naming, the two-plant rule, known weaknesses. |
+
+**Rules the paper must keep** (from `CLAUDE.md` and the claims register):
+- never invent a number, citation or page; mark anything unchecked UNVERIFIED;
+- call the simulation a **"simulation-based digital model / twin prototype"** (Kritzinger: digital model), never a digital twin;
+- **no savings, cost, price or tonnes-saved figure**;
+- no company is said to buy or take the plant's material;
+- the Form V values are text-extracted and **await the team's visual check** (`docs/verification/`);
+- the novelty claim needs a literature search first.
+
+---
+
+## What the system does
+
+| Module | Code | What it does |
+|---|---|---|
+| Data extraction | `scripts/extract_form_v*.py`, `scripts/extract_tata_esg.py` | Reads the public PDFs into CSV facts with source, PDF and printed page, printed text, basis (OBSERVED / DERIVED / ASSUMED) and SHA-256. Text-extraction only; every value goes on a visual-check list. |
+| Knowledge graph | `app/kg_build.py`, `data/kg.json` | Slag facts with provenance; lineage back to the source page. |
+| Record-consistency check | `app/consistency.py` | Balances produced against recycled and sold under two readings (recycled separate from, or inside, sold; tolerance 2 %). Flags rows for review; never calls them errors. |
+| Upload and quality | `app/ingest/` | Any CSV / XLSX in a fixed column schema becomes canonical facts; unit checks; person-confirmed unit overrides. |
+| Process network | `app/graph/` | Network from any upload; coverage per catalogue family; balances; lineage; Sankey data. |
+| Process catalogue | `app/catalog/processes.yaml` | Ten circular-economy families of an integrated steel plant (BF slag, LD slag, dust and sludge, mill scale, internal scrap, by-product gases, waste heat, process water, refractory, spent chemicals), their data fields and typical reuse routes (ASSUMED). |
+| Simulation | `app/sim/` | Simulation-based digital model prototype of by-product routing: fitted on calibration years, checked on held-out years against naive baselines, forecast with intervals, scenarios (ASSUMED) with couplings as direction only unless a coefficient is given. |
+| Energy forecasting | `train.py`, `scripts/energy_walkforward.py`, `app/forecast/` | Gradient boosting on lag and calendar features, walk-forward validation against four baselines, SHAP explanations; simple forecasts for upload series. |
+| Insight engine | `app/insights/` | 13 rules that turn results into advisory insights with evidence, severity caps and "what would change this". |
+| Assistant | `app/assistant/` | Answers questions from the platform APIs only, with citations; proposals need a person's confirmation; works offline. |
+| By-product matching | `app/matching/`, `data/matching/` | Documented external pathways for a stream (confirmed / processing partner / potential recipient / unverified lead), each with a short verified quote. No scores, no buyers. |
+| Team verification | `app/verification.py`, `docs/verification/` | 305 visual-check items split across four people; confirmations change evidence status only. |
+| Dashboards | `app/static/platform/` (`/platform`), `app/static/` (`/`) | The platform dashboard (pages listed below, including the Twin view) and the original single-plant dashboard. |
+| Deployment safety | `app/hosting.py`, `docs/DEPLOY.md` | Hosted mode with uploads off by default, limits, cleanup, a health endpoint, a secrets scan. |
+
+### The platform dashboard (`/platform`)
+Actions; Flows (Sankey); Process families; Pathways; Scenario lab; **Twin view**; Forecast and alerts; Upload and
+quality; Provenance; Assistant; and "What this system can and cannot tell you" (validation and limits).
+
+**The Twin view** draws the simulation state (`GET /api/sim/state`) of the chosen upload as a plant:
+- **Layout:** a plan view or a 3D view (drag to orbit), with illustrative industrial shapes on an illustrative steelworks layout (switchable to the catalogue positions).
+- **Data shown:** flows coloured by evidence, stocks as heaps, alerts, and a timeline over calibration, validation and forecast years.
+- **What-if:** a "Change the factory" panel reruns the simulation and highlights the changed flows.
+- **Families with no data** are drawn grey and labelled "Needs data". The viewer computes nothing; every number comes from the API.
+
+---
+
+## Data used
+
+| Data | Where | Basis |
+|---|---|---|
+| Form V slag, waste and water rows, Main Works, FY2019-20 to FY2025-26 | `data/samples/tata_formv_as_upload.csv`, `tata_formv_extended.csv`, `tata_formv_water.csv` | OBSERVED, text-extraction only, visual check pending |
+| Tata Steel Limited company-level water and solid waste, FY2020-21 to FY2024-25 (IR 2024-25 ESG Factsheet) | `data/samples/tata_company_esg.csv` | OBSERVED (+ DERIVED unit conversions); **company level, not Main Works** |
+| UCI Steel Industry Energy Consumption (DAEWOO Steel, Korea, 2018) | `data/raw/Steel_industry_data.csv` (not in git) | OBSERVED, CC BY 4.0, a different plant |
+| Matching documents (JSW Cement prospectus, Sagar Cements report, slag guidelines, Tata reports) | `data/matching/`, sources in `data/sources_files.csv` | quotes of at most 25 words, verified against page text |
+| SYNTHETIC factory | `data/samples/synthetic_factory.csv` | ASSUMED; test data only |
+
+Every source file's URL, size and SHA-256 are in `data/sources_files.csv`. The PDFs themselves are not in git (see below).
+
+---
+
+## Run it
+
+On a computer where the project is already set up:
+
+```powershell
+cd C:\Users\Monirupa\Downloads\circuloop_v3\circuloop
+```
+
+```powershell
+venv\Scripts\python.exe -m uvicorn main:app --app-dir app --port 8000
+```
+
+Open http://127.0.0.1:8000/platform (new dashboard) or http://127.0.0.1:8000/ (original dashboard). Pick a sample in
+the **Upload** menu. Keep the window open while you use it; stop with Ctrl+C.
 
 ## First run from a fresh checkout (Windows PowerShell)
 
@@ -36,82 +130,19 @@ venv\Scripts\python.exe -I scripts\energy_walkforward.py; git checkout -- result
 $env:CIRCULOOP_RETRAINED_MODEL = "1"; venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-The source PDFs in `data/sources/` are not in git. Tests that need them are skipped with a reason; download them from the
-URLs in `data/sources_files.csv` and check each SHA-256 there.
-
-## Run it in VS Code or Antigravity (Windows)
-
-1. Unzip the folder and open it (**File > Open Folder**, choose the `circuloop` folder that contains `app`, `data` and `train.py`).
-2. Copy `Steel_industry_data.csv` into `data\raw\`.
-3. Open a terminal and run:
-
-```
-powershell -ExecutionPolicy Bypass -File run.ps1
-```
-
-4. Open http://127.0.0.1:8000. If port 8000 is busy, add `-Port 8001` to the command and open that port instead.
-
-`run.ps1` creates the virtual environment, installs the libraries, trains the model on the first run, builds the knowledge graph and starts the server. Stop it with Ctrl+C.
-
-### Or step by step
-
-```
-python -m venv venv
-venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python train.py
-python app\kg_build.py
-uvicorn main:app --reload --app-dir app
-```
-
-## What is in the dashboard
-
-| Page | What it shows |
-|---|---|
-| Overview | Plain-language insights, routing donuts for each slag stream, an energy gauge, the 24-hour chart, daily load profile, and the actions waiting for a decision. |
-| Circular flow | An interactive map of the plant. Select any stage to see what happens, how it is circular and what to decide. Band widths show recorded tonnes. |
-| Blast furnace, LD converter | Process text, where the slag is recorded to go, circularity figures, record check, actions with step-by-step guidance. |
-| Plant energy | Forecast gauge, hover chart, typical daily load, model performance, SHAP explanation, actions. |
-| Scenario lab | Sliders for output change, buyers lost and extra in-plant recovery, with side-by-side donuts and a flow diagram. All assumptions are labelled. |
-| Decisions | Open actions and a time-stamped decision log (kept in the browser window only). |
-| Records & sources | Data sources, the knowledge graph drawn as a diagram, and every fact with its source and basis. |
-
-The status bar at the top is always visible. The **Ask CircuLoop** button opens the question assistant.
-
-## The question assistant
-
-`app/chat.py` matches each question to the closest example question using TF-IDF and cosine similarity (scikit-learn), picks out the stream and any percentage, and fills the answer from the live values. It uses no external service and cannot invent a number. It is not a generative model. To use a language model later, keep `classify()` and replace `answer()` with a call that is given the same values.
-
-## What each file does
-
-| File | Purpose |
-|---|---|
-| `app/prep.py` | Loads the energy CSV and builds the model inputs. |
-| `train.py` | Trains the gradient boosting model, compares it with two baselines on a time-ordered test set, saves `models/energy_model.joblib`. |
-| `app/narrate.py` | Turns SHAP contributions into a sentence. |
-| `app/kg_build.py` | Builds the knowledge graph with source and basis on every fact, saves `data/kg.json`. |
-| `app/content.py` | All dashboard wording: section text, step-by-step guidance, the flow map and its stage details. |
-| `app/chat.py` | The question assistant. |
-| `app/main.py` | FastAPI backend: record checks, indicators, scenarios, predictions, explanations, actions. |
-| `app/static/index.html`, `style.css`, `app.js` | The dashboard. Colours are tokens at the top of `style.css`. |
-
-## Extending it
-
-- **More facts:** add `fact(...)` lines in `app/kg_build.py` (dust, scale, more plants). Fill in the `page` field from the PDF.
-- **Live values later:** replace the replay with readings from your plant system by changing what `series` and `explain` in `app/main.py` read from.
-- **Flow map:** edit `FLOW_NODES`, `FLOW_EDGES` and `FLOW_DETAIL` in `app/content.py`.
-- **Thresholds:** `TOLERANCE_PCT` and `DEVIATION_X` in `app/main.py`.
-- **Agents:** an agent that extracts facts from PDFs into the graph would replace the hand-entered `fact(...)` lines. Not built yet.
+The project's own start script does the venv, install, training and knowledge-graph steps and starts the original
+dashboard: `powershell -ExecutionPolicy Bypass -File run.ps1 -Port 8001`.
 
 ## Source PDFs (not in git)
 
-The Tata Steel filings used for the slag and waste data sit in `data/sources/`, which is git-ignored. Each file's
-download URL, size and SHA-256 are listed in `data/sources_files.csv`. To get them back, download each URL into the
-folder shown in the `file` column, then check the hash. In PowerShell, from the project folder:
+The public filings and reports sit in `data/sources/`, which is git-ignored. To get them back, download each URL into
+the path in the `file` column of `data/sources_files.csv`, then check the hash. In PowerShell, from the project folder:
 
 ```powershell
-New-Item -ItemType Directory -Force data\sources\form_v, data\sources\form_v_fy2019-20 | Out-Null
-Import-Csv data\sources_files.csv | ForEach-Object { Invoke-WebRequest -Uri $_.source_url -OutFile $_.file }
+Import-Csv data\sources_files.csv | ForEach-Object { New-Item -ItemType Directory -Force (Split-Path $_.file) | Out-Null; Invoke-WebRequest -Uri $_.source_url -OutFile $_.file }
+```
+
+```powershell
 Import-Csv data\sources_files.csv | ForEach-Object { $h = (Get-FileHash $_.file -Algorithm SHA256).Hash.ToLower(); "{0}  {1}" -f ($(if ($h -eq $_.sha256) {"OK  "} else {"DIFF"})), $_.file }
 ```
 
@@ -119,12 +150,40 @@ Every line should say `OK`. A `DIFF` means the publisher now serves a different 
 existing facts, and record the difference in `RESEARCH_NOTES.md`. Two files (`es-fy25-tsj-main-works-s.pdf` and
 `es_fy25_tsj-main-works_s.pdf`) are byte-identical copies. `endef5-1.pdf` is the Galudih slag site, not Main Works.
 
-## Deploying (later)
+## Tests and checks
 
-Push the folder to GitHub (include `data/raw/Steel_industry_data.csv` and `models/energy_model.joblib` only if the dataset licence allows it), then create a Render web service from the repo. `render.yaml` holds the build and start commands.
+| Check | Command |
+|---|---|
+| All tests (built-in unittest) | `venv\Scripts\python.exe -m unittest discover -s tests` |
+| Browser smoke test (headless Edge, all pages, 3 samples, 1024 px, keyboard walk, XSS) | `venv\Scripts\python.exe -I scripts\ui_smoke.py --base http://127.0.0.1:8000` |
+| Secrets scan over the git history | `venv\Scripts\python.exe -I scripts\scan_secrets.py` |
+| Paper tables from the results files | `venv\Scripts\python.exe -I scripts\build_paper_tables.py` |
+| Quote verification for the matching records | `venv\Scripts\python.exe -I scripts\verify_pathway_quotes.py` |
 
-## Limits to state in your report
+A 23-response regression snapshot of the original dashboard (16 GET endpoints and 7 chat answers), taken before the Phase 7 branch began, was kept byte-identical through every later phase (procedure in
+the notes).
 
-- One plant's energy data for one year and one plant's annual slag filing. Nothing is validated at a live plant.
-- The flow map shows quantities only where Form V gives them. Other routes describe typical practice.
-- Recommendations and chat answers are rule-based. Scenario numbers are assumptions, not predictions.
+## Repository layout
+
+| Folder | Contents |
+|---|---|
+| `app/` | FastAPI backend and both dashboards (`static/platform/` is the new one; `static/twin/` holds the viewer contract) |
+| `data/` | Samples, extraction CSVs, visual-check lists, matching records, source inventory (`sources/` and `raw/` are not in git) |
+| `scripts/` | Extraction, evaluation, report, pack-building and check scripts |
+| `results/` | Published evaluation results (do not edit by hand) |
+| `docs/` | Design, traceability, paper pack, verification pack, screenshots, deployment, open items |
+| `tests/` | Unit and integration tests |
+
+## Deploying
+
+See [`docs/DEPLOY.md`](docs/DEPLOY.md). In hosted mode uploads are off by default and the assistant is offline unless
+both an API key and an access code are set. Never commit a key or any real plant data (CLAUDE.md rule 5).
+
+## Limits to state in any report
+
+- **Two plants:** the slag data (one Indian plant's public annual filings) and the energy data (one Korean plant, one year, replayed) are different plants.
+- **Nothing is validated at a live plant**, and no plant staff have used the tool yet.
+- **Simulation:** some routing models are worse than naive baselines (the LD routing model among them). Scenario outputs are ASSUMED.
+- **Form V values** are text-extracted, with a team visual check pending.
+- **Families without data:** by-product gas, waste heat, internal scrap, refractory and others have no public plant-level data. They show "Needs data" (see `docs/DATA_GAPS.md`).
+- **Water:** shows coverage from company-level rows only, and is not simulated until the plant provides recycled-water figures.
